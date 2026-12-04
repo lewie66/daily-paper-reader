@@ -25,3 +25,67 @@ subscriptions:
     stage: A
     diff_threshold_pct: 15
   keyword_recall_mode: or
+  intent_profiles:
+    - tag: instrum-uav
+      description: 面向测控技术与仪器、无人系统方向，检索类似信息融合等工科顶刊的期刊与论文线索。
+      enabled: true
+      paper_sources:
+        - arxiv
+      keywords:
+        - keyword: information fusion
+          keyword_cn: 信息融合
+          query: high impact engineering journals and papers on information fusion and multimodal data integration
+        - keyword: measurement instrumentation
+          keyword_cn: 测量仪器
+          query: top journals and research in measurement technology and instrumentation engineering
+        - keyword: control engineering
+          keyword_cn: 控制工程
+          query: high impact control engineering journals for measurement and automation research
+        - keyword: unmanned systems
+          keyword_cn: 无人系统
+          query: leading journals and papers on unmanned systems and autonomous platforms
+        - keyword: autonomous navigation
+          keyword_cn: 自主导航
+          query: autonomous navigation and guidance research for unmanned vehicles and robots
+        - keyword: robotics automation
+          keyword_cn: 机器人自动化
+          query: top robotics and automation journals relevant to instrumentation and control
+      intent_queries:
+        - query: Find high impact engineering journals in measurement control, instrumentation, and unmanned systems.
+          query_cn: 查找测控、仪器和无人系统领域的高影响力工科期刊。
+          enabled: true
+          source: manual
+          note: ''
+        - query: >-
+            Recommend top tier publication venues for sensor fusion, control engineering, and autonomous systems
+            research.
+          query_cn: 推荐传感器融合、控制工程和自主系统研究的顶级发表期刊。
+          enabled: true
+          source: manual
+          note: ''
+        - query: Identify leading journals that publish instrumentation technology and unmanned system applications.
+          query_cn: 识别发表仪器技术和无人系统应用的领先期刊。
+          enabled: true
+          source: manual
+          note: ''
+        - query: Search for journal rankings and scope descriptions relevant to measurement, control, and unmanned systems.
+          query_cn: 检索与测量、控制和无人系统相关的期刊排名和范围描述。
+          enabled: true
+          source: manual
+          note: ''
+      updated_at: '2026-12-04T00:31:13.606Z'
+source_backends:
+  arxiv:
+    papers_table: arxiv_papers
+    use_vector_rpc: true
+    vector_rpc: match_arxiv_papers
+    vector_rpc_exact: match_arxiv_papers_exact
+    use_bm25_rpc: true
+    bm25_rpc: match_arxiv_papers_bm25
+    sync_table: arxiv_sync_status
+    sync_success_value: success
+    schema: public
+    kind: supabase
+    enabled: true
+    url: https://lyucdwgefyfbmaiopjbk.supabase.co
+    anon_key: sb_publishable_lX-oi64Uxyd7SIVv3_w2Uw_MTOojeKq
