@@ -73,7 +73,7 @@ subscriptions:
           enabled: true
           source: manual
           note: ''
-      updated_at: '2026-12-04T00:31:13.606Z'
+      updated_at: '2026-12-04T00:32:26.259Z'
 source_backends:
   arxiv:
     papers_table: arxiv_papers
