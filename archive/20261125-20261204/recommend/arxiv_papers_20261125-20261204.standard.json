@@ -1,0 +1,769 @@
+{
+  "mode": "standard",
+  "generated_at": "2026-12-04T00:37:11.872746+00:00",
+  "stats": {
+    "mode": "standard",
+    "tag_count": 1,
+    "deep_divecandidates": 23,
+    "deep_cap": 6,
+    "deep_selected": 6,
+    "quick_candidates": 44,
+    "quick_skim_target": 11,
+    "quick_selected": 11
+  },
+  "deep_dive": [
+    {
+      "id": "2611.40511v2",
+      "source": "arxiv",
+      "title": "DALIO: Degeneracy-Aware, Efficient LiDAR-Inertial Odometry with Adaptive Multi-Resolution Mapping",
+      "abstract": "This paper presents DALIO, a novel LiDAR-inertial odometry (LIO) framework that achieves robust localization across diverse environments while significantly reducing computational complexity. Embodying a ``Computation on Demand\" philosophy, DALIO introduces a degeneracy-aware batch selection module that dynamically adjusts the number of points used for scan registration based on real-time assessments of environmental constraints. Additionally, DALIO incorporates a degeneracy suppression method that filters out the influence of measurements along poorly constrained directions, thereby preventing noise in degenerate modes from corrupting the state update and improving overall estimation stability. Furthermore, DALIO employs MultiMap, an adaptive multi-resolution mapping strategy that preserves essential raw point data while selectively refining map resolution, effectively reducing memory usage and enabling accurate localization in both large-scale and small-scale settings. Extensive evaluations on public datasets, multiple UAV platforms, and resource-constrained embedded systems show that DALIO maintains competitive localization accuracy while reducing runtime by up to 68% compared with FAST-LIO2 and preserving real-time performance across diverse hardware platforms.",
+      "authors": [
+        "Haoda Zhu",
+        "Fangcheng Zhu",
+        "Yuhao Fang",
+        "Jiale Han",
+        "Yunfan Ren",
+        "Siqi Liang",
+        "Longji Yin",
+        "Jie Mei",
+        "Fu Zhang"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO",
+        "eess.SY"
+      ],
+      "published": "2026-11-30T05:56:29+00:00",
+      "link": "https://arxiv.org/pdf/2611.40511v2",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "LiDAR-inertial odometry fusion with degeneracy-aware adaptive mapping",
+      "llm_evidence_cn": "退化感知自适应建图的激光惯性里程计融合",
+      "llm_evidence": "退化感知自适应建图的激光惯性里程计融合",
+      "canonical_evidence": "退化感知自适应建图的激光惯性里程计融合",
+      "llm_tldr_en": "DALIO proposes a degeneracy-aware LiDAR-inertial odometry framework with adaptive multi-resolution mapping, improving localization robustness while cutting computation.",
+      "llm_tldr_cn": "针对激光惯性里程计在多样环境中定位鲁棒性与计算效率难以兼顾的问题，本文提出DALIO框架。该方法引入退化感知批量选择模块动态调整配准点数，并用退化抑制过滤约束不足方向的测量噪声，同时采用多分辨率建图。实验表明其在复杂场景下实现稳健定位并显著降低计算量。贡献在于以按需计算理念提升多传感器里程计的稳定性与效率。",
+      "llm_tldr": "针对激光惯性里程计在多样环境中定位鲁棒性与计算效率难以兼顾的问题，本文提出DALIO框架。该方法引入退化感知批量选择模块动态调整配准点数，并用退化抑制过滤约束不足方向的测量噪声，同时采用多分辨率建图。实验表明其在复杂场景下实现稳健定位并显著降低计算量。贡献在于以按需计算理念提升多传感器里程计的稳定性与效率。",
+      "llm_title_zh": "DALIO：退化感知的高效激光惯性里程计与自适应多分辨率建图",
+      "llm_motivation_cn": "激光惯性里程计在退化环境中易受噪声影响，且计算复杂度高，难以兼顾鲁棒性与效率。",
+      "llm_method_cn": "提出退化感知批量选择与退化抑制方法，动态调整配准点数并结合多分辨率建图实现按需计算。",
+      "llm_result_cn": "在多样环境下实现稳健定位并显著降低计算复杂度。",
+      "llm_conclusion_cn": "以退化感知与按需计算提升激光惯性里程计的稳定性与效率。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.01080v1",
+      "source": "arxiv",
+      "title": "DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning",
+      "abstract": "The fusion of ultra-wideband (UWB) and inertial measurement unit (IMU) sensors is widely adopted for indoor localization in GPS-denied environments, but in cluttered spaces UWB measurements are often corrupted by non-line-of-sight propagation and multipath. Conventional estimators reject or downweight corrupted measurements, discarding recoverable geometric information, whereas learning-based correction modules act as open-loop preprocessors that ignore the posterior state used for fusion. We propose DUAL-Fusion, a posterioraware UWB-IMU localization framework in which RF-Plus, a rectified-flow module, corrects corrupted UWB measurements and predicts their uncertainty; a square-root invariant extended Kalman filter with fixed-lag smoothing fuses them, and the smoothed trajectory is fed back to guide subsequent correction, closing the estimator-generator loop. Experiments on two public quadrotor datasets show that DUAL-Fusion achieves the lowest trajectory error among all compared baselines in most cases under severe UWB measurement corruption, reducing it by 43.7% and 44.1% relative to the strongest uncorrected baseline.",
+      "authors": [
+        "Myeongwoo Jeong",
+        "Jinwoo Jeon",
+        "Hyun Myung"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-12-01T06:21:33+00:00",
+      "link": "https://arxiv.org/pdf/2612.01080v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "UWB-IMU sensor fusion for robust indoor positioning",
+      "llm_evidence_cn": "UWB与IMU多传感器融合的鲁棒室内定位",
+      "llm_evidence": "UWB与IMU多传感器融合的鲁棒室内定位",
+      "canonical_evidence": "UWB与IMU多传感器融合的鲁棒室内定位",
+      "llm_tldr_en": "DUAL-Fusion proposes a posterior-aware UWB-IMU fusion framework that corrects corrupted UWB measurements and fuses them via an invariant Kalman filter for robust indoor positioning.",
+      "llm_tldr_cn": "针对室内定位中UWB测量易受非视距与多径干扰、传统方法丢弃可恢复信息的问题，本文提出后验感知的UWB-IMU融合框架DUAL-Fusion。该方法用整流流模块校正受损测量并预测不确定性，再结合平方根不变扩展卡尔曼滤波与固定滞后平滑进行融合。实验表明其定位鲁棒性优于基线。贡献在于将后验状态反馈引入学习式校正以实现闭环多传感器融合。",
+      "llm_tldr": "针对室内定位中UWB测量易受非视距与多径干扰、传统方法丢弃可恢复信息的问题，本文提出后验感知的UWB-IMU融合框架DUAL-Fusion。该方法用整流流模块校正受损测量并预测不确定性，再结合平方根不变扩展卡尔曼滤波与固定滞后平滑进行融合。实验表明其定位鲁棒性优于基线。贡献在于将后验状态反馈引入学习式校正以实现闭环多传感器融合。",
+      "llm_title_zh": "DUAL-Fusion：面向鲁棒室内定位的深度UWB-IMU自适应学习融合框架",
+      "llm_motivation_cn": "室内UWB测量在复杂环境中受非视距与多径污染，现有估计器丢弃可恢复信息且学习模块缺乏后验反馈。",
+      "llm_method_cn": "提出后验感知融合框架，用整流流模块校正UWB测量并预测不确定性，结合不变扩展卡尔曼滤波与平滑。",
+      "llm_result_cn": "在受污染测量条件下实现更稳健的室内定位，优于传统与开环学习方法。",
+      "llm_conclusion_cn": "将后验状态引入学习式测量校正，形成闭环多传感器融合，提升定位鲁棒性。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03604v1",
+      "source": "arxiv",
+      "title": "PRIMEX-Based Labeled Random Finite Set Fusion for Distributed Multi-Target Tracking in UAV Networks",
+      "abstract": "Distributed multi-target tracking suffers from redundant information fusion, which is further complicated by dynamic communication topologies in unmanned aerial vehicle (UAV) networks. The prime-based graph encoding and extraction (PRIMEX) framework compactly encodes information pedigrees for redundancy removal. However, existing studies focus mainly on single-target tracking, whereas multi-target extensions incur heavy overhead from maintaining state histories and hypotheses, limiting their use in communication-constrained UAV networks. To address these limitations, this paper proposes a PRIMEX-based labeled random finite set fusion approach for redundancy-aware multi-target tracking. Full-memory and memoryless labeled multi-Bernoulli (LMB) variants are developed to accommodate different storage constraints and unified with generalized covariance intersection in a single-parameter framework. For full-memory fusion, we establish LMB closure conditions, design a label-matching strategy based on three-dimensional assignment, and derive a Gaussian mixture implementation. Communication load, storage requirements, and computational complexity are theoretically quantified. Multi-UAV simulations using ns-3 demonstrate improved tracking accuracy with modest communication overhead and bounded historical storage.",
+      "authors": [
+        "Rui Wu",
+        "Yuxuan Xia",
+        "Jianxun Li"
+      ],
+      "primary_category": "eess.SP",
+      "categories": [
+        "eess.SP"
+      ],
+      "published": "2026-12-02T10:58:21+00:00",
+      "link": "https://arxiv.org/pdf/2612.03604v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "labeled random finite set fusion for UAV multi-target tracking",
+      "llm_evidence_cn": "无人机网络多目标跟踪的标记随机有限集融合",
+      "llm_evidence": "无人机网络多目标跟踪的标记随机有限集融合",
+      "canonical_evidence": "无人机网络多目标跟踪的标记随机有限集融合",
+      "llm_tldr_en": "PRIMEX-based labeled random finite set fusion removes redundant information in distributed UAV multi-target tracking under dynamic communication topologies and limited bandwidth.",
+      "llm_tldr_cn": "针对无人机网络分布式多目标跟踪中信息融合冗余严重、动态通信拓扑受限的问题，本文提出基于PRIMEX的标记随机有限集融合方法。方法利用素数图编码紧凑表示信息谱系以去除冗余，并设计全记忆与无记忆的标记多目标融合策略降低状态历史与假设维护开销。研究面向通信受限的无人机网络提升多目标跟踪的融合效率与可扩展性，为无人系统信息融合提供直接方法支撑。",
+      "llm_tldr": "针对无人机网络分布式多目标跟踪中信息融合冗余严重、动态通信拓扑受限的问题，本文提出基于PRIMEX的标记随机有限集融合方法。方法利用素数图编码紧凑表示信息谱系以去除冗余，并设计全记忆与无记忆的标记多目标融合策略降低状态历史与假设维护开销。研究面向通信受限的无人机网络提升多目标跟踪的融合效率与可扩展性，为无人系统信息融合提供直接方法支撑。",
+      "llm_title_zh": "基于PRIMEX的标记随机有限集融合用于无人机网络分布式多目标跟踪",
+      "llm_motivation_cn": "无人机网络分布式多目标跟踪存在冗余融合和通信受限问题。",
+      "llm_method_cn": "采用PRIMEX图编码信息谱系，并结合标记随机有限集进行冗余感知融合。",
+      "llm_result_cn": "提出全记忆与无记忆融合策略，降低多目标扩展的状态与假设维护开销。",
+      "llm_conclusion_cn": "为通信受限无人机网络的多目标信息融合提供了可扩展的冗余消除框架。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.04261v1",
+      "source": "arxiv",
+      "title": "OrthoSLAM: Aerial Localization and Mapping without a Surface Model",
+      "abstract": "Accurate six-degree-of-freedom localization is essential for unmanned aerial vehicle navigation when satellite positioning is unreliable. Prior work has addressed this problem by matching live images against geographically referenced orthophotos. Co-registered digital surface models (DSMs) provide height-aligned 3D anchor positions that enable perspective-n-point camera localization. Misaligned, coarse, inaccurate, or out-of-date DSM data can corrupt this camera localization. We propose OrthoBA, a sliding-window bundle adjustment estimator that jointly estimates georeferenced camera poses and landmark heights without a DSM. We examine weak tilt constraints on flat ground and show how inertial and relative altitude measurements can constrain both orientation and vertical drift. We then build OrthoSLAM on top of this back end and sensor constraints to enable online localization and sparse mapping, using the orthophoto as the sole reference map. With an approximate initial pose, the system achieves near-meter horizontal accuracy and higher joint pose recall than all baselines without a DSM input across 10 synthetic and 26 real flights. With OrthoSLAM, we extend aerial localization and sparse mapping to areas without a high-resolution surface model.",
+      "authors": [
+        "Oussema Dhaouadi",
+        "Dominik Muhle",
+        "Nick Alexander Hübner",
+        "Markus Gross",
+        "Daniel Cremers"
+      ],
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "published": "2026-12-02T18:02:56+00:00",
+      "link": "https://arxiv.org/pdf/2612.04261v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "UAV six-DoF localization and mapping without a surface model",
+      "llm_evidence_cn": "无地表模型的无人机六自由度定位与建图",
+      "llm_evidence": "无地表模型的无人机六自由度定位与建图",
+      "canonical_evidence": "无地表模型的无人机六自由度定位与建图",
+      "llm_tldr_en": "OrthoBA is a sliding-window bundle adjustment estimator that jointly recovers georeferenced camera poses and landmark heights for UAV localisation without relying on a digital surface model.",
+      "llm_tldr_cn": "卫星定位不可靠时，无人机需依靠正射影像匹配实现六自由度定位，但配准的数字地表模型若失准或过时会破坏相机定位。本文提出OrthoBA滑动窗口光束法平差估计器，在不使用地表模型的条件下联合估计地理参考相机位姿与地标高度，并引入弱倾斜约束及惯性、相对高度测量约束。方法可在粗差地表模型场景下保持定位与建图精度。该工作为无卫星条件下的无人机自主导航提供了新的定位建图方案。",
+      "llm_tldr": "卫星定位不可靠时，无人机需依靠正射影像匹配实现六自由度定位，但配准的数字地表模型若失准或过时会破坏相机定位。本文提出OrthoBA滑动窗口光束法平差估计器，在不使用地表模型的条件下联合估计地理参考相机位姿与地标高度，并引入弱倾斜约束及惯性、相对高度测量约束。方法可在粗差地表模型场景下保持定位与建图精度。该工作为无卫星条件下的无人机自主导航提供了新的定位建图方案。",
+      "llm_title_zh": "OrthoSLAM：无需地表模型的空中定位与建图",
+      "llm_motivation_cn": "无人机在卫星定位不可靠时依赖正射影像与地表模型匹配定位，但地表模型失准或过旧会严重破坏定位精度。",
+      "llm_method_cn": "提出OrthoBA滑动窗口光束法平差，联合估计地理参考相机位姿与地标高度，并利用弱倾斜约束及惯性、相对高度测量约束。",
+      "llm_result_cn": "无需数字地表模型即可实现相机位姿与地标高度联合估计，缓解了地表模型误差对定位的干扰。",
+      "llm_conclusion_cn": "该方法为无卫星条件下的无人机自主定位与建图提供了不依赖地表模型的可行途径。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.34246v1",
+      "source": "arxiv",
+      "title": "Autonomous Vineyard Exploration using LiDAR Sensing: A Field Evaluation on Legged-Wheeled Quadruped Robot",
+      "abstract": "Autonomous navigation in vineyards presents significant challenges due to uneven terrain, sparse vegetation, and the repetitive geometric nature of vineyard rows. This paper evaluates a LiDAR-based autonomous exploration system deployed on a Unitree Go2 Wheeled quadruped robot. Our approach utilizes an iterative RANSAC-based line detection pipeline to identify vineyard rows and a finite-state navigation strategy to govern row selection and traversal. Field evaluations conducted at Denbies Vineyard (UK) demonstrate the system's ability to perform sustained autonomous row following, completing a 370m up-and-down traversal without intervention. We analyze the failure modes encountered, specifically focusing on line detection instability in sparse vegetation and the trade-offs of spatial filtering. The results suggest that, while RANSAC provides a robust geometric primitive, additional temporal filtering and adaptive perception are required for reliable lane-to-lane transitions in commercial vineyard environments. A video of the experimental results is available at: youtu.be/1om1HFGF4ps",
+      "authors": [
+        "Spencer Sweeney",
+        "Hongbo Li",
+        "Michael Ziegltrum",
+        "Dimitra Koumoutsou",
+        "Andromachi Maria Delfaki",
+        "Taskin Padir",
+        "Dimitrios Kanoulas"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-11-25T12:09:30+00:00",
+      "link": "https://arxiv.org/pdf/2611.34246v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "LiDAR-based autonomous row following and exploration on a quadruped robot",
+      "llm_evidence_cn": "基于激光雷达的四足机器人自主行间导航与探索",
+      "llm_evidence": "基于激光雷达的四足机器人自主行间导航与探索",
+      "canonical_evidence": "基于激光雷达的四足机器人自主行间导航与探索",
+      "llm_tldr_en": "Evaluates a LiDAR-based autonomous exploration system on a wheeled quadruped in vineyards, using RANSAC line detection and a finite-state navigation strategy; sustained 370 m row traversal is achieved and failure modes analyzed.",
+      "llm_tldr_cn": "针对葡萄园地形不平、行距重复导致的自主导航难题，本文在Unitree Go2轮足四足机器人上部署激光雷达自主探索系统。方法上采用迭代RANSAC直线检测提取葡萄行，并用有限状态机策略管理行选择与穿越。在英国Denbies葡萄园的实地测试中，系统无人工干预完成了370米往返行跟随，并分析了直线检测等失效模式。该工作为农业非结构化环境下的无人平台自主导航提供了实地验证依据。",
+      "llm_tldr": "针对葡萄园地形不平、行距重复导致的自主导航难题，本文在Unitree Go2轮足四足机器人上部署激光雷达自主探索系统。方法上采用迭代RANSAC直线检测提取葡萄行，并用有限状态机策略管理行选择与穿越。在英国Denbies葡萄园的实地测试中，系统无人工干预完成了370米往返行跟随，并分析了直线检测等失效模式。该工作为农业非结构化环境下的无人平台自主导航提供了实地验证依据。",
+      "llm_title_zh": "基于激光雷达的自主葡萄园探索：轮足四足机器人实地评估",
+      "llm_motivation_cn": "葡萄园地形起伏、植被稀疏且行距重复，给无人平台的自主导航与探索带来显著挑战。",
+      "llm_method_cn": "在轮足四足机器人上部署激光雷达系统，用迭代RANSAC直线检测识别葡萄行，并以有限状态机控制行选择与穿越。",
+      "llm_result_cn": "在英国葡萄园实地完成370米无干预往返行跟随，并归纳出直线检测等典型失效模式。",
+      "llm_conclusion_cn": "验证了激光雷达加状态机策略在农业非结构化环境中实现持续自主导航的可行性。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.34451v1",
+      "source": "arxiv",
+      "title": "Decision-Aligned Value Learning for Selective Adoption of EEG Fusion in Human-Robot Collaboration",
+      "abstract": "Electroencephalography (EEG) captures neural activity associated with human perception and decision-making. It provides human-robot collaboration (HRC) systems with measurable evidence for event recognition, situation assessment, and action preparation. External sensing cannot easily provide such evidence. However, the quality and complementarity of this evidence vary across samples, and existing EEG fusion methods do not explicitly determine when EEG improves a prediction. We therefore framed selective EEG use as a sample-wise incremental-value estimation problem and proposed Value Estimation and Constraint-Aware Triage for Adoption (VECTA). VECTA separates the generation of an EEG-informed Fusion prediction from the decision about whether it should replace the existing Base prediction. The framework uses system gain to quantify the loss reduction from Base to Fusion and matching gain to assess whether benefits arise from sample-matched EEG. A signed-value learner estimates system gain from decision-time evidence and prioritizes high-value Fusion outputs under budget constraints. Cross-subject evaluations on three HRC datasets showed that matched Fusion outperformed shuffled controls. Estimated gains tracked realized gains, with Spearman correlations of 0.347-0.612 and positive-gain areas under the receiver operating characteristic curve (AUROCs) of 0.708-0.842. Under budget constraints, VECTA reduced Brier loss and harmful Fusion adoption and achieved the highest mean normalized AUBC across three datasets among the selective-decision methods evaluated. Validation on three external multi-modal datasets showed that VECTA could be applied directly as a post-hoc decision layer to task-specific predictors without retraining. These results show that selective Fusion adoption can translate the uneven utility of EEG into system-level gains.",
+      "authors": [
+        "Xinjia Yu",
+        "Jing Yang",
+        "Yang Zhou",
+        "Tielin Shi",
+        "Tao Cheng"
+      ],
+      "primary_category": "cs.HC",
+      "categories": [
+        "cs.HC",
+        "cs.LG"
+      ],
+      "published": "2026-11-25T14:29:37+00:00",
+      "link": "https://arxiv.org/pdf/2611.34451v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "Selective EEG fusion for human-robot collaboration via value learning",
+      "llm_evidence_cn": "人机协作中基于价值学习的EEG选择性融合",
+      "llm_evidence": "人机协作中基于价值学习的EEG选择性融合",
+      "canonical_evidence": "人机协作中基于价值学习的EEG选择性融合",
+      "llm_tldr_en": "This paper frames selective EEG use in human-robot collaboration as sample-wise incremental value estimation, proposing VECTA to separate EEG-informed fusion prediction from adoption decisions and improve when EEG actually benefits prediction.",
+      "llm_tldr_cn": "本文针对人机协作中EEG融合证据质量与互补性随样本变化、现有方法无法判断EEG何时改善预测的问题，将选择性使用EEG建模为样本级增量价值估计。提出VECTA框架，将EEG信息融合预测的生成与采纳决策分离，实现约束感知的样本级筛选。实验表明该方法能按样本决定是否采纳EEG，提升融合预测的可靠性。该工作为多模态生理信号的选择性融合提供了决策对齐的新思路。",
+      "llm_tldr": "本文针对人机协作中EEG融合证据质量与互补性随样本变化、现有方法无法判断EEG何时改善预测的问题，将选择性使用EEG建模为样本级增量价值估计。提出VECTA框架，将EEG信息融合预测的生成与采纳决策分离，实现约束感知的样本级筛选。实验表明该方法能按样本决定是否采纳EEG，提升融合预测的可靠性。该工作为多模态生理信号的选择性融合提供了决策对齐的新思路。",
+      "llm_title_zh": "面向人机协作中EEG融合选择性采纳的决策对齐价值学习",
+      "llm_motivation_cn": "人机协作中EEG能提供外部传感难以获取的神经证据，但现有融合方法未判断EEG何时真正提升预测。",
+      "llm_method_cn": "将选择性使用EEG建模为样本级增量价值估计问题，提出VECTA框架分离EEG融合预测生成与采纳决策。",
+      "llm_result_cn": "VECTA能够按样本决定是否采纳EEG，提高融合预测的可靠性与互补性利用。",
+      "llm_conclusion_cn": "为人机协作中多模态生理信号的选择性融合提供了决策对齐方法。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    }
+  ],
+  "quick_skim": [
+    {
+      "id": "2611.34507v1",
+      "source": "arxiv",
+      "title": "AFM metrology for 3D high aspect ratio semiconductor structures",
+      "abstract": "Transistors have long been the foundation of the semiconductor industry, with continuous architectural innovations enabling the scaling of integrated circuits while maintaining high performance. Advancements in deposition and lithographic techniques have further expanded design possibilities, while increasing structural complexity demands stricter process control. Atomic force microscopy (AFM) offers a rapid and reliable metrology solution, providing high-resolution measurements and robust statistical analysis of critical parameters. In this work, we present clearly resolved individual profiles of lines and spaces in high aspect ratio (HAR) gate all around FET (GAAFET)-type structures on both the nanosheet (NS) region and in the isolation region between the nanosheets and we present a comprehensive statistical evaluation of their critical dimensions.",
+      "authors": [
+        "Hokyun Chin",
+        "Shihwei Yu",
+        "Lucas Rencker",
+        "Omid Tajalizadehkhoob",
+        "Khalid El Maghawry Elsayed",
+        "Po-Cheng Wu",
+        "Duygu Akbulut",
+        "Niranjan Saikumar",
+        "Hamed Sadeghian"
+      ],
+      "primary_category": "cond-mat.mtrl-sci",
+      "categories": [
+        "cond-mat.mtrl-sci",
+        "eess.SY"
+      ],
+      "published": "2026-11-25T14:57:30+00:00",
+      "link": "https://arxiv.org/pdf/2611.34507v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "AFM metrology for high aspect ratio semiconductor structures",
+      "llm_evidence_cn": "高深宽比半导体结构的AFM计量",
+      "llm_evidence": "高深宽比半导体结构的AFM计量",
+      "canonical_evidence": "高深宽比半导体结构的AFM计量",
+      "llm_tldr_en": "This paper presents atomic force microscopy metrology for 3D high aspect ratio semiconductor structures, resolving individual line and space profiles in GAAFET-type nanosheet and isolation regions with high-resolution measurements and robust statistical analysis.",
+      "llm_tldr_cn": "本文针对半导体器件结构复杂化对工艺控制和计量提出的更高要求，研究面向三维高深宽比结构的原子力显微镜（AFM）计量方法。论文对GAAFET型结构的纳米片区和隔离区线条与间隙进行高分辨剖面测量，获得清晰分辨的单个剖面并支持关键参数的稳健统计分析。结果表明AFM能够快速可靠地表征高深宽比结构。该工作为先进半导体工艺控制提供了实用的计量手段。",
+      "llm_tldr": "本文针对半导体器件结构复杂化对工艺控制和计量提出的更高要求，研究面向三维高深宽比结构的原子力显微镜（AFM）计量方法。论文对GAAFET型结构的纳米片区和隔离区线条与间隙进行高分辨剖面测量，获得清晰分辨的单个剖面并支持关键参数的稳健统计分析。结果表明AFM能够快速可靠地表征高深宽比结构。该工作为先进半导体工艺控制提供了实用的计量手段。",
+      "llm_title_zh": "面向三维高深宽比半导体结构的AFM计量",
+      "llm_motivation_cn": "半导体结构日益复杂，需要更严格的工艺控制和高分辨率计量手段来表征高深宽比结构。",
+      "llm_method_cn": "利用原子力显微镜（AFM）对高深宽比GAAFET结构的纳米片区和隔离区线条与间隙进行高分辨剖面测量。",
+      "llm_result_cn": "获得了清晰分辨的单个线条与间隙剖面，并支持关键参数的稳健统计分析。",
+      "llm_conclusion_cn": "AFM为三维高深宽比半导体结构提供快速可靠的计量方案。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "top journals and research in measurement technology and instrumentation engineering",
+      "matched_requirement_id": "req-2",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.34115v1",
+      "source": "arxiv",
+      "title": "A Simple Yet Effective Agent for Open-World Aerial Object Search",
+      "abstract": "Open-world aerial object search methods often rely on persistent spatial maps, learned world models, or task-specific policy training. To examine how far a minimal, training-free design can go, we introduce SimpleUAV, an agent built around a frozen, off-the-shelf vision-language model (VLM). SimpleUAV separates current-view target assessment from history-conditioned action selection, combining fresh candidate evidence with lightweight search context. Local geometry converts visual selections into bounded straight-line movements, depth-based checks halt blocked segments, and measured execution feedback guides subsequent decisions. This closed loop sustains search without persistent spatial maps or task-specific training. SimpleUAV achieves 41.61% Success Rate (SR) on UAV-ON and 11.98% on AerialDojo-200K, compared with 23.80% and 3.20% for the strongest prior baselines, respectively. With limited benchmark-specific adaptation, the same core agent transfers to aerial Vision-and-Language Navigation (VLN) on TravelUAV, improving Full SR by at least 19.66% across all three splits under L1 assistance. These results establish a strong baseline for evaluating when additional architectural complexity benefits aerial search.",
+      "authors": [
+        "Jitai Hao",
+        "Liangxing Yang",
+        "Zhenyang Li",
+        "Fan Liu",
+        "Qiang Huang",
+        "Jun Yu"
+      ],
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.RO"
+      ],
+      "published": "2026-11-25T10:17:35+00:00",
+      "link": "https://arxiv.org/pdf/2611.34115v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "UAV aerial object search agent with VLM-based navigation",
+      "llm_evidence_cn": "基于视觉语言模型的无人机空中目标搜索",
+      "llm_evidence": "基于视觉语言模型的无人机空中目标搜索",
+      "canonical_evidence": "基于视觉语言模型的无人机空中目标搜索",
+      "llm_tldr_en": "SimpleUAV is a training-free aerial search agent built on a frozen vision-language model that couples view assessment with history-conditioned action selection, reaching 41.61 percent success.",
+      "llm_tldr_cn": "开放世界空中目标搜索常依赖持久空间地图、学习世界模型或任务特定策略训练，成本较高。本文提出SimpleUAV，以冻结的现成视觉语言模型为核心，将当前视图目标判断与历史条件动作选择分离，并用局部几何把视觉选择转为有界直线运动。该闭环无需持久地图或任务训练即可持续搜索，成功率达41.61%。工作展示了极简无训练设计在无人机自主搜索中的潜力。",
+      "llm_tldr": "开放世界空中目标搜索常依赖持久空间地图、学习世界模型或任务特定策略训练，成本较高。本文提出SimpleUAV，以冻结的现成视觉语言模型为核心，将当前视图目标判断与历史条件动作选择分离，并用局部几何把视觉选择转为有界直线运动。该闭环无需持久地图或任务训练即可持续搜索，成功率达41.61%。工作展示了极简无训练设计在无人机自主搜索中的潜力。",
+      "llm_title_zh": "一种简单而有效的开放世界空中目标搜索智能体",
+      "llm_motivation_cn": "开放世界空中目标搜索多依赖持久地图、学习世界模型或任务特定策略训练，部署成本高。",
+      "llm_method_cn": "提出SimpleUAV，用冻结视觉语言模型分离视图评估与动作选择，并借助局部几何与深度检查执行有界运动。",
+      "llm_result_cn": "无需持久空间地图与任务训练即可完成闭环搜索，成功率达到41.61%。",
+      "llm_conclusion_cn": "该工作表明极简无训练智能体设计可为无人机自主目标搜索提供高效基线。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2611.33855v1",
+      "source": "arxiv",
+      "title": "A Global Solver for Minimum-Time Connectivity Restoration in UAV Networks",
+      "abstract": "Node failures can split an unmanned aerial vehicle (UAV) network into disconnected groups. Restoring communication requires moving the surviving aircraft, and the operator needs both an executable movement plan and an assessment of how much shorter the recovery could be. We develop Connectivity Restoration Branch-and-Bound (CR-BB), which returns a feasible plan and numerical displacement bounds; dividing these bounds by the common speed gives the corresponding time interval. Exact-arithmetic guarantees are established by the theorems. When the gap is not closed, the plan is feasible but not certified optimal. A fixed-tree subproblem is a second-order cone program. CR-BB searches over spanning trees and uses a Joint Mandatory-Link Bound (JMLB) to remove tree families that cannot improve the incumbent; Progress-based Adaptive Stopping (PAS) controls the search budget. On 200 matched cases, enabling the JMLB in the branch bound raised the number of cases meeting the prescribed displacement gap from 182 to 200 and reduced mean expanded nodes from 49.6 to 0.7. On a 60-case exact comparison, CR-BB met the gap in 90.0% of cases, compared with 55.0% for a spanning-tree mixed-integer conic formulation and 37.5% of the eight runs completed by an independent optimizer. On 1,000 paired recovery cases, CR-BB planned first restored connectivity in 72.35 steps on average, compared with 124.32 for an edge-augmentation baseline with conic refinement, a 41.8% reduction; on the common 50% subset the reduction was 28.1%. Across 2,466 cases, PAS reduced cumulative solver time by 20.9% and expanded nodes by 31.1% relative to a fixed search budget, with a 0.36-step mean increase in planned steps; most of the saving came from cases where neither configuration met the gap, and 60 plans became longer.",
+      "authors": [
+        "Huan Lin",
+        "Lianghui Ding"
+      ],
+      "primary_category": "cs.NI",
+      "categories": [
+        "cs.NI"
+      ],
+      "published": "2026-11-25T06:30:55+00:00",
+      "link": "https://arxiv.org/pdf/2611.33855v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "Minimum-time connectivity restoration planning for UAV networks",
+      "llm_evidence_cn": "无人机网络最小时间连通性恢复规划",
+      "llm_evidence": "无人机网络最小时间连通性恢复规划",
+      "canonical_evidence": "无人机网络最小时间连通性恢复规划",
+      "llm_tldr_en": "The paper develops a branch-and-bound global solver that returns feasible UAV movement plans plus certified displacement bounds for restoring connectivity after node failures.",
+      "llm_tldr_cn": "针对无人机网络节点失效导致分裂、需要移动剩余飞机恢复通信的问题，本文提出连通性恢复分支定界算法CR-BB，返回可行移动方案并给出位移数值界，除以共同速度即得恢复时间区间。算法在生成树上搜索并结合联合必经链路界剪枝，固定树子问题建模为二阶锥规划，定理给出精确算术保证，为无人系统组网运维提供可认证的规划工具。",
+      "llm_tldr": "针对无人机网络节点失效导致分裂、需要移动剩余飞机恢复通信的问题，本文提出连通性恢复分支定界算法CR-BB，返回可行移动方案并给出位移数值界，除以共同速度即得恢复时间区间。算法在生成树上搜索并结合联合必经链路界剪枝，固定树子问题建模为二阶锥规划，定理给出精确算术保证，为无人系统组网运维提供可认证的规划工具。",
+      "llm_title_zh": "无人机网络最小时间连通性恢复的全局求解方法",
+      "llm_motivation_cn": "节点失效会使无人机网络分裂，操作者既需可行移动方案也需恢复时间下界。",
+      "llm_method_cn": "提出分支定界求解器CR-BB，搜索生成树并用联合必经链路界剪枝，子问题为二阶锥规划。",
+      "llm_result_cn": "算法同时输出可行移动计划与可认证的位移时间界，未闭合时仍保证可行性。",
+      "llm_conclusion_cn": "该方法为无人机网络连通性恢复提供了带精确性保证的全局规划途径。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "leading journals and papers on unmanned systems and autonomous platforms",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2611.35964v1",
+      "source": "arxiv",
+      "title": "A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking",
+      "abstract": "Space debris tracking requires robust sensor fusion and data association methods capable of handling sensor degradation, uncertainty, and ambiguous object interactions. This paper presents a semantic multi-agent architecture that combines Large Language Model (LLM) reasoning with classical tracking algorithms for optical-event sensor fusion and adaptive data association. Specialized Optical and Event Agents independently assess observations, estimating reliability, spatial consistency, appearance agreement, and temporal coherence. A Fusion Agent integrates these assessments to generate context-aware observations, association costs, and candidate-selection criteria, while a conventional Hungarian algorithm performs the final deterministic assignment. To evaluate the approach, a text-driven scenario generation methodology is introduced to create challenging multi-sensor tracking situations. Experiments involving optical degradation and ambiguous object crossings show that semantic reasoning reduces association ambiguity, improves cost discrimination, decreases the candidate search space, and preserves object identities when geometric information alone is insufficient. The results demonstrate the feasibility and potential of Agentic AI for explainable and reliability-aware sensor fusion in future autonomous space surveillance systems.",
+      "authors": [
+        "Sergio Ramírez-Gallego"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-26T11:50:02+00:00",
+      "link": "https://arxiv.org/pdf/2611.35964v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "LLM-based multi-sensor fusion architecture with adaptive data association",
+      "llm_evidence_cn": "基于大模型的多传感器融合与自适应数据关联架构",
+      "llm_evidence": "基于大模型的多传感器融合与自适应数据关联架构",
+      "canonical_evidence": "基于大模型的多传感器融合与自适应数据关联架构",
+      "llm_tldr_en": "A semantic multi-agent architecture combines LLM reasoning with classical tracking to fuse optical and event sensor data and adapt data association for space debris tracking under sensor degradation.",
+      "llm_tldr_cn": "空间碎片跟踪需要鲁棒的传感器融合与数据关联，以应对传感器退化与目标交互歧义。本文提出语义多智能体架构，将大语言模型推理与经典跟踪算法结合，由光学与事件智能体分别评估观测可靠性、空间一致性与时间连贯性。融合智能体生成上下文感知的关联代价，最终由匈牙利算法完成确定性关联。该框架为退化条件下的多传感器信息融合提供了可解释的推理式方案。",
+      "llm_tldr": "空间碎片跟踪需要鲁棒的传感器融合与数据关联，以应对传感器退化与目标交互歧义。本文提出语义多智能体架构，将大语言模型推理与经典跟踪算法结合，由光学与事件智能体分别评估观测可靠性、空间一致性与时间连贯性。融合智能体生成上下文感知的关联代价，最终由匈牙利算法完成确定性关联。该框架为退化条件下的多传感器信息融合提供了可解释的推理式方案。",
+      "llm_title_zh": "面向多传感器空间碎片跟踪的语义智能体传感器融合架构",
+      "llm_motivation_cn": "空间碎片跟踪中传感器退化、不确定性与目标交互歧义使传统融合与关联方法难以稳健工作。",
+      "llm_method_cn": "构建语义多智能体架构，光学与事件智能体分别评估观测，融合智能体结合大语言模型推理生成关联代价，再由匈牙利算法完成关联。",
+      "llm_result_cn": "融合智能体可输出上下文感知的观测与候选选择准则，支撑退化条件下的确定性数据关联。",
+      "llm_conclusion_cn": "将大语言模型推理嵌入经典跟踪流程，为多传感器信息融合与自适应数据关联提供了新思路。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.34390v1",
+      "source": "arxiv",
+      "title": "MIMOS: A Toolbox for Multivariable Modal Identification",
+      "abstract": "Accurate and physically interpretable models are essential for the analysis and control of complex multivariable systems. This paper presents the Multivariable Identification of Modal Optical and mechatronic Systems (MIMOS) toolbox, an open-source MATLAB toolbox for identifying physical modal models from measured multivariable frequency response functions. The two-stage approach first estimates an additive input-output model from measured frequency responses and subsequently recovers the physical modal structure through information-weighted projection. MIMOS implements this approach in a practical and scalable workflow combining frequency response preprocessing, interactive modal initialization and refinement, and support for proportional and general viscous damping. Experimental results on a publicly available $6\\times8$ vibration isolation benchmark and a $7\\times17$ prototype wafer stage demonstrate the capability of MIMOS to effectively handle identification problems involving thousands of parameters and estimate accurate, minimal-order physical modal models.",
+      "authors": [
+        "M. van der Hulst",
+        "R. A. González",
+        "K. Classens",
+        "P. Tacx",
+        "N. Dirkx",
+        "J. van de Wijdeven",
+        "T. Oomen"
+      ],
+      "primary_category": "eess.SY",
+      "categories": [
+        "eess.SY"
+      ],
+      "published": "2026-11-25T13:52:13+00:00",
+      "link": "https://arxiv.org/pdf/2611.34390v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "MATLAB toolbox for modal identification from measured frequency responses in mechatronic systems",
+      "llm_evidence_cn": "面向机电系统频响测量的模态辨识MATLAB工具箱",
+      "llm_evidence": "面向机电系统频响测量的模态辨识MATLAB工具箱",
+      "canonical_evidence": "面向机电系统频响测量的模态辨识MATLAB工具箱",
+      "llm_tldr_en": "MIMOS is an open-source MATLAB toolbox that identifies physical modal models from measured multivariable frequency response functions for analysis and control.",
+      "llm_tldr_cn": "针对复杂多变量系统需要精确且可物理解释模型的问题，本文提出开源MATLAB工具箱MIMOS。该方法先从测量频响估计加性输入输出模型，再通过信息加权投影恢复物理模态结构，并提供频响预处理与交互式模态精化流程。工具支持比例与一般粘性阻尼。贡献在于为测量与控制分析提供实用可扩展的模态辨识平台。",
+      "llm_tldr": "针对复杂多变量系统需要精确且可物理解释模型的问题，本文提出开源MATLAB工具箱MIMOS。该方法先从测量频响估计加性输入输出模型，再通过信息加权投影恢复物理模态结构，并提供频响预处理与交互式模态精化流程。工具支持比例与一般粘性阻尼。贡献在于为测量与控制分析提供实用可扩展的模态辨识平台。",
+      "llm_title_zh": "MIMOS：多变量模态辨识工具箱",
+      "llm_motivation_cn": "复杂多变量系统的分析与控制依赖精确且具物理解释性的模型，而辨识流程需实用化。",
+      "llm_method_cn": "先从测量频响估计加性输入输出模型，再用信息加权投影恢复物理模态结构，形成两阶段辨识工具箱。",
+      "llm_result_cn": "提供频响预处理、交互式模态初始化与精化，并支持比例与一般粘性阻尼。",
+      "llm_conclusion_cn": "为机电系统测量与控制分析提供开源可扩展的模态辨识平台。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "top journals and research in measurement technology and instrumentation engineering",
+      "matched_requirement_id": "req-2",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2611.33880v1",
+      "source": "arxiv",
+      "title": "Integration of Vision-Language-Action Control for Autonomous Forklift Unloading with Limited Real-World Data",
+      "abstract": "Forklifts play a critical role in warehousing and distribution, but existing automation systems remain limited in handling complex tasks that require sequential decision-making. Recently, vision--language--action (VLA) models have emerged as a promising approach for multi-step decision-making by directly generating control actions from visual observations and language prompts. Although VLA-based control has been extensively researched for manipulators, to the best of our knowledge, its application to forklifts remains unexplored. Therefore, this study demonstrates the integration of VLA control for an autonomous forklift unloading task with limited real-world data. Moreover, training VLA models typically requires large-scale datasets. As there is currently no public dataset for forklift operations, we use a VLA model pretrained primarily on robotic manipulator data and construct a training dataset via simulation, which can be scaled up at low cost. We then adapt the pretrained VLA model to forklift control using 9.38 h of simulation data and 0.8 h of real-world demonstrations, with the latter accounting for approximately 8% of the collected forklift data by duration. The integrated system was validated through 72 real-world trials across four model variants. The results show that the proposed system can accomplish an unloading task even with limited real-world data.",
+      "authors": [
+        "Koshi Oishi",
+        "Seigo Ito"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-11-25T06:58:46+00:00",
+      "link": "https://arxiv.org/pdf/2611.33880v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "VLA control integration for autonomous forklift unloading",
+      "llm_evidence_cn": "面向自主叉车卸货的视觉语言动作控制集成",
+      "llm_evidence": "面向自主叉车卸货的视觉语言动作控制集成",
+      "canonical_evidence": "面向自主叉车卸货的视觉语言动作控制集成",
+      "llm_tldr_en": "This work integrates vision-language-action control for autonomous forklift unloading, enabling multi-step decision-making with limited real-world data.",
+      "llm_tldr_cn": "针对仓储叉车自动化难以处理需顺序决策的复杂任务的问题，本文研究将视觉-语言-动作模型用于自主叉车卸货。方法在有限真实数据下集成VLA控制，直接从视觉观测与语言提示生成控制动作。实验验证了该方案在卸货任务上的可行性。贡献在于将VLA控制从机械臂拓展到自主叉车等移动平台。",
+      "llm_tldr": "针对仓储叉车自动化难以处理需顺序决策的复杂任务的问题，本文研究将视觉-语言-动作模型用于自主叉车卸货。方法在有限真实数据下集成VLA控制，直接从视觉观测与语言提示生成控制动作。实验验证了该方案在卸货任务上的可行性。贡献在于将VLA控制从机械臂拓展到自主叉车等移动平台。",
+      "llm_title_zh": "面向有限真实数据的自主叉车卸货视觉-语言-动作控制集成",
+      "llm_motivation_cn": "仓储叉车自动化难以应对需要多步顺序决策的复杂卸货任务。",
+      "llm_method_cn": "在有限真实数据下集成视觉-语言-动作模型，由视觉观测与语言提示直接生成控制动作。",
+      "llm_result_cn": "实验证明VLA控制可完成自主叉车卸货等多步任务。",
+      "llm_conclusion_cn": "将VLA控制从机械臂推广到自主叉车等移动自动化平台。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2611.36836v1",
+      "source": "arxiv",
+      "title": "Safety-Critical Output-Feedback Control of Mobile Robots with Finite-Range, Set-Valued Obstacle Measurements",
+      "abstract": "This paper investigates safety-critical control for mobile robots using finite-range, set-valued obstacle measurements. Obstacles are represented by disjoint convex sets in the position-like output space of a linear time-invariant robot model. The objective is to maintain a prescribed distance from obstacles while tracking a time-varying velocity command as closely as possible. Finite sensing range and nonsmooth obstacles may cause feedback discontinuities and constraint qualification violations, making it difficult to guarantee robust safety as unmeasured internal states and observer errors interact with the safety-critical output. Our contribution is twofold. First, to ensure constraint qualification despite discontinuous set-valued obstacle measurements, we develop a new approach to constructing the safety constraints. Specifically, we define a constant constraint matrix whose rows are positive-basis vectors, and combine a new safe velocity-reference input with a Lipschitz-truncated regularization of the set-valued feedback along these vectors to encode constraints on safe velocity-reference inputs. Incorporating these constraints and the velocity command into a quadratic program yields a Lipschitz continuous safety-critical controller, enabling further robust safety synthesis. Second, to address potential safety violations arising from the interaction between the safety-critical-output and internal-state subsystems, we propose a convolution-based gain expression that explicitly characterizes this interaction, and then develop a refined small-gain tool to establish robust safety of the overall system under a safety margin condition independent of the initial internal states. These contributions are complemented by space decomposition, velocity-regulation control, and reduced-order observer design. The proposed method is validated by numerical simulations and quadrotor experiments.",
+      "authors": [
+        "Si Wu",
+        "Tengfei Liu",
+        "Jinliang Ding",
+        "Yuzhe Li",
+        "Tianyou Chai",
+        "Zhong-Ping Jiang"
+      ],
+      "primary_category": "eess.SY",
+      "categories": [
+        "eess.SY"
+      ],
+      "published": "2026-11-27T03:17:22+00:00",
+      "link": "https://arxiv.org/pdf/2611.36836v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "Safety-critical output-feedback control for mobile robots with obstacle measurements",
+      "llm_evidence_cn": "基于障碍测量的移动机器人安全输出反馈控制",
+      "llm_evidence": "基于障碍测量的移动机器人安全输出反馈控制",
+      "canonical_evidence": "基于障碍测量的移动机器人安全输出反馈控制",
+      "llm_tldr_en": "This paper addresses safety-critical control of mobile robots using finite-range set-valued obstacle measurements, proposing an output-feedback design that maintains safe distances while tracking velocity commands despite feedback discontinuities and unmeasured states.",
+      "llm_tldr_cn": "本文研究移动机器人在有限范围、集值障碍测量下的安全关键控制问题，障碍被表示为输出空间中的不相交凸集。针对反馈不连续和约束限定条件难以保证的困难，论文提出输出反馈控制设计，在跟踪时变速度指令的同时保持与障碍的规定距离。分析表明该设计在存在未测内部状态和观测误差时仍能保证鲁棒安全。该工作为基于有限感知的移动机器人安全控制提供了新方法。",
+      "llm_tldr": "本文研究移动机器人在有限范围、集值障碍测量下的安全关键控制问题，障碍被表示为输出空间中的不相交凸集。针对反馈不连续和约束限定条件难以保证的困难，论文提出输出反馈控制设计，在跟踪时变速度指令的同时保持与障碍的规定距离。分析表明该设计在存在未测内部状态和观测误差时仍能保证鲁棒安全。该工作为基于有限感知的移动机器人安全控制提供了新方法。",
+      "llm_title_zh": "有限范围集值障碍测量下移动机器人的安全关键输出反馈控制",
+      "llm_motivation_cn": "移动机器人利用有限范围、集值障碍测量实现安全控制时，反馈不连续和约束限定条件难以保证。",
+      "llm_method_cn": "将障碍表示为输出空间中的不相交凸集，设计输出反馈控制器以在跟踪速度指令的同时保持安全距离。",
+      "llm_result_cn": "在存在未测内部状态和观测误差时，仍能保证鲁棒安全并满足约束限定条件。",
+      "llm_conclusion_cn": "为基于有限感知的移动机器人安全控制提供了输出反馈设计方法。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "high impact control engineering journals for measurement and automation research",
+      "matched_requirement_id": "req-3",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.34818v1",
+      "source": "arxiv",
+      "title": "Deep Reinforcement Learning for Multi-UAV Data Harvesting Under Variable Team Sizes and Agent Loss",
+      "abstract": "Collecting data from wireless sensors can be challenging when limited communication infrastructure prevents them from offloading their measurements. In such settings, unmanned aerial vehicles (UAVs) can exploit their mobility to harvest data locally, while coordinated UAV teams can provide efficient and redundant coverage of remote areas. Multi-agent reinforcement learning (MARL) enables such teams to learn decentralized coordination policies. However, training separate policies for different team and sensor populations is costly, and fixed-population policies may be vulnerable to agent failures. This work proposes F-MADDPG, a flexible variant of Multi-Agent Deep Deterministic Policy Gradient (MADDPG) that supports data harvesting with varying numbers of wireless sensors and UAVs. The framework also accommodates unexpected catastrophic failures that permanently remove agents during a mission. We compare F-MADDPG with a MADDPG baseline that uses multilayer perceptrons (MLPs) and evaluate training strategies based on team-size sampling and exposure to agent terminations. The results show that F-MADDPG learns across the evaluated population sizes, completes missions faster than the baseline on average, benefits from inverse-cardinality team-size sampling compared with uniform sampling, remains effective after permanent agent losses, and gains no consistent benefit from exposure to failures during training.",
+      "authors": [
+        "Thiago de Souza Lamenza",
+        "Bruno José Olivieri de Souza",
+        "Markus Endler"
+      ],
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.DC"
+      ],
+      "published": "2026-11-25T18:03:00+00:00",
+      "link": "https://arxiv.org/pdf/2611.34818v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "Multi-UAV data harvesting with decentralized MARL",
+      "llm_evidence_cn": "多无人机数据采集的去中心化多智能体强化学习",
+      "llm_evidence": "多无人机数据采集的去中心化多智能体强化学习",
+      "canonical_evidence": "多无人机数据采集的去中心化多智能体强化学习",
+      "llm_tldr_en": "F-MADDPG, a flexible MADDPG variant, learns decentralized multi-UAV data harvesting policies robust to variable team sizes and agent loss without retraining separate policies.",
+      "llm_tldr_cn": "针对无线传感网难以卸载测量数据、且多无人机协作需为不同团队规模分别训练策略并对智能体失效脆弱的问题，提出F-MADDPG这一灵活的多智能体深度确定性策略梯度变体，学习可适应团队规模变化与智能体损失的分散式采集策略。实验表明其能在保持采集效率的同时增强冗余与鲁棒性，为无人机协同自主平台提供可复用协调方法。",
+      "llm_tldr": "针对无线传感网难以卸载测量数据、且多无人机协作需为不同团队规模分别训练策略并对智能体失效脆弱的问题，提出F-MADDPG这一灵活的多智能体深度确定性策略梯度变体，学习可适应团队规模变化与智能体损失的分散式采集策略。实验表明其能在保持采集效率的同时增强冗余与鲁棒性，为无人机协同自主平台提供可复用协调方法。",
+      "llm_title_zh": "面向可变团队规模与智能体损失的多无人机数据采集深度强化学习",
+      "llm_motivation_cn": "有限通信基础设施下需多无人机协同采集传感数据，但固定规模策略训练昂贵且对失效脆弱。",
+      "llm_method_cn": "提出F-MADDPG，一种支持可变团队规模与智能体损失的多智能体深度确定性策略梯度变体。",
+      "llm_result_cn": "实现了对团队规模变化与智能体失效具有鲁棒性的分散式数据采集协调。",
+      "llm_conclusion_cn": "灵活的多智能体强化学习可提升多无人机协同采集的适应性与可靠性。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "leading journals and papers on unmanned systems and autonomous platforms",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2611.34754v2",
+      "source": "arxiv",
+      "title": "AutoRSP: An AI Agent for Radar Sensing Pipeline Design",
+      "abstract": "Radar sensing demands a pipeline that is well-thought-out across hardware and software. We ask whether an AI agent can automatically design radar sensing pipelines at a fraction of the time, cost, and expertise that current practice needs. We present AutoRSP, an agent that embeds radar-system-level structure through sub-agents mapped to five stack layers, a code-based representation of every layer with explicitly modeled cross-layer dependencies. Feedback for the agentic search process comes from a pipeline of realistic RF simulation, on-sensor emulation, and execution on real edge devices, rather than from an LLM judge. Because such feedback can be slower than an LLM call, we present methods to efficiently optimize agentic loops. We evaluate AutoRSP on robotic imaging, automotive perception, and vital sign sensing. It produces executable pipelines with performance comparable to or better than human-expert pipelines and closed-source agents. AutoRSP's harness, tools, and benchmarks will be released to bridge the rising gap in agentic research abilities outside of frontier labs.",
+      "authors": [
+        "Zhi Zheng",
+        "Xincheng Xie",
+        "Avery Gump",
+        "Sacha Jungerman",
+        "Hongyang Li",
+        "Yin Li",
+        "Mohit Gupta",
+        "Akarsh Prabhakara"
+      ],
+      "primary_category": "cs.NI",
+      "categories": [
+        "cs.NI",
+        "cs.MA",
+        "eess.SP"
+      ],
+      "published": "2026-11-25T17:26:36+00:00",
+      "link": "https://arxiv.org/pdf/2611.34754v2",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "AI agent automating radar sensing pipeline design",
+      "llm_evidence_cn": "自动设计雷达感知流水线的AI智能体",
+      "llm_evidence": "自动设计雷达感知流水线的AI智能体",
+      "canonical_evidence": "自动设计雷达感知流水线的AI智能体",
+      "llm_tldr_en": "AutoRSP is an AI agent that automatically designs radar sensing pipelines across five stack layers, using RF simulation and edge-device execution as feedback to search efficient designs.",
+      "llm_tldr_cn": "针对雷达感知流水线需跨硬件软件精心设计、耗费大量时间与专业知识的问题，提出AI智能体AutoRSP，用映射到五个栈层的子智能体与代码化跨层表示，并借助射频仿真与边缘设备执行作为反馈进行搜索。该方法能自动生成高效雷达感知流水线，为测量仪器与传感系统设计自动化提供新思路。",
+      "llm_tldr": "针对雷达感知流水线需跨硬件软件精心设计、耗费大量时间与专业知识的问题，提出AI智能体AutoRSP，用映射到五个栈层的子智能体与代码化跨层表示，并借助射频仿真与边缘设备执行作为反馈进行搜索。该方法能自动生成高效雷达感知流水线，为测量仪器与传感系统设计自动化提供新思路。",
+      "llm_title_zh": "AutoRSP：面向雷达感知流水线设计的AI智能体",
+      "llm_motivation_cn": "雷达感知流水线设计需跨硬件软件统筹，耗时且依赖专业经验。",
+      "llm_method_cn": "提出AutoRSP智能体，用五层子智能体与代码化跨层表示，以射频仿真和边缘执行反馈搜索设计。",
+      "llm_result_cn": "实现以更低时间与成本自动生成高效雷达感知流水线。",
+      "llm_conclusion_cn": "该智能体方法为传感与测量系统的自动化设计提供可复用范式。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "top journals and research in measurement technology and instrumentation engineering",
+      "matched_requirement_id": "req-2",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2611.37072v1",
+      "source": "arxiv",
+      "title": "Guidance and Navigation Control of Unmanned Surface Vehicle",
+      "abstract": "This study presents the modeling, control design, and simulation of a simplified 3 DOF Unmanned Surface Vehicle (USV) for guided autonomous waypoint based navigation in the horizontal plane. A maneuvering model consisting of surge, sway, and yaw dynamics with linear damping and simplified disturbance representation is developed. A complete control framework is implemented in Python, including PID surge and heading control with Line of Sight (LOS) guidance for trajectory tracking. In addition, a Neural Network (NN) based control approximation trained on PID generated data and a Hybrid Fuzzy PID controller are implemented. Thruster allocation with actuator constraints is considered for realistic operation. Simulation results demonstrate satisfactory waypoint tracking with low steady state error and limited cross track deviation under the given conditions. A comparative analysis shows that the NN based and Fuzzy PID approaches show smoother control response within the simulation framework, indicating their potential for preliminary evaluation in autonomous marine navigation.",
+      "authors": [
+        "Ninad D. Joshi",
+        "Ashisranjan Pradhan",
+        "Chandrakiran Nakka",
+        "Himabindu Allaka",
+        "Ashok Kumar Pandey"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-11-27T08:32:58+00:00",
+      "link": "https://arxiv.org/pdf/2611.37072v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "Guidance and navigation control design for an unmanned surface vehicle",
+      "llm_evidence_cn": "无人水面艇的制导与导航控制设计",
+      "llm_evidence": "无人水面艇的制导与导航控制设计",
+      "canonical_evidence": "无人水面艇的制导与导航控制设计",
+      "llm_tldr_en": "Develops a 3-DOF unmanned surface vehicle model with PID surge and heading control plus line-of-sight guidance, and compares neural-network and hybrid fuzzy-PID controllers in waypoint tracking simulations.",
+      "llm_tldr_cn": "针对无人水面艇自主航点导航的建模与控制需求，本文建立含纵荡、横荡与艏摇的3自由度操纵模型并考虑推力分配与执行器约束。方法上采用PID速度与艏向控制结合视线制导实现轨迹跟踪，并引入基于PID数据训练的神经网络控制近似与混合模糊PID控制器。仿真结果表明系统能够实现令人满意的航点跟踪性能。该工作为无人平台制导导航控制的一体化设计与算法比较提供了参考。",
+      "llm_tldr": "针对无人水面艇自主航点导航的建模与控制需求，本文建立含纵荡、横荡与艏摇的3自由度操纵模型并考虑推力分配与执行器约束。方法上采用PID速度与艏向控制结合视线制导实现轨迹跟踪，并引入基于PID数据训练的神经网络控制近似与混合模糊PID控制器。仿真结果表明系统能够实现令人满意的航点跟踪性能。该工作为无人平台制导导航控制的一体化设计与算法比较提供了参考。",
+      "llm_title_zh": "无人水面艇的制导与导航控制",
+      "llm_motivation_cn": "无人水面艇自主航点导航需要兼顾操纵动力学建模、制导律与执行器约束的完整控制框架。",
+      "llm_method_cn": "建立3自由度操纵模型，采用PID加视线制导，并实现神经网络控制近似与混合模糊PID控制器。",
+      "llm_result_cn": "仿真显示所设计控制在推力约束下实现了令人满意的航点跟踪与轨迹跟踪效果。",
+      "llm_conclusion_cn": "验证了制导与控制一体化框架在无人水面艇自主导航中的有效性并比较了多种控制策略。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.35490v1",
+      "source": "arxiv",
+      "title": "Integrating Simulation and Machine Learning for Autonomous Aerial Combat Agents",
+      "abstract": "This work presents a research framework that brings together detailed simulation and machine learning to improve decision support and autonomy for aerial vehicles, with beyond-visual-range (BVR) air combat as a specific case study in the air domain. The framework covers five connected areas: a simulation environment and services; learning-based models of engagement zones and kill probability; in-flight tactical decision support for launch timing and situational awareness; tools for aerospace data analysis; and autonomous agents trained through reinforcement, imitation, and generative learning. This study focuses on the last area: agents learn cooperative tactics from reward and reproduce expert maneuvers from a small set of demonstrations. Although developed for air combat, the methodology can be applied to other applications in aviation, such as commercial flight operations and pilot training.",
+      "authors": [
+        "João Paulo de Andrade Dantas",
+        "Marcos R. O. A. Maximo",
+        "Takashi Yoneyama"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO",
+        "cs.AI",
+        "cs.LG",
+        "cs.MA"
+      ],
+      "published": "2026-11-26T03:53:21+00:00",
+      "link": "https://arxiv.org/pdf/2611.35490v1",
+      "tags": [
+        "keyword:instrum-uav",
+        "query:instrum-uav"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "autonomous aerial agents framework for unmanned aerial platforms",
+      "llm_evidence_cn": "面向空中无人平台的自主智能体研究框架",
+      "llm_evidence": "面向空中无人平台的自主智能体研究框架",
+      "canonical_evidence": "面向空中无人平台的自主智能体研究框架",
+      "llm_tldr_en": "Presents a framework unifying high-fidelity simulation and machine learning for aerial autonomy, covering engagement-zone modeling, in-flight tactical decision support and agents trained via reinforcement, imitation and generative learning.",
+      "llm_tldr_cn": "针对空中作战决策支持与自主性不足的问题，本文构建了融合高保真仿真与机器学习的统一研究框架，覆盖交战区建模、飞行中战术决策支持与空天数据分析等五个环节。研究重点在于用强化学习、模仿学习与生成式学习训练协同战术智能体，使其能从稀疏示范中复现专家机动。结果表明智能体可习得协同战术并复现专家动作，为无人作战平台自主决策提供了仿真与学习一体化的可复用范式。",
+      "llm_tldr": "针对空中作战决策支持与自主性不足的问题，本文构建了融合高保真仿真与机器学习的统一研究框架，覆盖交战区建模、飞行中战术决策支持与空天数据分析等五个环节。研究重点在于用强化学习、模仿学习与生成式学习训练协同战术智能体，使其能从稀疏示范中复现专家机动。结果表明智能体可习得协同战术并复现专家动作，为无人作战平台自主决策提供了仿真与学习一体化的可复用范式。",
+      "llm_title_zh": "融合仿真与机器学习的自主空战智能体",
+      "llm_motivation_cn": "空中平台自主决策能力不足，缺乏将仿真环境与机器学习统一起来的研究框架。",
+      "llm_method_cn": "构建覆盖仿真环境、交战区建模、战术决策支持与强化、模仿、生成式学习的五模块框架。",
+      "llm_result_cn": "智能体可从奖励中学习协同战术，并用少量示范复现专家机动动作。",
+      "llm_conclusion_cn": "仿真与学习一体化框架可支撑无人作战平台的自主决策研究。",
+      "llm_tags": [
+        "query:instrum-uav"
+      ],
+      "matched_query_tag": "query:instrum-uav",
+      "matched_query_text": "leading journals and papers on unmanned systems and autonomous platforms",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    }
+  ]
+}

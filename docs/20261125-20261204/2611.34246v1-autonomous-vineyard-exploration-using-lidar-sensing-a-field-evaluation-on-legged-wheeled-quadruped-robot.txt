@@ -1,0 +1,132 @@
+Title: Autonomous Vineyard Exploration using LiDAR Sensing: A Field Evaluation on Legged-Wheeled Quadruped Robot
+
+URL Source: https://arxiv.org/pdf/2611.34246v1
+
+Published Time: Thu, 26 Nov 2026 02:55:11 GMT
+
+Number of Pages: 5
+
+Markdown Content:
+# Autonomous Vineyard Exploration using LiDAR Sensing: A Field Evaluation on Legged-Wheeled Quadruped Robot 
+
+Spencer Sweeney 1, Hongbo Li 2, Michael Ziegltrum 2, Dimitra Koumoutsou 2,3,Andromachi Maria Delfaki 2, Taskin Padir 1, Dimitrios Kanoulas 2,3
+
+Abstract — Autonomous navigation in vineyards presents sig-nificant challenges due to uneven terrain, sparse vegetation, and the repetitive geometric nature of vineyard rows. This paper evaluates a LiDAR-based autonomous exploration system deployed on a Unitree Go2 Wheeled quadruped robot. Our approach utilizes an iterative RANSAC-based line detection pipeline to identify vineyard rows and a finite-state navigation strategy to govern row selection and traversal. Field evaluations conducted at Denbies Vineyard (UK) demonstrate the system’s ability to perform sustained autonomous row following, com-pleting a 370 m up-and-down traversal without intervention. We analyze the failure modes encountered, specifically focusing on line detection instability in sparse vegetation and the trade-offs of spatial filtering. The results suggest that, while RANSAC pro-vides a robust geometric primitive, additional temporal filtering and adaptive perception are required for reliable lane-to-lane transitions in commercial vineyard environments. A video of the experimental results is available at: youtu.be/1om1HFGF4ps 
+
+I. INTRODUCTION Autonomous navigation is a key enabling capability for agricultural robots tasked with monitoring, inspection, and field operations, but reliable autonomy remains difficult in unstructured outdoor environments due to terrain variabil-ity, sensing uncertainty, and seasonal change [1], [2], [3]. Vineyards present a particularly demanding setting: rows are narrow and repetitive, terrain is often sloped and muddy, and vegetation structure varies strongly across growth stages and management practices. A range of sensing modalities have been explored for row-based agricultural navigation. GNSS/RTK solutions offer high accuracy but require costly infrastructure and prior surveying [4]. Vision-based approaches exploit appearance cues from monocular or RGB-D cameras but remain sensitive to illumination, shadows, and seasonal canopy changes [5]. LiDAR, by contrast, provides direct geometric measurements that are largely invariant to lighting conditions, making it suitable for the high variability of the appearance of outdoor agricultural environments [6]. LiDAR-based per-ception has also been shown to support real-time mapping and terrain understanding at scale in unstructured outdoor  
+
+> 1Institute for Experiential Robotics, Northeastern University, Boston, Massachusetts, USA.
+> 2Department of Computer Science, University College London, Gower Street, WC1E 6BT, London, UK.
+
+d.kanoulas@ucl.ac.uk  
+
+> 3Archimedes/Athena RC, Greece. This work was supported by the UKRI FLF [MR/V025333/1] (RoboHike) and partially supported by project MIS 5154714 of the National Recovery and Resilience Plan Greece 2.0 funded by the European Union under the NextGenerationEU Program. For the purpose of Open Access, the author has applied a CC BY public copyright license to any Author Accepted Manuscript version arising from this submission.
+> Fig. 1. Mobile robot platform during autonomous testing at Denbies Vineyard (UK) on November 28, 2025.
+
+environments [7], further motivating its use as the primary perception modality for field deployment. Despite recent progress in LiDAR-based vineyard navi-gation, there remains limited reporting on deployment-time failure modes and perception–planning interactions during extended real-world operation, particularly under late-season conditions where row boundaries may only be intermittently observable. In this work, we evaluate a LiDAR-based autonomous vineyard exploration system deployed on a Unitree Go2-W wheeled quadruped. Rather than proposing a new row-detection primitive, this paper contributes a deployment-driven evaluation: (i) we demonstrate sustained autonomous in-row navigation in a commercial vineyard, including a fully autonomous 370 m up-and-down traversal; (ii) we analyze failure modes arising from intermittent observability under sparse vegetation; and (iii) we examine mitigation strategies and their trade-offs between in-row stability and lane-to-lane exploratory capability. II. RELATED WORK Crop row detection is a foundational capability for agri-cultural robot guidance and field operations across a range of sensing modalities and crop types. Shi et al. [6] pro-vide a comprehensive survey of row-detection–based naviga-tion methods, highlighting trade-offs between vision-based, LiDAR-based, and multi-sensor approaches and the chal-arXiv:2611.34246v1 [cs.RO] 25 Nov 2026 Used for Data Collection Only 
+
+> State Estimation & Actuation
+> State Estimation
+> (FastLIO)
+> Motion Control
+> (Unitree Go2-W)
+> Sensors
+> LiDAR
+> RGB-D
+> High-Level Planning
+> /vineyard_lines
+> Line Detection
+> Row Exploration
+> Local Navigation & Control
+> /terrain_map
+> /cmd_vel
+> CMU Navigation
+> /state_estimation
+> /way_point
+
+Fig. 2. System architecture. LiDAR feeds FAST-LIO for state estimation and the Line Detection module, whose output drives the Row Exploration planner. Waypoints are executed by the CMU Navigation stack. 
+
+lenges posed by environmental variability and crop growth stage. LiDAR-only row navigation has also been demon-strated in broader row-crop settings, reinforcing the appeal of geometry-driven approaches when GPS is unreliable or unavailable [8]. Within vineyard environments specifically, two works are most closely related to ours. Nehme et al. [9] apply Hough transform–based regression to LiDAR data for in-row structure tracking, demonstrating robust vineyard navigation validated against RTK-GNSS ground truth without prior field surveying. Bertoglio et al. present a map-free LiDAR-only system capable of in-row traversal, turning, and end-row maneuvers using only geometric and proprioceptive cues [10]. Both works validate LiDAR-based navigation in real vineyard deployments, but focus primarily on navigation accuracy rather than deployment-time failure modes under adverse seasonal conditions. III. SYSTEM & METHODOLOGY The system is built on a Unitree Go2-W wheeled quadruped equipped with a Livox Mid-360 LiDAR (360 ◦×59 ◦ FoV, 200 k pts /s, ≤2 cm precision at 10 m ) as the primary perception sensor, and an Intel RealSense D435i used for data collection only. All computation runs onboard in ROS Noetic on Ubuntu 20.04. As shown in Fig. 2, LiDAR point clouds feed FAST-LIO [11] for real-time pose estimation, and the CMU Navigation stack [12] for terrain-aware local planning and collision avoidance. High-level vineyard reasoning is handled by two custom modules: Line Detection and Row Exploration, described below. 
+
+A. LiDAR-Based Line Detection 
+
+The line detection module extracts candidate vineyard row boundaries from LiDAR point clouds by modeling rows as linear structures in the horizontal plane (Fig. 3). Ground returns are first suppressed using an intensity threshold, and an optional rectangular spatial filter clips the point cloud to a fixed lateral band in the robot frame to exclude adjacent rows. Remaining points are projected to 2D and passed to an iterative RANSAC fitting procedure. 
+
+Fig. 3. LiDAR-based line detection pipeline. Top: raw point cloud. Middle: filtered points used for detection. Bottom: extracted row boundary segments. 
+
+At each RANSAC iteration, a candidate line is defined by two randomly sampled points. Inliers are identified by their perpendicular distance to the candidate line, 
+
+di = |(xi − p0) · ˆn| , (1) where p0 is a point on the line and ˆn is the unit normal. The best model over all iterations is accepted if its inlier count exceeds Nmin ; accepted inliers are removed and the process repeats until up to Nlines segments are extracted. Each accepted model is converted to a finite segment by projecting inliers onto the line direction and taking the minimum and maximum extents. 
+
+B. Row Exploration & Navigation 
+
+The row exploration module implements a four-state finite-state machine — Initialising , Selecting Row , Navigating to Row , and In Row — with transitions governed by geometric predicates evaluated against the robot pose and current line segments. 
+
+Row selection. All pairs of detected segments are tested for approximate parallelism and minimum separation. Paral-lelism is accepted when 
+
+ˆd1 · ˆd2 > 1 − τ∥, (2) where ˆd1, ˆd2 are the unit directions of the two segments and τ∥ is a cosine-based tolerance. Among valid candidates within dmax of the robot, the selected row minimises the mean endpoint distance, 
+
+J(ℓi, ℓ j ) = 12 (δ(r, ℓ i) + δ(r, ℓ j )) , (3) TABLE I KEY SYSTEM PARAMETERS USED IN FIELD EXPERIMENTS .                        
+
+> Parameter Description Value
+> Imin Ground intensity threshold 0.15
+> ϵransac RANSAC inlier threshold (m) 0.2
+> Nmin Minimum inliers per line 250
+> Nlines Maximum lines detected 8
+> wmin Minimum row width (m) 1.0
+> wrow estimated row spacing (m) 2.5
+> τ∥Parallelism tolerance 0.2
+> dmax Maximum selection distance (m) 10.0
+> ϵexit Row exit threshold (m) 1.0
+> ∆Waypoint lookahead distance (m) 2.0
+> Tupdate Waypoint update interval (s) 10.0
+
+where δ(r, ℓ k) is the distance from the robot position r to the nearest endpoint of segment ℓk. This favours locally observable rows and reduces sensitivity to distant, partially observed structure. During initial row acquisition, r in Eq. 3 is taken as the robot’s SLAM pose. After a completed traversal, however, evaluating J at the SLAM pose would re-select the just-traversed row, since it remains the geometrically nearest candidate. To enable sequential lane-to-lane exploration, J
+
+is instead evaluated at a padded query position 
+
+r′ = r + wrow ˆn, (4) where ˆn is the unit normal to the just-traversed row direction (with sign alternating across successive traversals) and wrow 
+
+is the row width estimated from the previous traversal. Since 
+
+r′ lies geometrically inside the adjacent lane, J is minimised by the boundary pair enclosing that lane. The padded position is used only as a query for row selection; once a target row is selected, in-row navigation generates waypoints from the robot’s actual pose. 
+
+In-row traversal. Once inside a row, the lane centerline is estimated as the midpoint between the closest points on the two boundary segments, and a waypoint is placed ahead along the row tangent, 
+
+w = c + ∆ˆ t, (5) where c is the estimated center, ˆt is the signed unit tangent, and ∆ is the lookahead distance. The row estimate is re-freshed every Tupdate seconds by searching for a segment pair consistent with the current heading, width, and proximity; if no match is found the previous estimate is retained. The robot exits the row when its position no longer projects within the boundary extents, triggering a return to Selecting Row .Table I summarizes the key parameters used across all field trials. IV. EXPERIMENTS & RESULTS 
+
+A. Deployment Setup 
+
+The system was evaluated during a single-day field de-ployment at Denbies Vineyard (UK) on November 28, 2025 (Fig. 1). The test environment consisted of vineyard lanes with approximately 2.5 m row spacing and row lengths of at least 185 m . Terrain conditions were representative of   
+
+> Fig. 4. Robot motion during the successful autonomous traversal. Top: displacement from origin. Bottom: lateral offset from the estimated row centerline (mean 0.14 m ). Spikes correspond to obstacle avoidance maneu-vers and brief row geometry tracking errors.
+
+late-season operation: the ground was predominantly grass and mud with a slope of ∼5◦. Vegetation was sparse, with no leaves or grapes present, reducing the continuity of row boundary structure compared to peak-season canopy condi-tions. Approximately two hours of on-site testing time were available, necessitating an iterative trial structure with system parameters updated between runs. All trials were executed in fully autonomous mode, with an operator present solely as a safety intervention mechanism. A video of the experimental results is available at: youtu.be/1om1HFGF4ps 
+
+B. Overall Autonomous Traversal Performance 
+
+The system achieved one fully autonomous traversal, covering 370 m in approximately 11 min , completing an up-and-down pass within a single vineyard row without operator intervention. Figure 4 shows the displacement profile and lateral offset from the estimated row centerline. The mean lateral offset across the full traversal was 0.14 m , compared with estimated row space (approximate 2.5 m) indicating consistent in-row tracking. We emphasize that this offset is measured against the instantaneous centerline estimate. Therefore, transient spikes either reflects obstacle avoidance maneuvers around patches of high grass, or brief tracking errors from instability of row update (see IV-D). The robot itself remained physically within its lane throughout the autonomous traversal without operator intervention. 
+
+C. Optimization of Line Detection Stability 
+
+Achieving the continuous traversal required on-site opti-mization of the perception pipeline to address environmental noise and structural ambiguity in vineyard rows. 
+
+RANSAC Parameter Tuning. Initial trials revealed that limiting the maximum number of detected line segments frequently led to misclassification of the active row, as geometrically well-supported but distant rows outcompeted Fig. 5. Row update instability. Blue lines mark the currently selected row boundaries, the yellow line is the estimated row centerline, purple lines are other detected line segments, and the rainbow-coloured points are the raw LiDAR point cloud. Top: correct detection of both row boundaries. Bottom: one boundary is lost due to a vegetation gap, causing the system to update its row estimate to the adjacent lane 
+
+the sparsely observed boundaries of the current lane. Increas-ing Nlines preserved weaker but locally relevant boundaries, significantly reducing active-row dropout. 
+
+Spatial Filtering of LiDAR Observations. Residual in-terference from adjacent rows was suppressed by applying a rectangular spatial filter in the robot’s local frame. Unlike a circular region of interest, this asymmetric design selec-tively removes lateral neighbours without truncating forward visibility, and proved to be a key enabler of the successful 
+
+370 m traversal. 
+
+D. Failure Cases and Limitations 
+
+Row Update Instability in Sparse Vegetation. The most significant challenge occurred in regions with sparse or discontinuous vegetation. When a vegetation gap coincided with a row update event, the system occasionally switched its internal representation to an adjacent row exhibiting a stronger geometric fit. This behaviour arises from a geomet-ric imbalance: the active sparce row might accumulate fewer RANSAC inliers than neighbouring rows, so the scoring criterion favours an adjacent lane despite its greater lateral distance. The fixed update interval Tupdate exacerbates this by committing to a new row estimate at regular intervals regardless of detection confidence. Figure 5 illustrates this failure. Although the system sometimes self-corrected when vegetation reappeared and the active row regained sufficient inlier density, manual intervention was required during pre-liminary trials to reset the robot’s heading. 
+
+Row Transition Failure. Autonomous lane-to-lane tran-sitions were attempted with the spatial filter disabled, as the filter constrained the lateral visibility required to observe the target row during turning. Without the filter, line detection instability prevented reliable lock-on to the target row, ex-posing a circular dependency inherent to the current design: disabling the filter is necessary to perceive the target row, yet doing so destabilises the current row estimate. Furthermore, the system maintains only a single row hypothesis at any given time and therefore cannot simultaneously track the cur-rent lane and reason about the target lane during a maneuver. Consequently, no reliable autonomous row transitions were achieved during the trials. 
+
+E. Discussion 
+
+The primary limitation identified in field trials is the memoryless nature of the perception pipeline. Because the system processes each LiDAR frame independently, it lacks temporal continuity to bridge vegetation gaps, leaving the system vulnerable to misclassification at update events. The rectangular spatial filter mitigates this for straight traversal by artificially constraining the field of view, but introduces a significant trade-off: the same rigid constraint that reduces perceptual ambiguity during in-row navigation prevents the robot from perceiving the lateral context required for row transitions, directly resulting in the failure of autonomous turning maneuvers. Both failure modes are therefore mani-festations of the same underlying issue, namely the absence of any confidence measure on detections and any memory between frames. Resolving this requires a perception strategy sensitive to navigation context, maintaining tighter spatial constraints during traversal and relaxing them adaptively during turning maneuvers. V. CONCLUSION We presented a LiDAR-based autonomous exploration system for vineyard environments, combining iterative RANSAC-based line detection with a finite-state row nav-igation strategy, and evaluated its performance during a real-world field deployment on a Unitree Go2-W. Field exper-iments at a commercial vineyard demonstrated a fully au-tonomous 370 m up-and-down row traversal without operator intervention under challenging late-season conditions. While the system proved effective for long-distance row following, intermittent line detection instability under sparse vegetation was identified as the primary failure mode, affecting both row updates and lane-to-lane transitions. A rectangular spatial filtering strategy improved in-row stability but constrained visibility of adjacent rows, illustrating an inherent trade-off between robustness and exploratory capability. These results highlight key challenges for reliable autonomous vineyard navigation and motivate future work on temporally-aware, context-sensitive perception strategies. Future evaluations will incorporate repeated trials and quantitative characteri-sation of failure rates (e.g., row update instability events per kilometre) to support reliability assessment. ACKNOWLEDGMENT This work has been partially supported by project MIS 5154714 of the National Recovery and Resilience Plan Greece 2.0 funded by the European Union under the NextGenerationEU Program. REFERENCES [1] A. Bechar and C. Vigneault, “Agricultural robots for field operations: Concepts and components,” Biosystems Engineering , vol. 149, pp. 94– 111, 2016. [2] C. W. Bac, E. J. van Henten, J. Hemming, and Y. Edan, “Harvesting robots for high-value crops: State-of-the-art review and challenges ahead,” Journal of Field Robotics , vol. 31, no. 6, pp. 888–911, 2014. [3] S. Ægidius, D. Hadjivelichkov, J. Jiao, J. Embley-Riches, and D. Kanoulas, “Watch your stepp: Semantic traversability estimation using pose projected features,” in 2025 IEEE International Conference on Robotics and Automation (ICRA) , 2025, pp. 2376–2382. [4] S.-J. Lee, B. Kim, D.-W. Yang, J. Kim et al. , “A compact rtk-gnss device for high-precision localization of outdoor mobile robots,” 
+
+Journal of Field Robotics , vol. 41, no. 5, pp. 1349–1365, 2024. [5] E. Mendez, J. Pi˜ na Camacho, J. A. Escobedo Cabello, and A. G´ omez-Espinosa, “Autonomous navigation and crop row detection in vine-yards using machine vision with 2d camera,” Automation , vol. 4, no. 4, pp. 309–326, 2023. [6] J. Shi, Y. Bai, Z. Diao, J. Zhou, X. Yao, and B. Zhang, “Row detection based navigation and guidance for agricultural robots and autonomous vehicles in row-crop fields: Methods and applications,” Agronomy ,vol. 13, no. 7, p. 1780, 2023. [7] J. Jiao, R. Geng, Y. Li, R. Xin, B. Yang, J. Wu, L. Wang, M. Liu, R. Fan, and D. Kanoulas, “Real-time metric-semantic mapping for autonomous navigation in outdoor environments,” IEEE Transactions on Automation Science and Engineering , vol. 22, pp. 5729–5740, 2025. [8] F. B. P. Malavazi, R. Guyonneau, J.-B. Fasquel, S. Lagrange, and F. Mercier, “Lidar-only based navigation algorithm for an autonomous agricultural robot,” Computers and Electronics in Agriculture , vol. 154, pp. 71–79, 2018. [9] H. Nehme, C. Aubry, T. Solatges, X. Savatier, R. Rossi, and R. Bout-teau, “Lidar-based structure tracking for agricultural robots: Applica-tion to autonomous navigation in vineyards,” JINT , 2021. [10] R. Bertoglio, V. Carini, S. Arrigoni, and M. Matteucci, “A map-free lidar-based system for autonomous navigation in vineyards,” in ICRA ,2023. [11] W. Xu and F. Zhang, “Fast-lio: A fast, robust lidar-inertial odometry package by tightly-coupled iterated kalman filter,” in ICRA , 2021. [12] C. Cao, H. Zhu, F. Yang, Y. Xia, H. Choset, J. Oh, and J. Zhang, “Autonomous exploration development environment and the planning algorithms,” in ICRA , 2022.

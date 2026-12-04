@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "extractor": "pymupdf-images",
+  "figures": [
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-001.webp",
+      "caption": "",
+      "page": 3,
+      "index": 1,
+      "width": 2385,
+      "height": 1096
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-002.webp",
+      "caption": "",
+      "page": 5,
+      "index": 2,
+      "width": 4158,
+      "height": 857
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-003.webp",
+      "caption": "",
+      "page": 6,
+      "index": 3,
+      "width": 2530,
+      "height": 532
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-004.webp",
+      "caption": "",
+      "page": 8,
+      "index": 4,
+      "width": 1697,
+      "height": 460
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-005.webp",
+      "caption": "",
+      "page": 9,
+      "index": 5,
+      "width": 1702,
+      "height": 930
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-006.webp",
+      "caption": "",
+      "page": 14,
+      "index": 6,
+      "width": 3329,
+      "height": 2475
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-007.webp",
+      "caption": "",
+      "page": 14,
+      "index": 7,
+      "width": 4164,
+      "height": 789
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-008.webp",
+      "caption": "",
+      "page": 14,
+      "index": 8,
+      "width": 4125,
+      "height": 741
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-009.webp",
+      "caption": "",
+      "page": 14,
+      "index": 9,
+      "width": 2796,
+      "height": 2424
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-010.webp",
+      "caption": "",
+      "page": 15,
+      "index": 10,
+      "width": 2683,
+      "height": 1193
+    },
+    {
+      "url": "assets/figures/arxiv/2611.36836v1/fig-011.webp",
+      "caption": "",
+      "page": 20,
+      "index": 11,
+      "width": 354,
+      "height": 443
+    }
+  ]
+}

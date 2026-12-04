@@ -1,6 +1,601 @@
 {
-  "generated_at": "2026-03-06T19:11:18.471356+00:00",
-  "updated_date": "20260306",
+  "generated_at": "2026-12-04T00:37:11.874262+00:00",
+  "updated_date": "20261125-20261204",
   "carryover_days": 9,
-  "items": []
+  "tag_states": {
+    "instrum-uav": {
+      "updated_date": "20261125-20261204",
+      "carryover_days": 9,
+      "items": [
+        {
+          "id": "2611.38564v1",
+          "source": "arxiv",
+          "title": "Memory-Augmented Scene Understanding and Exploration for Open-World Aerial Object-Goal Navigation",
+          "abstract": "Aerial object-goal navigation (Aerial ObjectNav) requires an Unmanned Aerial Vehicle (UAV) to navigate to target objects in large-scale outdoor environments using only visual observations and high-level object descriptions, without detailed step-by-step instructions. Existing approaches rely on local observations or short-term history, lacking comprehensive scene understanding and effective spatial exploration strategies, which constrains their navigation capability in complex aerial scenarios. To address these challenges, we propose \\textbf{OctMem-Agent}, an octree memory-augmented framework for Aerial ObjectNav. Specifically, we introduce an Adaptive Octree Memory Representation that incrementally aggregates RGB-D observations into a hierarchical 3D representation, capturing both explored regions and unexplored frontiers across large-scale aerial environments. We further propose a Instruction-Guided Memory Query module that extracts task-relevant scene and exploration tokens through instruction-modulated queries. By integrating these tokens with visual observations and language instructions, OctMem-Agent achieves comprehensive scene understanding and effective spatial exploration for target localization. Extensive experiments on the Aerial ObjectNav benchmark UAV-ON demonstrate that our method achieves a significant 7.5\\% improvement in success rate over existing methods, validating the effectiveness of our design.",
+          "authors": [
+            "Jiacong Zhou",
+            "Jiaxu Miao",
+            "Yourun Lin",
+            "Xianyun Wang",
+            "Jun Xiao",
+            "Jun Yu"
+          ],
+          "primary_category": "cs.CV",
+          "categories": [
+            "cs.CV",
+            "cs.AI"
+          ],
+          "published": "2026-11-28T06:16:35+00:00",
+          "link": "https://arxiv.org/pdf/2611.38564v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "UAV autonomous object-goal navigation with octree memory",
+          "llm_evidence_cn": "基于八叉树记忆的无人机自主目标导航",
+          "llm_evidence": "基于八叉树记忆的无人机自主目标导航",
+          "canonical_evidence": "基于八叉树记忆的无人机自主目标导航",
+          "llm_tldr_en": "OctMem-Agent proposes an octree memory-augmented framework for aerial object-goal navigation, enabling UAVs to build global scene understanding and explore efficiently in open-world outdoor environments.",
+          "llm_tldr_cn": "针对空中物体目标导航中现有方法依赖局部观测或短期历史、缺乏全局场景理解与有效探索的问题，提出八叉树记忆增强框架OctMem-Agent，用自适应八叉树记忆增量聚合RGB-D观测并指导空间探索。实验表明该方法在复杂大型户外场景中提升了导航与探索能力，为开放世界无人机自主导航提供了可复用的记忆表示方案。",
+          "llm_tldr": "针对空中物体目标导航中现有方法依赖局部观测或短期历史、缺乏全局场景理解与有效探索的问题，提出八叉树记忆增强框架OctMem-Agent，用自适应八叉树记忆增量聚合RGB-D观测并指导空间探索。实验表明该方法在复杂大型户外场景中提升了导航与探索能力，为开放世界无人机自主导航提供了可复用的记忆表示方案。",
+          "llm_title_zh": "面向开放世界空中物体目标导航的记忆增强场景理解与探索",
+          "llm_motivation_cn": "空中目标导航需无人机仅凭视觉与高层物体描述在大型户外环境导航，现有方法缺乏全局理解与探索策略。",
+          "llm_method_cn": "提出OctMem-Agent，用自适应八叉树记忆增量聚合RGB-D观测并支撑空间探索与场景理解。",
+          "llm_result_cn": "在复杂空中场景中提升了场景理解与探索效率，改善了开放世界目标导航表现。",
+          "llm_conclusion_cn": "记忆增强表示是提升无人机开放世界自主导航能力的有效途径。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.38564v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2611.39539v1",
+          "source": "arxiv",
+          "title": "Labelled Multi-Object Fusion for Distributed Tracking in Partially Observable Heterogeneous Sensor Networks",
+          "abstract": "We consider the problem of using a distributed network of heterogeneous sensors with partial observability, limited communication bandwidth and computing power to track multiple, unknown, and time-varying numbers of objects. The fundamental problem in this context, distributed multi-object tracking (DMOT) to achieve globally consistent object states and labels or identities at each sensor node, is non-trivial. We propose a new distributed framework for fusing labelled multi-object states in practical operating conditions. We formulate fusion as a multi-dimensional assignment problem. To overcome the inherent curse of dimensionality in the NP-hard problem, we devise a tractable hypothesis generation strategy exploiting geometric sparsity. Coupled with a novel cost structure to explicitly quantify cross-sensor association quality, this strategy translates the problem into an integer linear programming formulation, with a reduced solution space, solvable using standard algorithms. The rigorous formulation enables robust association across sensors without requiring prior knowledge of sensor topology, field of view information or full observability. Importantly, the proposed framework is agnostic to local tracking algorithms, allowing seamless integration with existing filtering methods while maintaining scalability. In contrast to current approaches seeking approximations via heuristics such as pairwise matching or clustering, we provide a theoretically grounded framework for the problem. Significantly, extensive experiments in representative tracking scenarios demonstrate that the proposed approach consistently improves the accuracy of fused trajectories and identity consistency compared to current state-of-the-art methods, whilst maintaining communication and computational tractability.",
+          "authors": [
+            "Fei Chen",
+            "Hoa Van Nguyen",
+            "Alex S. Leong",
+            "Sabita Panicker",
+            "Robin Baker",
+            "Damith C. Ranasinghe"
+          ],
+          "primary_category": "eess.SP",
+          "categories": [
+            "eess.SP",
+            "cs.MA",
+            "cs.RO",
+            "eess.SY"
+          ],
+          "published": "2026-11-29T10:53:31+00:00",
+          "link": "https://arxiv.org/pdf/2611.39539v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Labelled multi-object fusion across heterogeneous sensor networks",
+          "llm_evidence_cn": "异构传感器网络中的标记多目标融合",
+          "llm_evidence": "异构传感器网络中的标记多目标融合",
+          "canonical_evidence": "异构传感器网络中的标记多目标融合",
+          "llm_tldr_en": "A distributed framework fuses labelled multi-object states in heterogeneous partially observable sensor networks, formulating fusion as a tractable multi-dimensional assignment for globally consistent tracking.",
+          "llm_tldr_cn": "针对部分可观测、带宽与算力受限的异构传感器网络需跟踪数量未知且时变的多目标问题，提出分布式标记多目标状态融合框架，将融合建模为多维分配问题并用可扩展的假设生成策略缓解维数灾难。该方法在实用条件下实现各节点全局一致的状态与身份估计，为分布式多传感器信息融合与跟踪提供通用方案。",
+          "llm_tldr": "针对部分可观测、带宽与算力受限的异构传感器网络需跟踪数量未知且时变的多目标问题，提出分布式标记多目标状态融合框架，将融合建模为多维分配问题并用可扩展的假设生成策略缓解维数灾难。该方法在实用条件下实现各节点全局一致的状态与身份估计，为分布式多传感器信息融合与跟踪提供通用方案。",
+          "llm_title_zh": "部分可观测异构传感器网络中面向分布式跟踪的标记多目标融合",
+          "llm_motivation_cn": "异构传感器网络部分可观测且通信算力受限，需对未知时变多目标实现全局一致跟踪。",
+          "llm_method_cn": "将标记多目标状态融合建模为多维分配问题，并设计可扩展的假设生成策略降低复杂度。",
+          "llm_result_cn": "在实用条件下实现各节点全局一致的目标状态与标签估计，克服组合爆炸。",
+          "llm_conclusion_cn": "该分布式融合框架为异构多传感器网络的信息融合与多目标跟踪提供通用方法。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+          "matched_requirement_id": "req-1",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.39539v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2611.40986v1",
+          "source": "arxiv",
+          "title": "Cross-Layer Reliability Assessment of Learning-Enabled UAV Navigation through Adversarial Edge-Case Discovery",
+          "abstract": "Learning-enabled unmanned aerial vehicles (UAVs) integrate state estimation, learned navigation policies, and feedback control to translate sensor measurements into autonomous flight behaviour. In UAV navigation systems employing global navigation satellite system (GNSS) and inertial measurement unit (IMU) sensor fusion, GNSS integrity is commonly monitored through statistical consistency tests on estimator innovation residuals. However, existing studies predominantly examine sensing integrity and policy robustness independently, overlooking adversarial edge cases arising from sensing perturbations propagating across autonomy layers. To address this gap, this paper presents an analytical and computational framework for assessing cross-layer adversarial edge cases induced by GNSS spoofing. The framework establishes plant-model-independent analytical bounds under multi-rate sensor fusion and examines the relationship between estimator-level statistical consistency and downstream navigation performance. Multi-objective Bayesian optimisation supports the computational assessment of cross-layer vulnerabilities. Closed-loop simulations reveal substantial degradation in mission success and collision avoidance, alongside limitations in conventional statistical and learning-based detection methods. These findings demonstrate that estimator-level statistical consistency does not guarantee mission-level reliability, highlighting the need for cross-layer reliability assessment of learning-enabled autonomous systems.",
+          "authors": [
+            "Deepak Kumar Panda"
+          ],
+          "primary_category": "cs.CE",
+          "categories": [
+            "cs.CE"
+          ],
+          "published": "2026-11-30T11:59:37+00:00",
+          "link": "https://arxiv.org/pdf/2611.40986v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Cross-layer reliability of GNSS/IMU-fused UAV navigation",
+          "llm_evidence_cn": "GNSS/IMU融合的无人机导航跨层可靠性评估",
+          "llm_evidence": "GNSS/IMU融合的无人机导航跨层可靠性评估",
+          "canonical_evidence": "GNSS/IMU融合的无人机导航跨层可靠性评估",
+          "llm_tldr_en": "This paper presents a cross-layer framework that discovers adversarial edge cases propagating through GNSS/IMU fusion, learned navigation, and control to assess the reliability of learning-enabled UAV navigation.",
+          "llm_tldr_cn": "针对学习使能无人机导航中传感完整性与策略鲁棒性被分别研究、忽视感知扰动跨自主层传播产生的对抗性边缘案例的问题，提出跨层可靠性评估框架，通过对抗性边缘案例发现刻画扰动在GNSS/IMU融合、导航策略与控制间的传播。该工作揭示了多层耦合失效模式，为无人机自主导航的安全可靠性评估提供系统方法。",
+          "llm_tldr": "针对学习使能无人机导航中传感完整性与策略鲁棒性被分别研究、忽视感知扰动跨自主层传播产生的对抗性边缘案例的问题，提出跨层可靠性评估框架，通过对抗性边缘案例发现刻画扰动在GNSS/IMU融合、导航策略与控制间的传播。该工作揭示了多层耦合失效模式，为无人机自主导航的安全可靠性评估提供系统方法。",
+          "llm_title_zh": "通过学习使能无人机导航的对抗性边缘案例发现的跨层可靠性评估",
+          "llm_motivation_cn": "无人机导航中传感完整性与策略鲁棒性被分开研究，忽视感知扰动跨自主层传播的边缘案例。",
+          "llm_method_cn": "构建跨层可靠性评估框架，通过对抗性边缘案例发现刻画扰动在融合、导航与控制间的传播。",
+          "llm_result_cn": "揭示GNSS/IMU融合与学习导航控制耦合下的失效模式与可靠性风险。",
+          "llm_conclusion_cn": "跨层对抗性评估为学习使能无人机自主导航的安全可靠性提供系统方法。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.40986v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2611.38696v1",
+          "source": "arxiv",
+          "title": "PAWN: Progress-Aware World Action Models for UAV Vision-and-Language Navigation",
+          "abstract": "Unmanned Aerial Vehicle (UAV) Vision-and-Language Navigation (VLN) requires agents to autonomously complete navigation tasks in environments following natural language instructions. Existing methods generate action sequences directly from current observations and instructions, lacking modeling of action execution consequences --- before execution, the model can neither anticipate changes in visual state nor evaluate the impact of different candidate sequences on navigation progress, thereby limiting further improvements in navigation performance. To address this, we propose PAWN, a Progress-Aware World Action Model (WAM) for UAV Vision-and-Language Navigation. PAWN introduces a policy head and a world model head built on a shared vision-language backbone: the policy head generates multiple candidate action sequences, while the world model head conditions on each candidate to jointly predict future task progress and future visual latents after execution. At inference time, the candidate with the highest predicted progress is selected for execution, enabling the agent to make anticipatory decisions grounded in expected navigation outcomes before execution. Experiments on AirNav and IndoorUAV demonstrate that PAWN achieves state-of-the-art performance among all compared methods, with ablation studies further validating the independent contribution of each component. Real-world UAV experiments further demonstrate that PAWN can transfer from simulation to the real world without additional fine-tuning, validating its practical deployment feasibility.",
+          "authors": [
+            "Hengxing Cai",
+            "Jinhan Dong",
+            "Changhao Nai",
+            "Yijie Rao",
+            "Jue Hou",
+            "Zanyang Zhong",
+            "Haidong Wang",
+            "Renxin Zhong"
+          ],
+          "primary_category": "cs.RO",
+          "categories": [
+            "cs.RO",
+            "cs.CV"
+          ],
+          "published": "2026-11-28T09:46:30+00:00",
+          "link": "https://arxiv.org/pdf/2611.38696v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "UAV vision-and-language autonomous navigation with a world action model",
+          "llm_evidence_cn": "无人机视觉语言自主导航与世界动作模型",
+          "llm_evidence": "无人机视觉语言自主导航与世界动作模型",
+          "canonical_evidence": "无人机视觉语言自主导航与世界动作模型",
+          "llm_tldr_en": "PAWN introduces a progress-aware world action model for UAV vision-and-language navigation, predicting action consequences to improve navigation performance.",
+          "llm_tldr_cn": "针对无人机视觉语言导航中现有方法直接生成动作序列、无法预判执行后果的问题，本文提出进度感知的世界动作模型PAWN。该方法在共享视觉语言主干上引入策略头与世界模型头，可预测视觉状态变化并评估候选动作序列对导航进度的影响。实验表明该方法提升了导航性能。其贡献在于将世界模型引入无人机导航决策以增强前瞻性。",
+          "llm_tldr": "针对无人机视觉语言导航中现有方法直接生成动作序列、无法预判执行后果的问题，本文提出进度感知的世界动作模型PAWN。该方法在共享视觉语言主干上引入策略头与世界模型头，可预测视觉状态变化并评估候选动作序列对导航进度的影响。实验表明该方法提升了导航性能。其贡献在于将世界模型引入无人机导航决策以增强前瞻性。",
+          "llm_title_zh": "PAWN：面向无人机视觉语言导航的进度感知世界动作模型",
+          "llm_motivation_cn": "现有无人机视觉语言导航方法直接生成动作，缺乏对动作执行后果的建模与前瞻评估。",
+          "llm_method_cn": "提出进度感知世界动作模型PAWN，在共享视觉语言主干上设置策略头与世界模型头。",
+          "llm_result_cn": "方法可预判视觉状态变化并评估候选序列对导航进度的影响，从而提升导航表现。",
+          "llm_conclusion_cn": "将世界模型引入无人机导航决策，增强了动作执行的前瞻性与整体导航性能。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.38696v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2612.03001v1",
+          "source": "arxiv",
+          "title": "AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment",
+          "abstract": "Vision-language navigation for unmanned aerial vehicles requires visual interpretation and continuous control in three-dimensional environments. Existing hierarchical approaches often rely on dense oracle guidance or auxiliary object detectors, limiting navigation autonomy and potentially creating semantic gaps between multimodal perception and action. To address these limitations, we propose AeroVLA, a minimalist end-to-end vision-language-action framework. First, we introduce a dual-view perception strategy that reduces visual redundancy while preserving cues for forward navigation and precise grounding. Second, to improve navigation autonomy, we replace step-by-step oracle guidance with fuzzy hints that convey the approximate relative direction of the target. Finally, we unify continuous 3-degree-of-freedom kinematic commands and an intrinsic landing signal in a single control space, allowing the policy to decide when to stop without an external object detector. On TravelUAV, AeroVLA performs well in seen environments and shows strong generalization to unseen maps. We further examine the empirical basis of directional hint design, compare hint granularities and representations in closed loop, and probe policy attention and responses to textual edits. A Q8-quantized policy deployed on a Jetson Orin NX achieves an inference rate of 1.17 Hz, with real-world trials providing preliminary evidence of sim-to-real transfer without real-world fine-tuning.",
+          "authors": [
+            "Peng Xu",
+            "Chengcheng Wang",
+            "Linbo Wang",
+            "Xiaoheng Deng",
+            "Shaohua Wan"
+          ],
+          "primary_category": "cs.RO",
+          "categories": [
+            "cs.RO",
+            "cs.AI",
+            "cs.CV"
+          ],
+          "published": "2026-12-02T02:17:11+00:00",
+          "link": "https://arxiv.org/pdf/2612.03001v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "end-to-end vision-language-action navigation for UAVs with multimodal perception",
+          "llm_evidence_cn": "多模态感知的无人机端到端视觉语言动作导航",
+          "llm_evidence": "多模态感知的无人机端到端视觉语言动作导航",
+          "canonical_evidence": "多模态感知的无人机端到端视觉语言动作导航",
+          "llm_tldr_en": "Proposes AeroVLA, a minimalist end-to-end vision-language-action framework for UAV navigation that uses dual-view perception and fuzzy hints instead of dense oracle guidance, improving autonomy and enabling onboard deployment.",
+          "llm_tldr_cn": "无人机视觉语言导航需要三维环境中的视觉理解与连续控制，但现有分层方法依赖稠密专家引导与辅助检测器，限制自主性并造成多模态感知与动作之间的语义鸿沟。本文提出极简端到端视觉-语言-动作框架AeroVLA，采用双视角感知降低视觉冗余，并用模糊提示替代逐步引导。实验表明该框架在提升导航自主性的同时支持机载部署，为多模态感知与控制的紧耦合提供了轻量化方案。",
+          "llm_tldr": "无人机视觉语言导航需要三维环境中的视觉理解与连续控制，但现有分层方法依赖稠密专家引导与辅助检测器，限制自主性并造成多模态感知与动作之间的语义鸿沟。本文提出极简端到端视觉-语言-动作框架AeroVLA，采用双视角感知降低视觉冗余，并用模糊提示替代逐步引导。实验表明该框架在提升导航自主性的同时支持机载部署，为多模态感知与控制的紧耦合提供了轻量化方案。",
+          "llm_title_zh": "AeroVLA+：支持机载部署的极简端到端无人机视觉语言动作导航框架",
+          "llm_motivation_cn": "现有分层无人机视觉语言导航依赖稠密专家引导与辅助检测器，限制自主性并带来语义鸿沟。",
+          "llm_method_cn": "提出极简端到端视觉-语言-动作框架，采用双视角感知与模糊提示替代逐步引导。",
+          "llm_result_cn": "实验表明该框架在保持精确定位的同时提升了导航自主性并支持机载部署。",
+          "llm_conclusion_cn": "轻量化多模态端到端设计为无人机自主导航的机载落地提供了可行路径。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2612.03001v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2611.40010v1",
+          "source": "arxiv",
+          "title": "Encoder-only Efficient UAV Control and Obstacle Avoidance through Environmental Dynamics and Epistemic Surprisal",
+          "abstract": "Autonomous unmanned aerial vehicles (UAVs) that adaptively navigate dense environments face a fundamental trade-off between environmental awareness and computational efficiency. Although reactive, model-free reinforcement learning (RL) algorithms entail low-latency planning and suffer from a lack of predictability in the representation of environmental dynamics, resulting in black-box inference as well as unquantifiable state uncertainty. On the other hand, model-based RL algorithms often incur high computational overhead during both training and deployment. Moreover, both model-free and model-based RL require continuous re-planning at a high frequency, further worsening energy consumption and battery depletion. To address these challenges, we propose an efficient drone attitude planning framework driven by an encoder-only inference model: World-Dynamics-Based Planning (WDP). By removing the decoder entirely and optimizing the model directly using differentiable environmental objectives, our method reduces computational overhead while learning rich latent representations of the world. Furthermore, we introduce an efficient planning strategy that leverages the inferred environmental dynamics to compute an uncertainty quantity called epistemic surprisal. This enables event-triggered, on-demand re-planning, reducing the frequency of 'attitude command' inference while preserving flight stability in cluttered environments. Empirical results demonstrate that our method improves computational efficiency while maintaining competitive performance compared to state-of-the-art.",
+          "authors": [
+            "Viet Dung Nguyen",
+            "Duc Tuan Vu",
+            "Huynh Thi Thanh Binh",
+            "Alexander Ororbia"
+          ],
+          "primary_category": "cs.RO",
+          "categories": [
+            "cs.RO",
+            "cs.AI",
+            "cs.CV",
+            "cs.LG"
+          ],
+          "published": "2026-11-29T19:37:42+00:00",
+          "link": "https://arxiv.org/pdf/2611.40010v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Efficient UAV autonomous navigation and obstacle avoidance with epistemic surprisal",
+          "llm_evidence_cn": "基于认知惊奇的高效无人机自主导航与避障",
+          "llm_evidence": "基于认知惊奇的高效无人机自主导航与避障",
+          "canonical_evidence": "基于认知惊奇的高效无人机自主导航与避障",
+          "llm_tldr_en": "The paper proposes an encoder-only UAV control and obstacle avoidance method using environmental dynamics and epistemic surprisal to cut replanning frequency and computation.",
+          "llm_tldr_cn": "针对无人机在密集环境中自主导航时环境感知与计算效率难以兼顾、无模型强化学习推理不可解释且需高频重规划的问题，本文提出仅编码器的控制与避障方法，利用环境动态与认知惊奇量刻画状态不确定性并降低重规划频率。实验表明该方法在保持避障性能的同时显著减少计算与能耗开销，为无人系统自主导航与制导提供高效可部署方案。",
+          "llm_tldr": "针对无人机在密集环境中自主导航时环境感知与计算效率难以兼顾、无模型强化学习推理不可解释且需高频重规划的问题，本文提出仅编码器的控制与避障方法，利用环境动态与认知惊奇量刻画状态不确定性并降低重规划频率。实验表明该方法在保持避障性能的同时显著减少计算与能耗开销，为无人系统自主导航与制导提供高效可部署方案。",
+          "llm_title_zh": "基于环境动态与认知惊奇的仅编码器高效无人机控制与避障",
+          "llm_motivation_cn": "无人机自主导航中无模型强化学习推理黑箱且高频重规划耗能严重。",
+          "llm_method_cn": "提出仅编码器结构，结合环境动态建模与认知惊奇度量实现控制与避障。",
+          "llm_result_cn": "在保持避障能力的同时降低了重规划频率与计算能耗开销。",
+          "llm_conclusion_cn": "该方法为资源受限无人机的自主导航提供了高效可部署的控制途径。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.40010v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2612.03100v1",
+          "source": "arxiv",
+          "title": "WAVE-Nav: Weather-Aware Visual Forecasting for UAV Object Navigation",
+          "abstract": "UAV object navigation with image-specified goals guides drones toward target objects, supporting tasks such as search and rescue and infrastructure inspection. In real-world applications, UAVs often operate under adverse conditions such as rain, snow, fog, and low light, which severely affect visual perception and path planning. Existing methods mainly restore degraded observations or adapt perception and decision-making using current weather cues. However, they do not explicitly forecast how visual degradation evolves under candidate UAV actions. To address this issue, we propose WAVE-Nav, a weather-aware world model that predicts future visual conditions to guide UAV navigation. First, we introduce a Static-Dynamic Weather Representation to capture current visual degradation and its temporal changes. Second, we develop a Scene-Weather Joint World Model to predict future scene and weather features under candidate actions. Third, we design Weather-Aware Action Evaluation to select actions based on predicted weather changes, goal progress, and geometric constraints. We also introduce AW-UON, a dataset with over 25,000 trajectories across 19 environments under single and mixed adverse conditions. Experiments show improved navigation success and fewer collisions compared with evaluated baselines, while real-world UAV tests further demonstrate its practical potential. Our code and dataset will be publicly available.",
+          "authors": [
+            "Yunkai Yang",
+            "Leyuan Fang",
+            "Wei Fu",
+            "Yinglong Yan"
+          ],
+          "primary_category": "cs.CV",
+          "categories": [
+            "cs.CV"
+          ],
+          "published": "2026-12-02T03:57:33+00:00",
+          "link": "https://arxiv.org/pdf/2612.03100v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Weather-aware visual forecasting for UAV object navigation",
+          "llm_evidence_cn": "面向无人机目标导航的天气感知视觉预测",
+          "llm_evidence": "面向无人机目标导航的天气感知视觉预测",
+          "canonical_evidence": "面向无人机目标导航的天气感知视觉预测",
+          "llm_tldr_en": "Proposes WAVE-Nav, a weather-aware world model with static-dynamic weather representation that forecasts future visual degradation to guide UAV object navigation under rain, snow, fog and low light.",
+          "llm_tldr_cn": "针对雨雪雾与低照度等恶劣天气严重削弱无人机视觉感知与路径规划、而现有方法只用当前天气线索而无法预测退化演化的问题，本文提出WAVE-Nav天气感知世界模型。方法引入静态-动态天气表征，预测候选动作下未来视觉条件并据此引导目标导航决策。实验表明该预测机制在恶劣天气下提升了无人机目标导航的成功率与鲁棒性。该工作为无人系统在复杂环境中的感知-决策一体化导航提供了新范式。",
+          "llm_tldr": "针对雨雪雾与低照度等恶劣天气严重削弱无人机视觉感知与路径规划、而现有方法只用当前天气线索而无法预测退化演化的问题，本文提出WAVE-Nav天气感知世界模型。方法引入静态-动态天气表征，预测候选动作下未来视觉条件并据此引导目标导航决策。实验表明该预测机制在恶劣天气下提升了无人机目标导航的成功率与鲁棒性。该工作为无人系统在复杂环境中的感知-决策一体化导航提供了新范式。",
+          "llm_title_zh": "WAVE-Nav：面向无人机目标导航的天气感知视觉预测",
+          "llm_motivation_cn": "无人机在雨雪雾低照度下视觉感知严重退化，现有方法未显式预测候选动作下视觉退化如何演化。",
+          "llm_method_cn": "提出天气感知世界模型，用静态-动态天气表征预测未来视觉条件，并据此引导无人机导航决策。",
+          "llm_result_cn": "在恶劣天气场景下提升了无人机目标导航的感知鲁棒性与路径规划效果。",
+          "llm_conclusion_cn": "表明对未来视觉退化的显式预测可有效增强无人系统复杂环境自主导航能力。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2612.03100v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2612.03602v1",
+          "source": "arxiv",
+          "title": "Integrated Sensing and Communication for Connected Autonomous Vehicles: From Theory to Practice",
+          "abstract": "Building fully autonomous vehicles requires integrating two main systems that have traditionally been designed separately, namely wireless communication and sensing. The Integrated Sensing and Communication (ISAC) paradigm addresses this challenge by enabling both functions to share the spectrum, the waveform, and the hardware of a single system, thereby converting their mutual interference into a cooperative advantage. For Connected Autonomous Vehicles (CAVs), ISAC reduces the redundancy of onboard radio hardware, allocates the spectrum dynamically, and lets each function assist the other, since sensing anticipates beams and blockages while communication signals locate and track road users. Practical deployment, however, remains challenging, as high vehicle mobility induces strong Doppler shifts, monostatic transceivers suffer from Self-Interference, and bistatic and networked sensing require nanosecond-level synchronization. Dense urban scenes further cause frequent blockage, clutter, and ambiguous echo-to-user association, while standardization is still at an early stage, since the Release 20 study is limited to aerial targets. To address these issues, this survey provides an end-to-end treatment of ISAC for CAVs built around a unified communication-centric MIMO-OFDM framework that covers the six sensing modes of 3GPP. On this basis, it translates the vehicular requirements of 3GPP, 5GAA, and ETSI into system parameters, compares learning-based methods for sensing-aided communication and communication-aided sensing by readiness level, and organizes datasets, simulators, testbeds, and field trials into a validation hierarchy, before framing each open challenge with a measurable criterion for success. Whereas existing surveys address ISAC from isolated perspectives, this work provides a unified framework that bridges the gap between laboratory research and real-world CAV deployment.",
+          "authors": [
+            "Mohamed Ababsa",
+            "Soheyb Ribouh",
+            "Yassin El Hillali",
+            "Atika Rivenq"
+          ],
+          "primary_category": "eess.SP",
+          "categories": [
+            "eess.SP"
+          ],
+          "published": "2026-12-02T10:58:04+00:00",
+          "link": "https://arxiv.org/pdf/2612.03602v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Integrated sensing and communication for connected autonomous vehicles",
+          "llm_evidence_cn": "面向网联自动驾驶的集成感知与通信",
+          "llm_evidence": "面向网联自动驾驶的集成感知与通信",
+          "canonical_evidence": "面向网联自动驾驶的集成感知与通信",
+          "llm_tldr_en": "This paper reviews integrated sensing and communication for connected autonomous vehicles, where shared spectrum, waveform, and hardware turn interference into cooperation, reducing onboard radio redundancy and enabling mutual assistance between sensing and communication.",
+          "llm_tldr_cn": "本文针对全自动驾驶中无线通信与感知系统长期分离设计的问题，探讨面向网联自动驾驶汽车的集成感知与通信（ISAC）范式。该范式让通信与感知共享频谱、波形和硬件，将相互干扰转化为协作优势，从而减少车载射频冗余并实现动态频谱分配。论文分析感知可辅助波束与阻塞预测、通信信号可定位跟踪道路用户，并讨论实际部署挑战。该工作为自动驾驶中感知通信一体化提供了从理论到实践的路线。",
+          "llm_tldr": "本文针对全自动驾驶中无线通信与感知系统长期分离设计的问题，探讨面向网联自动驾驶汽车的集成感知与通信（ISAC）范式。该范式让通信与感知共享频谱、波形和硬件，将相互干扰转化为协作优势，从而减少车载射频冗余并实现动态频谱分配。论文分析感知可辅助波束与阻塞预测、通信信号可定位跟踪道路用户，并讨论实际部署挑战。该工作为自动驾驶中感知通信一体化提供了从理论到实践的路线。",
+          "llm_title_zh": "面向网联自动驾驶汽车的集成感知与通信：从理论到实践",
+          "llm_motivation_cn": "全自动驾驶需集成传统上分开设计的无线通信与感知系统，以降低硬件冗余并提升协同能力。",
+          "llm_method_cn": "采用集成感知与通信（ISAC）范式，共享频谱、波形和硬件，将相互干扰转化为协作优势。",
+          "llm_result_cn": "ISAC可动态分配频谱，使感知辅助波束与阻塞预测、通信信号定位跟踪道路用户。",
+          "llm_conclusion_cn": "为网联自动驾驶汽车的感知通信一体化部署提供了理论与实践路径。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "Recommend top tier publication venues for sensor fusion, control engineering, and autonomous systems research.",
+          "matched_requirement_id": "req-8",
+          "selection_source": "carryover_cache",
+          "paper_id": "2612.03602v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2612.01021v1",
+          "source": "arxiv",
+          "title": "UAV-ON 2.0: Towards Realistic Aerial Object-Goal Navigation",
+          "abstract": "Aerial object-goal navigation aims to enable unmanned aerial vehicles (UAVs) to autonomously locate semantically specified targets in large-scale outdoor environments. However, existing aerial ObjectNav benchmarks primarily focus on static targets in relatively open settings, while high-level point-to-point motion interfaces often abstract away the challenges of trajectory planning and flight execution. Consequently, these benchmarks provide limited assessment of active search under occlusion, adaptation to moving targets, and navigation under physical constraints. To address these limitations, we introduce UAV-ON 2.0, a benchmark that advances aerial ObjectNav along three complementary dimensions: occlusion-aware search, dynamic-target search, and execution-aware evaluation. UAV-ON 2.0 comprises 4,000 language-conditioned episodes spanning 20 map families and 35 scene instances, organized into three task settings--open-visible, occluded, and dynamic--with dedicated protocols for scene and object generalization. Beyond expanding the task settings, we establish a modular execution framework that connects high-level navigation decisions to local trajectory planning and flight execution, rather than relying solely on simulator-level point-to-point motion commands. Our evaluation protocol further accounts for time-varying target positions and distinguishes goal-region entry, collision-free goal-region entry, and successful task completion. Baseline evaluations reveal substantially lower success rates for semantic navigation agents in occluded and moving-target settings than in open-visible search, while exposing a pronounced gap between goal-region entry and successful task completion.",
+          "authors": [
+            "Jianqiang Xiao",
+            "Haoxiang Shi",
+            "Guangyang Li",
+            "Xu Chen",
+            "Xiang Deng",
+            "Liqiang Nie"
+          ],
+          "primary_category": "cs.RO",
+          "categories": [
+            "cs.RO",
+            "cs.AI"
+          ],
+          "published": "2026-12-01T05:41:29+00:00",
+          "link": "https://arxiv.org/pdf/2612.01021v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Aerial object-goal navigation benchmark for UAVs",
+          "llm_evidence_cn": "面向无人机空中目标导航的基准",
+          "llm_evidence": "面向无人机空中目标导航的基准",
+          "canonical_evidence": "面向无人机空中目标导航的基准",
+          "llm_tldr_en": "This paper introduces UAV-ON 2.0, a benchmark for aerial object-goal navigation that advances evaluation along occlusion-aware search, dynamic-target search, and execution-aware navigation, addressing limitations of static and open-setting benchmarks.",
+          "llm_tldr_cn": "本文针对现有空中目标导航基准多局限于静态目标和开阔场景、难以评估遮挡与动态目标搜索的问题，提出UAV-ON 2.0基准。该基准从遮挡感知搜索、动态目标搜索和执行感知导航三个维度扩展评估，强调主动搜索与飞行执行的真实挑战。论文通过新基准揭示现有方法在复杂环境中的不足。该工作为无人机自主目标导航研究提供了更贴近实际的评测平台。",
+          "llm_tldr": "本文针对现有空中目标导航基准多局限于静态目标和开阔场景、难以评估遮挡与动态目标搜索的问题，提出UAV-ON 2.0基准。该基准从遮挡感知搜索、动态目标搜索和执行感知导航三个维度扩展评估，强调主动搜索与飞行执行的真实挑战。论文通过新基准揭示现有方法在复杂环境中的不足。该工作为无人机自主目标导航研究提供了更贴近实际的评测平台。",
+          "llm_title_zh": "UAV-ON 2.0：面向真实空中目标导航",
+          "llm_motivation_cn": "现有空中目标导航基准多关注静态目标和开阔场景，难以评估遮挡、动态目标和物理约束下的主动搜索。",
+          "llm_method_cn": "构建UAV-ON 2.0基准，从遮挡感知搜索、动态目标搜索和执行感知三方面推进空中目标导航评估。",
+          "llm_result_cn": "新基准提供更真实的评估环境，揭示现有方法在复杂搜索与执行中的不足。",
+          "llm_conclusion_cn": "为无人机自主目标导航研究提供了更贴近实际的基准平台。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2612.01021v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2612.01340v1",
+          "source": "arxiv",
+          "title": "A Physics-Informed EKF with Cross-Covariance Awareness for Underwater Navigation",
+          "abstract": "Accurate underwater navigation is commonly performed using inertial sensors and a Doppler velocity log. Recently, a physics-informed inertial dead-reckoning approach offered an externally-derived inertial-based update to the navigation filter, creating a correlation between the measurement and process noise covariances. In this work, a physics-informed extended Kalman filter (EKF) with cross-covariance awareness framework is proposed for navigation of autonomous underwater vehicles (AUVs). Unlike conventional EKF that assumes independence between process and measurement errors, the proposed method explicitly incorporates the cross-covariance within the filter. This enables improved uncertainty modeling and more consistent state estimation in underwater environments. The framework is evaluated using real-world AUV trajectories. Experimental results demonstrate that the proposed cross-covariance-aware formulation consistently improves navigation accuracy. For unseen test data, the proposed method achieves an improvement of 34% over the baseline. The proposed framework provides a theoretically grounded and physically consistent solution for robust underwater inertial navigation.",
+          "authors": [
+            "Arup Kumar Sahoo",
+            "Itzik Klein"
+          ],
+          "primary_category": "cs.RO",
+          "categories": [
+            "cs.RO",
+            "cs.AI"
+          ],
+          "published": "2026-12-01T09:12:07+00:00",
+          "link": "https://arxiv.org/pdf/2612.01340v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Physics-informed EKF with cross-covariance for underwater navigation",
+          "llm_evidence_cn": "面向水下导航的交叉协方差物理信息EKF",
+          "llm_evidence": "面向水下导航的交叉协方差物理信息EKF",
+          "canonical_evidence": "面向水下导航的交叉协方差物理信息EKF",
+          "llm_tldr_en": "This paper proposes a physics-informed extended Kalman filter with cross-covariance awareness for autonomous underwater vehicle navigation, explicitly modeling correlation between process and measurement noise to improve uncertainty consistency and state estimation.",
+          "llm_tldr_cn": "本文针对自主水下航行器导航中物理信息惯性推算更新引入测量与过程噪声相关性、传统EKF假设独立导致估计不一致的问题，提出交叉协方差感知的物理信息扩展卡尔曼滤波框架。该方法在滤波中显式建模过程与测量误差的交叉协方差，从而改善不确定性建模和状态估计一致性。研究为水下导航中的多传感器融合提供了更一致的滤波方法。该工作有助于提升AUV在复杂环境下的导航可靠性。",
+          "llm_tldr": "本文针对自主水下航行器导航中物理信息惯性推算更新引入测量与过程噪声相关性、传统EKF假设独立导致估计不一致的问题，提出交叉协方差感知的物理信息扩展卡尔曼滤波框架。该方法在滤波中显式建模过程与测量误差的交叉协方差，从而改善不确定性建模和状态估计一致性。研究为水下导航中的多传感器融合提供了更一致的滤波方法。该工作有助于提升AUV在复杂环境下的导航可靠性。",
+          "llm_title_zh": "面向水下导航的交叉协方差感知物理信息EKF",
+          "llm_motivation_cn": "水下导航中物理信息惯性推算更新会引入测量与过程噪声的相关性，传统EKF假设独立导致不确定性建模不一致。",
+          "llm_method_cn": "提出交叉协方差感知的物理信息扩展卡尔曼滤波框架，在滤波中显式建模过程与测量误差的交叉协方差。",
+          "llm_result_cn": "该方法改善了不确定性建模和状态估计一致性，提升自主水下航行器导航精度。",
+          "llm_conclusion_cn": "为水下导航中相关噪声下的滤波融合提供了更一致的估计方法。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2612.01340v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2611.39376v1",
+          "source": "arxiv",
+          "title": "Alt-UAV: Altitude-Aware Agent for UAV Navigation",
+          "abstract": "Language-guided UAV target search requires locating potential targets and verifying that they match the instruction. High-altitude observations provide broad coverage at the expense of object scale, and low-altitude observations offer more detail but are more vulnerable to occlusion. We propose Alt-UAV, a training-free single-UAV agent that plans observation altitudes and viewpoints for search and verification. For search, it uses an online 3D global map to select an altitude that meets a same-altitude relative coverage requirement without unnecessary ascent. When a distant detection is selected as a candidate, Alt-UAV initiates inspection and jointly plans altitude and horizontal position under distance, viewing-angle, and map-based visibility constraints. The UAV then lands only after a vision-language model confirms the candidate in a close-range image. On TravelUAV, Alt-UAV outperforms the training-free baseline in success rate across both seen and unseen settings. Controlled comparisons further show the benefit of search-altitude planning when candidate inspection and close-range confirmation are retained.",
+          "authors": [
+            "Wonjeong Ryu",
+            "Cholmin Kang",
+            "Junyong Kang",
+            "Hyunjung Shim"
+          ],
+          "primary_category": "cs.RO",
+          "categories": [
+            "cs.RO"
+          ],
+          "published": "2026-11-29T06:10:16+00:00",
+          "link": "https://arxiv.org/pdf/2611.39376v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "Altitude-aware agent for language-guided UAV navigation",
+          "llm_evidence_cn": "面向语言引导无人机导航的高度感知智能体",
+          "llm_evidence": "面向语言引导无人机导航的高度感知智能体",
+          "canonical_evidence": "面向语言引导无人机导航的高度感知智能体",
+          "llm_tldr_en": "This paper proposes Alt-UAV, a training-free single-UAV agent that plans observation altitudes and viewpoints for language-guided target search and verification, using an online 3D map to balance coverage and detail under visibility constraints.",
+          "llm_tldr_cn": "本文针对语言引导的无人机目标搜索中高空广覆盖与低空细节难以兼顾的问题，提出免训练的单无人机智能体Alt-UAV。该方法利用在线三维地图规划观测高度和视点，在搜索阶段满足同高度相对覆盖要求，在验证阶段联合规划高度与水平位置并考虑距离、视角和可见性约束。实验表明该智能体能自适应选择高度和视点，提高目标搜索与验证效率。该工作为无人机自主导航提供了高度感知的规划思路。",
+          "llm_tldr": "本文针对语言引导的无人机目标搜索中高空广覆盖与低空细节难以兼顾的问题，提出免训练的单无人机智能体Alt-UAV。该方法利用在线三维地图规划观测高度和视点，在搜索阶段满足同高度相对覆盖要求，在验证阶段联合规划高度与水平位置并考虑距离、视角和可见性约束。实验表明该智能体能自适应选择高度和视点，提高目标搜索与验证效率。该工作为无人机自主导航提供了高度感知的规划思路。",
+          "llm_title_zh": "Alt-UAV：面向无人机导航的高度感知智能体",
+          "llm_motivation_cn": "语言引导的无人机目标搜索需兼顾高空广覆盖与低空细节，但高度选择与视角规划面临遮挡和尺度矛盾。",
+          "llm_method_cn": "提出免训练单无人机智能体Alt-UAV，利用在线三维地图规划观测高度和视点，在距离、视角和可见性约束下联合规划高度与水平位置。",
+          "llm_result_cn": "Alt-UAV能够在搜索与验证阶段自适应选择高度和视点，提高目标搜索效率。",
+          "llm_conclusion_cn": "为语言引导的无人机自主导航提供了高度感知的规划方法。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.39376v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2611.37462v1",
+          "source": "arxiv",
+          "title": "Scalable Multi-Agent Gas Source Localization via Continuous-Discrete Stochastic Optimal Control",
+          "abstract": "Localizing a gas source with multiple unmanned aerial vehicles (UAVs) requires coordinating informative measurements while controlling motion cost. We present a stochastic control framework that combines continuous-time feedback with discrete Bayesian updates of source location and log-intensity. A Hamilton--Jacobi--Bellman (HJB) equation balances wind-relative control effort, crosswind patrolling, and collision and no-fly-zone penalties between measurements. At measurement times, a linearized-Gaussian approximation supplies an expected information gain reward and a predicted covariance update. A Bellman fixed point over one measurement interval accounts for repeated cycles under this reduced belief model, and the policy is recomputed after each actual observation. To limit computational cost, we combine one-body or pairwise HJB solutions and use wind-aligned covariance coordinates, yielding five- or seven-dimensional subproblems independent of team size. In repeated simulation trials, one-body HJB control achieves success rates within four percentage points of a greedy information-gain baseline while using less control effort. In a challenging three-UAV scenario, pairwise planning increases the fraction of trials localized within $5\\,\\mathrm{m}$ from $71\\%$ to $93\\%$, at approximately $16$ times the median runtime. Weaker discounting improves accuracy at increased motion cost, and experiments with two to four UAVs demonstrate reuse of the fixed-dimensional pairwise planner. These results establish practical accuracy--effort--computation trade-offs within the tested steady-plume model.",
+          "authors": [
+            "Achim Basermann",
+            "André Carlon",
+            "Philipp Knechtges",
+            "Raúl Tempone",
+            "Felix Terhag"
+          ],
+          "primary_category": "math.OC",
+          "categories": [
+            "math.OC"
+          ],
+          "published": "2026-11-27T13:46:52+00:00",
+          "link": "https://arxiv.org/pdf/2611.37462v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "multi-UAV stochastic optimal control for gas source localization",
+          "llm_evidence_cn": "多无人机气源定位的随机最优控制",
+          "llm_evidence": "多无人机气源定位的随机最优控制",
+          "canonical_evidence": "多无人机气源定位的随机最优控制",
+          "llm_tldr_en": "A continuous-discrete stochastic control framework coordinates multiple UAVs for gas source localization by balancing information gain, motion cost and safety constraints.",
+          "llm_tldr_cn": "针对多无人机气源定位中测量信息获取与运动代价需协同优化的问题，本文提出连续-离散随机最优控制框架。方法将连续时间反馈与源位置和强度的离散贝叶斯更新结合，用HJB方程平衡风相对控制、侧风巡逻及碰撞和禁飞区惩罚，并在测量时刻以高斯近似计算信息增益。该策略面向可扩展多智能体自主搜索，为无人机导航与主动感知控制提供方法参考。",
+          "llm_tldr": "针对多无人机气源定位中测量信息获取与运动代价需协同优化的问题，本文提出连续-离散随机最优控制框架。方法将连续时间反馈与源位置和强度的离散贝叶斯更新结合，用HJB方程平衡风相对控制、侧风巡逻及碰撞和禁飞区惩罚，并在测量时刻以高斯近似计算信息增益。该策略面向可扩展多智能体自主搜索，为无人机导航与主动感知控制提供方法参考。",
+          "llm_title_zh": "基于连续-离散随机最优控制的可扩展多智能体气源定位",
+          "llm_motivation_cn": "多无人机气源定位需在信息测量与运动成本之间取得平衡。",
+          "llm_method_cn": "结合连续时间反馈、离散贝叶斯更新和HJB随机最优控制进行协同规划。",
+          "llm_result_cn": "框架在测量周期内平衡信息增益、风场控制和安全约束。",
+          "llm_conclusion_cn": "为多无人机自主搜索与主动感知提供了可扩展的控制策略。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "autonomous navigation and guidance research for unmanned vehicles and robots",
+          "matched_requirement_id": "req-5",
+          "selection_source": "carryover_cache",
+          "paper_id": "2611.37462v1",
+          "carry_days": 1
+        },
+        {
+          "id": "2612.02033v1",
+          "source": "arxiv",
+          "title": "Multimodal ISAC: Principles, Simulation, and Design Lessons",
+          "abstract": "Multimodal integrated sensing and communication (ISAC) combines wireless measurements with observations from complementary sensors to inform decisions about the physical world. An additional modality is useful when it resolves relevant uncertainty before an action. Visibility, calibration, and processing delays shape that value. Acquisition, computation, and transport determine its cost. Connecting these factors is essential for systems that must sense, communicate, and act in changing environments. This article develops three tests: resolve ambiguity, arrive in time, and justify cost. An Isaac Sim--Sionna workflow aligns camera and radio observations for consistent comparisons. An unmanned aerial vehicle tracking study examines visibility, delay, calibration, and reporting quality. The results show why tracking gains and radio acquisition savings must be evaluated together with report correctness. Research directions connect these design principles to multimodal ISAC for physical artificial intelligence.",
+          "authors": [
+            "Xingqin Lin"
+          ],
+          "primary_category": "cs.NI",
+          "categories": [
+            "cs.NI"
+          ],
+          "published": "2026-12-01T15:31:32+00:00",
+          "link": "https://arxiv.org/pdf/2612.02033v1",
+          "tags": [
+            "keyword:instrum-uav",
+            "query:instrum-uav"
+          ],
+          "llm_score": 8.0,
+          "llm_evidence_en": "multimodal ISAC integrates wireless and complementary sensor observations",
+          "llm_evidence_cn": "多模态通感一体化融合无线与互补传感器观测",
+          "llm_evidence": "多模态通感一体化融合无线与互补传感器观测",
+          "canonical_evidence": "多模态通感一体化融合无线与互补传感器观测",
+          "llm_tldr_en": "Multimodal ISAC combines wireless measurements with camera and other sensors, proposing three tests for when an added modality resolves uncertainty in time and at acceptable cost.",
+          "llm_tldr_cn": "针对多模态通感一体化中额外传感器是否值得引入缺乏设计准则的问题，本文提出解决歧义、及时到达和成本合理三项检验。方法通过Isaac Sim与Sionna联合仿真对齐相机和无线电观测，并以无人机跟踪案例考察可见性、时延和标定等因素。工作给出了多模态融合系统在感知、通信与决策中的设计经验，对信息融合和多模态数据集成具有方法参考价值。",
+          "llm_tldr": "针对多模态通感一体化中额外传感器是否值得引入缺乏设计准则的问题，本文提出解决歧义、及时到达和成本合理三项检验。方法通过Isaac Sim与Sionna联合仿真对齐相机和无线电观测，并以无人机跟踪案例考察可见性、时延和标定等因素。工作给出了多模态融合系统在感知、通信与决策中的设计经验，对信息融合和多模态数据集成具有方法参考价值。",
+          "llm_title_zh": "多模态通感一体化：原理、仿真与设计经验",
+          "llm_motivation_cn": "多模态通感一体化需要判断额外模态何时能有效降低不确定性。",
+          "llm_method_cn": "提出歧义消解、及时性和成本三项检验，并用联合仿真对齐相机与无线电观测。",
+          "llm_result_cn": "通过无人机跟踪案例分析可见性、时延和标定对多模态价值的影响。",
+          "llm_conclusion_cn": "为多模态感知通信系统的融合设计提供了可操作的原则与仿真经验。",
+          "llm_tags": [
+            "query:instrum-uav"
+          ],
+          "matched_query_tag": "query:instrum-uav",
+          "matched_query_text": "high impact engineering journals and papers on information fusion and multimodal data integration",
+          "matched_requirement_id": "req-1",
+          "selection_source": "carryover_cache",
+          "paper_id": "2612.02033v1",
+          "carry_days": 1
+        }
+      ]
+    }
+  }
 }

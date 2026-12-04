@@ -1,0 +1,497 @@
+Title: DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning
+
+URL Source: https://arxiv.org/pdf/2612.01080v1
+
+Published Time: Wed, 02 Dec 2026 02:48:17 GMT
+
+Number of Pages: 9
+
+Markdown Content:
+# DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning 
+
+Myeongwoo Jeong 1, Jinwoo Jeon 1, Student Member, IEEE , and Hyun Myung ∗, Senior Member, IEEE 
+
+Abstract — The fusion of ultra-wideband (UWB) and inertial measurement unit (IMU) sensors is widely adopted for indoor localization in GPS-denied environments, but in cluttered spaces UWB measurements are often corrupted by non-line-of-sight propagation and multipath. Conventional estimators reject or downweight corrupted measurements, discarding recoverable geometric information, whereas learning-based correction mod-ules act as open-loop preprocessors that ignore the posterior state used for fusion. We propose DUAL-Fusion , a posterior-aware UWB-IMU localization framework in which RF-Plus, a rectified-flow module, corrects corrupted UWB measurements and predicts their uncertainty; a square-root invariant extended Kalman filter with fixed-lag smoothing fuses them, and the smoothed trajectory is fed back to guide subsequent correction, closing the estimator-generator loop. Experiments on two public quadrotor datasets show that DUAL-Fusion achieves the lowest trajectory error among all compared baselines in most cases under severe UWB measurement corruption, reducing it by 
+
+43 .7% and 44 .1% relative to the strongest uncorrected baseline. 
+
+I. I NTRODUCTION 
+
+Reliable localization is fundamental for autonomous robots in GPS-denied environments such as warehouses and indoor inspection sites [1]. An inertial measurement unit (IMU) provides high-rate motion information, but pure inertial integration drifts unboundedly [2], so indoor systems often complement it with ultra-wideband (UWB) anchors that provide absolute geometric constraints. UWB anchors provide these constraints through dis-tance or time-difference-of-arrival (TDoA) measurements [3]. However, cluttered indoor environments induce non-line-of-sight (NLOS) propagation and multipath, so signals arrive via indirect paths [4]–[6]. The resulting errors are structured and non-Gaussian: reflected paths shift the measured range or TDoA in a consistent direction over consecutive frames, and this geometry-dependent bias cannot be captured by a stationary Gaussian model or a fixed threshold. Conventional filters thus remain vulnerable, and downweighting or rejecting the biases also discards recoverable geometric information, especially when many anchors are affected. To overcome the limitations of stationary noise modeling and heuristic residual handling, learning-based methods have been introduced using attention mechanisms [7], graph neural 
+
+> 1
+
+Myeongwoo Jeong and Jinwoo Jeon are with School of Electrical Engi-neering, Korea Advanced Institute of Science and Technology (KAIST), Dae-jeon, Republic of Korea {wjdauddn147, zinuok}@kaist.ac.kr 
+
+> ∗
+
+Corresponding author: Prof. Hyun Myung is with School of Electrical Engineering at KAIST hmyung@kaist.ac.kr 
+
+This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible. UWB anchor   
+
+> Blocked (NLOS)
+> Reflected path
+> under NLOS
+> Large estimation error
+> Ground truth
+> Conventional method
+> Raw UWB
+> IMU Estimator
+> UWB correction
+> State Corrected
+> UWB
+
+(a) Conventional method UWB anchor 
+
+> Reflected path
+> under NLOS
+> Accurate estimation
+> Ground truth
+> DUAL-Fusion estimation
+> Blocked (NLOS)
+> State
+> Estimator
+> UWB correction
+> Corrected
+> UWB
+> Raw UWB
+> IMU
+
+(b) DUAL-Fusion Fig. 1. Representative indoor localization scenario using UWB mea-surements under NLOS propagation and reflected paths. The conventional open-loop correction method suffers from large estimation errors because it cannot exploit the robot state from the estimator. In contrast, DUAL-Fusion corrects corrupted UWB measurements within the state-estimation loop by leveraging the state, resulting in more accurate localization. 
+
+networks (GNNs) [8], [9], or temporal models [10], etc. How-ever, existing approaches often follow an open-loop correction design, where corrected measurements or tag positions are predicted independently of the state estimator. This separation prevents the correction model from exploiting the posterior state into which its outputs are subsequently fused [7], [8]. Without such posterior context, a UWB measurement residual becomes ambiguous because it can reflect either multipath-induced measurement bias or the robot’s actual motion. To address these limitations under NLOS- and multipath-induced UWB degradation, we introduce DUAL-Fusion (Deep 
+
+UWB-IMU Adaptive Learning), a posterior-aware UWB-IMU localization framework that reformulates corrupted UWB measurement handling as measurement correction via generative transport within a closed-loop estimator-generator cycle, illustrated in Fig. 1. Its generator, RF-Plus 
+
+(Rectified Flow extended for posterior-aware correction), corrects corrupted UWB measurements from state-conditioned geometric context; the corrected measurements are fused by a square-root invariant extended Kalman filter (SR-InEKF) [11], [12] with fixed-lag smoothing, whose smoothed posterior is fed back to guide subsequent correction. This cycle lets RF-Plus distinguish NLOS-induced bias from motion-induced residuals, keeping trajectory estimation accurate even when arXiv:2612.01080v1 [cs.RO] 1 Dec 2026 raw UWB localization deviates from the true motion. To summarize, our main contributions are as follows:  
+
+> •
+
+We propose DUAL-Fusion, a posterior-aware UWB-IMU localization framework that is the first, to the best of our knowledge, to close the loop between deep generative UWB measurement correction and recursive state estimation via fixed-lag-smoothed state feedback.  
+
+> •
+
+We introduce RF-Plus, a rectified-flow model that casts correction as generative transport toward geometrically plausible measurements and jointly predicts each cor-rected value’s aleatoric uncertainty for fusion.  
+
+> •
+
+Experiments on two public quadrotor datasets show DUAL-Fusion attains lower trajectory error than the compared baselines in most cases under severe NLOS and multipath; it generalizes to unseen static and dy-namic obstacles and to unseen anchor constellations, indicating geometry-conditioned rather than obstacle-specific correction. Code will be released. II. R ELATED WORK 
+
+A. UWB-IMU Fusion for Robust Localization 
+
+UWB-based indoor localization is widely adopted for its high ranging accuracy [13], [14]. To bound inertial drift, many works fuse UWB ranging with IMU using loosely [15] or tightly coupled pipelines [16]–[20], including cooperative multi-robot localization [21], often with invariant filtering on Lie groups for consistency [22]. These frameworks localize accurately when UWB measurements remain reliable, but severe indoor NLOS propagation and multipath reflections introduce structured, heavy-tailed biases that violate the stan-dard Gaussian assumptions used in filtering and optimization. Classical methods mitigate corruption via outlier rejection [4], [23], weighted least-squares [24], M-estimators [25], heavy-tailed noise models [26], or trust-region optimiza-tion [27], etc., but they suppress corrupted measurements rather than correcting them, discarding recoverable geometric information, especially when many anchors are simultane-ously affected by NLOS. This motivates correcting corrupted measurements before fusion rather than only suppressing them. 
+
+B. Deep Learning for Measurement Correction 
+
+Deep learning has been widely applied to multi-sensor fu-sion such as visual-inertial and LiDAR-inertial odometry [28], [29], where dense, spatially structured observations such as images or point clouds provide rich geometric and semantic cues. In contrast, UWB measurements are sparse and scalar, and their dominant error is structured NLOS/multipath bias rather than additive noise. The key challenge is thus not only denoising but distinguishing corruption from motion-induced residuals. Recent learning-based UWB localization and measurement-correction methods exploit learned bias models, temporal measurement windows, or graph relations among anchors [7]– [10], [30]. However, they are typically front-end preproces-sors, producing corrections independently of the recursive estimator, so they are not conditioned on its state-dependent geometry and cannot ensure trajectory-consistent corrected measurements. In contrast, we propose DUAL-Fusion that casts corrupted UWB measurement handling as posterior-aware correction via generative transport, feeding smoothed trajectory feedback into a transport model to correct measure-ments before fusion while accounting for the estimator state that will incorporate them. III. DUAL-F USION 
+
+A. Notation and State Representation 
+
+The robot navigation state is represented on the SE 2(3) 
+
+manifold [11], which maintains a geometrically consistent representation during inertial propagation and UWB measure-ment correction. On this basis, the augmented state vector xt
+
+at time t is defined as follows: 
+
+xt = ( ηt, bt) , ηt = ( Rt, vt, pt) , bt = ( bgt , bat ) , (1) where ηt ∈ SE 2(3) denotes the navigation state and bt
+
+denotes the IMU bias. Rt ∈ SO (3) is the orientation, vt ∈ R3
+
+is the velocity, pt ∈ R3 is the position, and bgt and bat are the gyroscope and accelerometer biases, respectively. We use the following notation for estimates at different stages of the recursive cycle: (·)t denotes a quantity at discrete time t; (·)t|t−1 and (·)t|t denote the predicted prior and filtered posterior estimates at time t, respectively; and 
+
+(ˆ ·)smooth denotes a refined state estimated by the fixed-lag Rauch-Tung-Striebel (RTS) smoother [31]. A UWB measurement zij,t is indexed by (i, j ): for two-way ranging (TWR), the range between tag i on the robot and anchor j; for TDoA, the range difference (arrival-time difference times propagation speed) between anchors i and j.
+
+B. Framework Overview 
+
+Given the known anchor positions {si}Na 
+
+> i=1
+
+(si ∈ R3) where 
+
+Na denotes the number of anchors, high-rate IMU measure-ments, and low-rate raw UWB observations degraded by NLOS or multipath, our goal is to correct corrupted UWB measurements and fuse them with inertial propagation to estimate the robot trajectory. Fig. 2 provides an overview of DUAL-Fusion, which operates as a closed-loop cycle between two coupled modules: (a) the RF-Plus generator, which performs UWB measurement correction via generative transport and uncertainty prediction from state-conditioned geometric context, and (b) the SR-InEKF estimator with fixed-lag RTS smoothing, which fuses the corrected measurements and feeds the smoothed position sequence back to the generator. Concretely, one cycle runs in order: the SR-InEKF propagates the IMU to form the prior state estimate; RF-Plus corrects the raw UWB measurements using a context combining this prior with the smoothed feedback of previous steps; the SR-InEKF fuses the corrected measurements to update the state; and the RTS smoother refines the recent trajectory to condition the next correction. By injecting estimator feedback into the correction process, this recursive cycle makes measurement correction posterior-aware rather than an isolated preprocessing step, so each correction is guided by the best available estimate of the robot’s motion rather than the raw signal alone. Temporal context 𝐄𝐄𝑡𝑡                    
+
+> Cross-frame attention Historical
+> data stack
+> Raw UWB
+> measurement 𝐳𝐳𝑡𝑡
+> 𝐾𝐾 + 1 frame historical data
+> Rectified
+> flow
+> U-Net
+> IMU measurement
+> 𝐮𝐮𝑡𝑡
+> SR-InEKF
+> propagation
+> 𝐱𝐱𝑡𝑡 |𝑡𝑡−1
+> =𝑓𝑓 (𝐱𝐱𝑡𝑡−1 |𝑡𝑡−1 ,𝐮𝐮𝑡𝑡 )
+> Measurement
+> model
+> ℎ(𝐱𝐱𝑡𝑡 |𝑡𝑡−1 )
+> +
+> –
+> 𝑟𝑟𝑡𝑡
+> Student-tweighting
+> Outlier weight
+> Heavy tail
+> Inlier weight
+> Smoothed position sequence �𝐩𝐩𝑡𝑡−𝐿𝐿 :𝑡𝑡 smooth
+> RTS smoother
+> Uncertainty estimates 𝛔𝛔 𝑡𝑡
+> ODE solver Velocity
+> field
+> Raw UWB Corrected UWB
+> RF-Plus
+> Input (a) RF-Plus Generator (Section Ⅲ. C. )
+> (b) Estimator (Section Ⅲ. D. )
+> Corrected UWB
+> 𝐳𝐳𝑡𝑡 corr
+> 𝑁𝑁𝑎𝑎  × 𝑁𝑁𝑎𝑎  corrected UWB matrix Learned velocity field 𝑣𝑣𝜃𝜃
+> Raw UWB (Noisy) Corrected UWB
+> State-conditioned
+> geometric context 𝐂𝐂𝑡𝑡 (𝜏𝜏 )
+> Context tensor
+> State-conditioned
+> geometric condition 𝐆𝐆𝑡𝑡
+> Position prior 𝐩𝐩𝑡𝑡 |𝑡𝑡−1
+> SR-InEKF update
+> 𝐱𝐱𝑡𝑡 |𝑡𝑡 =𝑔𝑔 (𝐱𝐱𝑡𝑡 |𝑡𝑡−1 ,𝐳𝐳𝑡𝑡 corr )
+> GRU
+> Temporal encoder
+
+Fig. 2. The overall architecture of DUAL-Fusion. UWB and IMU inputs are stacked over a temporal window and combined with the smoothed state to form a state-conditioned geometric context. (a) RF-Plus generator uses this context to correct UWB measurements and predict uncertainty, while (b) the SR-InEKF estimator with an RTS smoother fuses the corrected measurements and feeds refined position estimates back to the correction module. 
+
+C. RF-Plus Generator for Posterior-Aware UWB Measure-ment Correction 
+
+RF-Plus is the rectified-flow-based generator of DUAL-Fusion. From raw UWB observations zt ∈ RNa×Na , whose entry zij,t is the UWB measurement indexed by (i, j ) (for TWR, rows index tags and columns anchors) (Section III-A), it estimates the corrected measurements zcorr  
+
+> t
+
+∈ RNa×Na
+
+and their uncertainties σt ∈ RNa×Na , with unobserved pairs masked out. 
+
+1) Posterior-Aware Measurement Correction Formulation: 
+
+Under NLOS or multipath condition, raw UWB measurements contain structured ranging bias [3] that is often non-Gaussian, multimodal, and temporally persistent, making direct correc-tion from the raw observation alone ambiguous. To resolve this ambiguity, we formulate the generative correction process in a posterior-aware manner as follows: 
+
+p(zcorr  
+
+> t
+
+| zt, ψt), (2) where ψt denotes the posterior-aware conditioning information that lets RF-Plus correct measurements affected by structured, non-Gaussian errors using context beyond the raw observation. 
+
+2) Generative Correction via Rectified Flow: To imple-ment the posterior-aware formulation in (2), RF-Plus models measurement correction as a state-conditioned generative transport. Unlike existing point-estimate methods [7]–[10], which regress a corrected UWB measurement or a tag position from the measurement history and anchor geometry alone, RF-Plus transports corrupted observations toward geometrically plausible UWB measurements under state-conditioned context and predicts the uncertainty of each corrected value. For low-latency fusion, RF-Plus adopts conditional flow matching [32] with a rectified-flow formulation [33]. Given a corrupted observation z0 (the raw zt) and its clean target z1,it constructs the interpolation path zτ = (1 − τ )z0 + τ z1,
+
+τ ∈ [0 , 1] , where τ is a normalized transport time: τ = 0 
+
+yields the corrupted observation, τ = 1 the clean target, and intermediate values are partially corrected measurements. The trajectory is constrained to be linear, so RF-Plus learns the correction direction that carries each corrupted measurement toward its clean value. The transport is governed by the following velocity field: 
+
+vθ (zτ , τ, Ct(τ )) , (3) where vθ is the velocity field with learnable parameters θ,implemented as a U-Net (Fig. 2), and the posterior-aware conditioning ψt in (2) enters through the state-conditioned geometric context Ct(τ ), detailed next. The transport is supervised by the following conditional flow-matching term: 
+
+LF M (θ) = E
+
+h
+
+∥vθ (zτ , τ, Ct(τ )) − (z1 − z0)∥2i
+
+, (4) which matches the predicted velocity to the transport di-rection (z1 − z0), with the expectation over τ and training pair (z0, z1).At inference, let NFE denote the number of forward-Euler transport steps, and set ∆τ = 1 /N FE and τℓ = ℓ∆τ . Starting from z(0) = z0, the learned mapping is evaluated as: 
+
+vℓ = vθ
+
+
+
+z(ℓ), τ ℓ, Ct(τℓ)
+
+
+
+, z(ℓ+1) = z(ℓ) + ∆ τ vℓ, (5) for ℓ = 0 , . . . , N FE − 1. The terminal output zNFE is taken as the corrected measurement zcorr  
+
+> t
+
+. The number of transport steps can therefore be selected to meet the UWB update-time budget; its experimental setting is reported in Section IV. RF-Plus also predicts the aleatoric uncertainty σt as stan-dard deviations; the variances of the observed pairs populate the diagonal covariance Σz,t used in fusion (Section III-D) [26]. RF-Plus is trained end-to-end with the following heteroscedastic negative log-likelihood, the full objective that extends LF M by weighting the flow-matching residual with the predicted per-pair variance, thereby learning the aleatoric uncertainty jointly with the velocity field without explicit uncertainty labels: 
+
+L(θ) = E
+
+h X  
+
+> (i,j )12
+
+e−sij,t  vθ,ij − (z1 − z0)ij 
+
+2 + 12 sij,t 
+
+i
+
+, (6) where sij,t = log σ2 
+
+> ij,t
+
+denotes the predicted log-variance, 
+
+vθ,ij the (i, j ) pair component of the predicted velocity field, and the sum runs over observed pairs. This objective reduces to LF M when the predicted log-variance is uniform. Pairs whose transport residual remains large are therefore assigned with high predicted variances, which the estimator later uses to downweight their corrected measurements. 3) State-Conditioned Geometric Condition and Context: 
+
+The context Ct(τ ) in (3) provides the posterior-aware conditioning and is constructed as: 
+
+Ct(τ ) = Concat[ Gt, Et, zτ , γ (τ )] ∈ RdC ×Na×Na , (7) where dC = dG + dE + dz + dγ , Gt denotes the state-conditioned geometric condition, Et the temporal context, zτ
+
+the current rectified-flow state, and γ(τ ) the transport-time embedding. Let K denote the number of preceding measurement frames used by the temporal context, so that each correction input spans K + 1 frames. Let dcur and dhist denote the channel widths of the current- and preceding-frame feature blocks, respectively. The geometric condition is the pairwise grid 
+
+Gt ∈ RdG×Na×Na , where dG = dcur +Kd hist ; its entry (i, j )
+
+holds the features of pair (i, j ) over the current frame and the K preceding frames. The current-frame block holds the observation mask (whether pair (i, j ) is measured at t), raw measurement zij,t ,reliability score qij,t , geometric interval Iij,t = [ Lij,t , H ij,t ],interpolated IMU ( ˜ ωt, ˜at), the relative anchor-to-robot vec-tors (si − pt|t−1) and (sj − pt|t−1) (for TWR, the tag side uses the body-frame tag offset ℓi rotated into the world frame, 
+
+Rt|t−1ℓi), and the current predicted position pt|t−1. Each preceding-frame block holds the same measurement cues (mask, measurement, reliability, interval, IMU) plus its fixed-lag smoothed position ˆpsmooth  
+
+> t−k
+
+; these form the smoothed position sequence {ˆpsmooth  
+
+> t−k
+
+}Kk=1 fed back from the estimator, while the measurement cues provide short-term temporal history. The interval Iij,t = [Lij,t , H ij,t ] provides a motion-consistency cue. Since each anchor range changes by at most the robot displacement, a TWR range changes by at most that displacement and a TDoA, their difference, by at most twice that amount; we use c = 1 for TWR and c = 2 for TDoA. Each of the K preceding frames defines a candidate interval, whose intersection gives: 
+
+Iij,t =
+
+> K
+
+\
+
+> k=1
+
+zij,t −k − c∥∆pt,k ∥, z ij,t −k + c∥∆pt,k ∥, (8) where ∆pt,k is the displacement between frames t − k and t.An observation outside Iij,t is inconsistent with the recent motion and may indicate NLOS or multipath corruption. The reliability score qij,t complements the geometric interval by measuring temporal consistency: even a mea-surement within the interval may deviate from its recent history, signaling transient corruption. We quantify this with the following median-and-MAD criterion: 
+
+qij,t = exp 
+
+
+
+− |zij,t − mij,t |
+
+β (MAD ij,t + ϵq )
+
+
+
+, (9) where mij,t and MAD ij,t are the median and median absolute deviation of recent measurements for pair (i, j ), β is a bandwidth parameter, and ϵq a small constant to prevent division by 0. Temporally consistent measurements obtain 
+
+qij,t ≈ 1 and abrupt deviations receive low confidence, giving RF-Plus explicit evidence of whether an observation agrees with both the recent geometry and its measurement history before correction. Beyond the explicit condition Gt, RF-Plus uses a learned temporal context Et ∈ RdE ×Na×Na from a temporal en-coder that captures higher-order temporal dependencies not sufficiently represented by the explicit features. Let dcue 
+
+denote the per-frame width of the measurement cues (mask, measurement, reliability, bounds, and IMU). The temporal encoder takes these cues as a length-(K + 1) sequence: a Transformer attends across the frames and a GRU aggregates them into the summary Et passed to the U-Net. The remaining components are the rectified-flow state zτ ∈
+
+Rdz ×Na×Na (the current point on the correction trajectory) and the transport-time embedding γ(τ ) ∈ Rdγ ×Na×Na , a 
+
+dγ -channel sinusoidal encoding of τ .
+
+D. SR-InEKF Estimator for Geometric Fusion and Smoothed-State Feedback 
+
+The SR-InEKF [11], [12] fuses the corrected measure-ments zcorr  
+
+> t
+
+and uncertainties σt with inertial motion. The IMU measurement ut = ( ωt, at), the gyroscope angular velocity and accelerometer reading, propagates the navigation state ηt on-manifold, while zcorr  
+
+> t
+
+provides absolute geometric constraints in the measurement update. 
+
+1) Uncertainty-Adaptive Geometric Fusion: In the update, 
+
+zcorr  
+
+> t
+
+is compared against the geometric measurement model under the prior estimate. For pair (i, j ), the measurement function hij (·) is: 
+
+hij (xt) = 
+
+(
+
+∥pt − si∥ − ∥ pt − sj ∥, (TDoA) 
+
+∥pt − sj ∥, (TWR) (10) where si and sj denote the positions of anchors i and j,respectively, and the tag offset ℓi is omitted for brevity. Given the prior state estimate xt|t−1, the measurement residual is computed as rt = zcorr  
+
+> t
+
+− h(xt|t−1), where h(·)
+
+denotes the measurement model stacked over the Nt pairs observed at time t, whose entries are hij (·); the corrected measurements zcorr  
+
+> t
+
+are likewise stacked over the same Nt
+
+observed pairs, and rt denotes the resulting vector of Nt
+
+residuals. To account for the uncertainty remaining after correction and downweight geometrically inconsistent corrected mea-surements, we adopt the residual-dependent precision induced by the multivariate Student-t model in [26]: 
+
+Ωt = ν + Nt
+
+ν + ∆ 2
+
+> t
+
+Σ−1 
+
+> z,t
+
+, (11) where Σz,t = diag  σ2
+
+> i1j1,t
+
+, . . . , σ 2  
+
+> iNtjNt,t
+
+ ∈ RNt×Nt col-lects the RF-Plus-predicted variances in the same pair order as rt, ∆2 
+
+> t
+
+= r⊤ 
+
+> t
+
+Σ−1 
+
+> z,t
+
+rt is the corresponding squared Mahalanobis distance, and ν denotes the Student-t degrees of freedom. This downweights corrected measurements that remain uncertain or geometrically inconsistent while retaining constraints consistent with the predicted geometry. Using the precision weighting matrix Ωt, the Kalman gain yields the state correction δxt = ( δηt, δ bt), consisting of navigation state and bias increments, via the invariant EKF update [11]. The correction is applied according to the state geometry as ηt|t = ηt|t−1 ⊕ δηt and bt|t = bt|t−1 + δbt, where TABLE I LOCALIZATION ACCURACY COMPARISON ACROSS ESTIMATOR -CORRECTION COMBINATIONS ON THE UTIL AND MILUV DATASETS USING ATE RMSE (UNIT : m). G RAY ROWS INDICATE THE BEST CORRECTION MODULE FOR EACH ESTIMATOR . B EST RESULTS ARE SHOWN IN BOLD , AND SECOND -BEST RESULTS ARE UNDERLINED .                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+
+> Estimator Correction UTIL test set UTIL test avg. UTIL dynamic set UTIL dyn. avg. MILUV test set MILUV test avg. T1 T2 T3 T5 T6 T8 D1 D2 D3 D4 D5 D6 M1 M2 M3 M4 M5 M6 M7 M8 M9 ESKF [22] None (Raw measurement) 0.081 0.123 0.120 0.135 0.124 0.133 0.119 0.246 0.262 0.235 0.204 0.186 0.207 0.223 0.761 0.857 1.147 0.959 0.973 0.961 0.425 0.654 0.666 0.823 + Tang et al. [7] 0.064 0.140 0.115 0.123 0.114 0.122 0.113 0.223 0.219 0.224 0.288 0.272 0.246 0.245 0.959 0.851 1.168 0.886 1.019 1.161 0.925 0.912 0.936 0.980 + Yang et al. [8] 0.079 0.121 0.161 0.123 0.156 0.144 0.131 0.278 0.293 0.269 0.211 0.196 0.218 0.244 0.711 0.925 0.909 0.859 0.984 0.747 0.679 0.870 0.802 0.832 + RF-Plus (ours) 0.050 0.071 0.105 0.075 0.102 0.093 0.083 0.159 0.179 0.191 0.166 0.181 0.155 0.172 0.722 0.459 0.792 0.654 0.746 0.901 0.545 0.147 0.658 0.625 InEKF [22] None (Raw measurement) 0.081 0.124 0.119 0.134 0.124 0.458 0.173 0.246 0.275 0.239 0.363 0.185 0.208 0.253 0.763 0.853 0.774 0.962 0.973 0.957 0.425 0.654 0.630 0.776 + Tang et al. [7] 0.230 0.302 0.152 0.166 0.256 0.289 0.233 0.224 0.219 0.225 0.308 0.271 0.246 0.249 0.933 0.870 1.193 0.882 3.351 1.137 0.902 0.919 0.936 1.236 + Yang et al. [8] 0.081 0.122 0.164 0.271 0.158 0.301 0.183 0.285 0.295 0.380 0.387 0.376 0.217 0.323 0.709 0.920 0.903 0.858 0.985 0.746 0.680 0.818 0.801 0.824 + RF-Plus (ours) 0.046 0.066 0.107 0.070 0.099 0.094 0.080 0.177 0.187 0.194 0.167 0.188 0.157 0.178 0.616 0.640 0.847 0.628 0.656 0.872 0.512 0.145 0.647 0.618 SFUISE [18] None (Raw measurement) 0.134 0.152 0.146 0.140 0.141 0.265 0.163 0.284 0.270 0.241 0.235 0.282 0.241 0.259 0.818 0.823 0.803 0.838 0.834 0.540 0.751 0.367 0.430 0.689 + Tang et al. [7] 0.129 0.166 0.144 0.138 0.141 0.138 0.143 0.258 0.297 0.204 0.243 0.236 0.228 0.245 0.773 0.687 0.765 0.758 0.905 0.924 0.681 0.724 0.731 0.772 + Yang et al. [8] 0.130 0.152 0.170 0.137 0.161 0.137 0.148 0.242 0.235 0.218 0.191 0.216 0.233 0.223 0.577 1.024 0.853 0.787 0.889 0.593 0.568 0.971 0.639 0.767 + RF-Plus (ours) 0.121 0.143 0.146 0.130 0.141 0.139 0.137 0.179 0.183 0.186 0.199 0.210 0.192 0.192 0.737 0.787 0.627 0.512 0.660 0.731 0.584 0.684 0.701 0.669 GPTR [19] None (Raw measurement) 0.087 0.121 0.121 0.133 0.115 0.283 0.144 0.326 0.316 0.305 0.230 0.296 0.223 0.283 0.782 0.582 1.010 0.868 0.895 0.764 0.539 0.342 0.358 0.682 + Tang et al. [7] 0.059 0.158 0.120 0.136 0.120 0.137 0.122 0.226 0.243 0.236 0.297 0.294 0.258 0.259 1.209 1.027 1.133 0.950 1.130 1.238 0.994 1.068 0.965 1.079 + Yang et al. [8] 0.080 0.127 0.180 0.126 0.171 0.150 0.139 0.277 0.276 0.276 0.208 0.224 0.246 0.251 0.776 1.214 1.063 1.021 0.958 0.784 0.728 1.126 0.896 0.952 + RF-Plus (ours) 0.041 0.053 0.094 0.059 0.086 0.080 0.069 0.139 0.150 0.159 0.141 0.131 0.132 0.142 0.613 0.726 0.693 0.581 0.405 0.996 0.530 0.246 0.371 0.573 SR-InEKF None (Raw measurement) 0.088 0.106 0.121 0.109 0.116 0.296 0.139 0.364 0.358 0.369 0.280 0.323 0.257 0.325 0.745 0.733 1.177 0.955 0.982 1.024 0.405 0.661 0.385 0.785 + Tang et al. [7] 0.068 0.150 0.125 0.135 0.118 0.160 0.126 0.330 0.362 0.263 0.290 0.277 0.246 0.295 0.890 0.849 0.912 0.862 0.998 1.018 0.809 0.896 0.865 0.900 + Yang et al. [8] 0.072 0.108 0.178 0.108 0.167 0.142 0.129 0.291 0.292 0.294 0.215 0.250 0.249 0.265 0.689 0.927 0.885 0.834 0.984 0.683 0.658 0.898 0.793 0.817 DUAL-Fusion (ours) 0.039 0.051 0.096 0.055 0.085 0.075 0.067 0.151 0.155 0.164 0.146 0.159 0.139 0.152 0.396 0.198 0.576 0.344 0.469 0.836 0.295 0.122 0.198 0.381
+
+⊕ denotes the standard left-plus update on the navigation state ηt ∈ SE 2(3) .The estimator combines the invariant state update [11] with square-root covariance propagation [12], propagating a covariance factor for numerical stability. 
+
+2) Smoothed-State Feedback: The feedback that conditions RF-Plus must remain temporally stable, since instantaneous self-referential feedback compounds transient estimation noise over correction steps, as in learning systems that are stabilized by a delayed or averaged self-estimate rather than the instantaneous one [34], [35]. DUAL-Fusion therefore feeds back a fixed-lag RTS-smoothed state [31] rather than the instantaneous filter output: 
+
+ˆxsmooth 
+
+t−L:t = RTS L
+
+ ˆxsmooth 
+
+t−L:t−1, xt|t
+
+ , (12) where ˆxsmooth 
+
+t−L:t denotes the fixed-lag smoothed state sequence 
+
+{ˆxsmooth 
+
+t−L , ˆxsmooth 
+
+t−L+1 , . . . , ˆxsmooth 
+
+t } obtained by re-smoothing the previous smoothed sequence ˆxsmooth 
+
+t−L:t−1 together with xt|t.
+
+RTS L(·) denotes fixed-lag RTS smoothing over a window of length L. Its position components over the K preceding frames form the smoothed position sequence {ˆpsmooth 
+
+t−k }Kk=1 
+
+that enters the state-conditioned geometric context, while the current frame is anchored by the predicted position pt|t−1
+
+and the online SR-InEKF keeps propagating causally from xt|t. This separation gives the generator stable posterior feedback without disturbing causal filtering. IV. E XPERIMENTAL RESULTS 
+
+A. Dataset and Implementation Details 
+
+We evaluate DUAL-Fusion on the UTIL dataset [5], a public quadrotor benchmark for UWB-IMU localization in cluttered indoor environments with severe NLOS and multipath. A quadrotor with an IMU and UWB tag flies around known anchors; IMU, TDoA, and Vicon ground truth are logged at about 1 kHz , 450 events/s, and 200 Hz ,respectively. We also evaluate on MILUV [36], a public multi-UAV benchmark where three quadrotors, each with an IMU and two UWB tags, exchange double-sided two-way ranging (DS-TWR) ranges with six anchors (IMU 200 Hz ,
+
+∼15 range events/s per robot, ground truth 100 Hz ). 
+
+UTIL. Constellation #4 (eight anchors, 7 × 8 × 3.5 m 
+
+arena) provides nine trajectories T1–T9 in three trials with different static-obstacle layouts: one wooden box (T1–T3), one metal box (T4–T6), and one metal and three wooden boxes (T7–T9, the most severe) [5]. RF-Plus is trained on T4, T7, and T9, and evaluated on the remaining six. Trials 4–5 add a dynamic obstacle: a metal cabinet is moved by a person during flight and intermittently blocks two anchors [5]; their six trajectories (D1–D6) are used only for evaluation, with all settings unchanged. MILUV. Six anchors surround a 
+
+4 × 4 × 3 m 3 volume in three constellations: spread at varying heights (layouts 0/0b), at a common height (1), and three clusters of two (2/2b). RF-Plus is trained on eight flights of one robot under layouts 0/0b/1 and tested on three flights under 2/2b, each flown by all three robots (M1–M9, 204 –
+
+277 s , ranges 0.9–8.4 m ), so the test set differs in anchor geometry and, for six trajectories, in vehicle. 
+
+Implementation-specific parameter values. For the RF-Plus context in Section III-C.3, we set Na = 8 , K = 9 
+
+(K + 1 = 10 frames), dcur = 20 , dhist = 14 (dG = 146 ), 
+
+dcue = 11 , dE = dz = 1 , dγ = 8 (dC = 156 over an 8 × 8
+
+grid, also used for MILUV with two tags and six anchors, unused entries masked), β = 1 , ϵq = 10 −6 (median/MAD over the K preceding frames), and NFE = 1 at inference. The estimator is an SR-InEKF with a fixed-lag RTS smoother of length L = 15 frames ( 1.5 s ) on UTIL and 
+
+L = 23 frames ( 2.3 s ) on MILUV. RF-Plus is trained with AdamW (learning rate of 10 −3), and Student-t weighting uses ν = 15 on UTIL and ν = 4 on MILUV. The same trained RF-Plus model is used for all evaluation trajectories without trajectory-specific tuning. The complete pipeline (IMU propagation, RF-Plus inference, SR-InEKF correction, and fixed-lag smoothing) runs at 76 .7 ms on average, within the 100 ms over which measurements are collected to form the channel input, so DUAL-Fusion operates in real time. 
+
+B. Baselines and Evaluation Protocol 
+
+We compare DUAL-Fusion against four UWB-IMU lo-calization estimators: error-state Kalman filter (ESKF) [22], invariant extended Kalman filter (InEKF) [22], SFUISE [18], and GPTR [19]. To isolate measurement correction from the estimator, we attach three correction modules, Tang et al. [7], Yang et al. [8], and RF-Plus, to each estimator including TABLE II UWB MEASUREMENT RMSE BEFORE (R AW ) AND AFTER CORRECTION ON UTIL (TD OA) AND MILUV ( RANGE ), WITH RESPECT TO THE GROUND TRUTH FROM THE MOTION -CAPTURE POSE AND ANCHOR GEOMETRY (UNIT : m). B EST RESULTS ARE SHOWN IN BOLD .                  
+
+> Correction model UTIL test avg. UTIL dyn. avg. MILUV test avg. Raw 0.224 0.408 0.302 Yang et al. [8] 0.140 0.278 0.378 Tang et al. [7] 0.076 0.269 0.945 RF-Plus (ours) 0.100 0.223 0.194
+
+DUAL-Fusion, giving 15 estimator-correction configurations and the five uncorrected estimators. Tang et al. weights recent measurements with a transformer encoder and GRU layers using embedded anchor positions; Yang et al. applies graph attention over a spatial-temporal heterogeneous graph of anchors, measurements, and tags. Both are open-loop, using only the UWB history and anchor geometry without estimator feedback, and both output a corrected value without an uncertainty estimate, so their corrected measurements are fused by each estimator’s standard Gaussian update with a fixed measurement variance. All modules use the same data split as RF-Plus; the baselines are adapted to the TDoA (UTIL) and range (MILUV) sequences by changing only their input layers, leaving the transformer of Tang et al. [7] and the graph attention of Yang et al. [8] unchanged. Performance is measured with the ATE RMSE. 
+
+C. Localization Accuracy and Trajectory Consistency 
+
+This experiment evaluates whether closed-loop UWB measurement correction improves trajectory estimation under NLOS and multipath. The Raw rows of Table I compare DUAL-Fusion with UWB-IMU estimator baselines without learned correction; among these, ESKF is the strongest on UTIL and GPTR on MILUV. DUAL-Fusion achieves lower RMSE than all evaluated raw baselines, reducing the average RMSE to 0.067 m on UTIL and 0.381 m on MILUV. Compared with the raw baseline with the lowest average RMSE on each dataset, DUAL-Fusion reduces the localization error by 43 .7% and 44 .1% , respectively. Unlike the baselines, which fuse raw measurements under fixed noise assumptions, DUAL-Fusion incorporates the RF-Plus-corrected measurements and their predicted uncertainties into the SR-InEKF measurement update, reducing the effect of unmodeled NLOS bias. Notably, DUAL-Fusion performs comparably on the unseen obstacle layout (T1–T3, 0.062 m ) and the seen ones (T5, T6, T8, 0.072 m ), showing no accuracy drop across obstacle configurations, and remains the most accurate on MILUV with unseen anchor constellations. This is consistent with a correction process that relies on relative anchor geometry and motion rather than absolute obstacle information: RF-Plus learns the geometry-conditioned regularity of NLOS bias (a positive path-delay bias set by the sensor-anchor geometry), which holds even when the obstacle layout or anchor configuration changes. Table I combines each correction module with each estimator. RF-Plus gives the lowest error for every estimator          
+
+> (a) InEKF [22] (b) InEKF [22] + Tang et al. [7]
+> (c) InEKF [22] + RF-Plus (d) DUAL-Fusion (ours)
+> Fig. 3. Trajectory comparison on the challenging T6 sequence of the UTIL dataset [5]. Results are shown for (a) InEKF [22], (b) InEKF with Tang et al.
+> correction [7], (c) InEKF with RF-Plus correction, and (d) DUAL-Fusion. Estimated trajectories are compared with the ground truth, where redder colors indicate larger trajectory error.
+
+on both datasets: with InEKF, Tang et al. and Yang et al. 
+
+reach 0.233 and 0.183 m on UTIL, whereas RF-Plus reaches 
+
+0.080 m , and integrating it into the full DUAL-Fusion backend (SR-InEKF with fixed-lag RTS smoothing) further reduces this to 0.067 m (0.381 m on MILUV). The cross combinations show both components are necessary: RF-Plus improves every estimator, so its benefit is largely independent of the backend, while SR-InEKF with Tang et al. or Yang et al. reaches only 0.126 and 0.129 m . This reflects where each acts: RF-Plus repairs measurements before fusion and transfers across estimators, whereas an estimator cannot recover information a weak module has already lost, which is why SR-InEKF still plateaus at 0.126 –0.129 m with open-loop modules. The lowest error therefore requires both an accurate correction module and a smoothing estimator. Fig. 3 shows this qualitatively on the unseen T6 trajectory: baseline estimators drift in segments with severe NLOS, whereas DUAL-Fusion stays close to the ground truth throughout. 
+
+Dynamic obstacles. On D1–D6, the moving cabinet produces strong NLOS events unseen in training: every raw estimator degrades (best: ESKF, 0.223 m ) and the open-loop modules give little relief (Tang et al. and Yang et al. even increase it on ESKF). RF-Plus still reduces every estimator’s error by 23 –53% , and DUAL-Fusion reaches 0.152 m (31 .8% 
+
+below the best raw baseline). GPTR with RF-Plus is slightly lower ( 0.142 m ) because its batch optimization revisits past states in a sliding window, but at 0.84 s per 100 ms frame, roughly 11 times the 76 .7 ms of the full DUAL-Fusion pipeline, which is far from real time. NLOS event Fig. 4. RF-Plus TDoA correction example under NLOS events on T6. The red rectangle highlights a region in which raw TDoA measurements become inaccurate due to NLOS propagation. RF-Plus corrects corrupted measurements toward geometrically plausible values despite large NLOS-induced errors. TABLE III ABLATION STUDY ON THE PROPOSED ESTIMATOR -GENERATOR FRAMEWORK ON THE UTIL AND MILUV DATASETS USING ATE RMSE (UNIT : m). B EST RESULTS ARE SHOWN IN BOLD .                 
+
+> Method UTIL test avg. UTIL dyn. avg. MILUV test avg. SR-InEKF (baseline) 0.139 0.325 0.785 SR-InEKF + RF-Plus (open-loop) 0.113 0.247 0.572 SR-InEKF + RF-Plus (closed-loop) 0.099 0.236 0.544 SR-InEKF + RF-Plus + smoothing 0.068 0.184 0.453 DUAL-Fusion (Full) 0.067 0.152 0.381
+
+D. UWB Measurement Correction Accuracy 
+
+We next evaluate correction accuracy directly, defining the measurement error as the absolute difference between a raw or corrected measurement and the ground-truth TDoA (UTIL) or range (MILUV) from the motion-capture pose and anchor geometry. Table II reports the corresponding RMSE values before and after measurement correction, evaluated prior to the SR-InEKF measurement update. RF-Plus reduces the measurement RMSE from 0.224 to 0.100 m on UTIL, from 0.408 to 0.223 m on the dynamic trials, and from 0.302 
+
+to 0.194 m on MILUV. On UTIL, Tang et al. attains a lower measurement RMSE than RF-Plus ( 0.076 vs. 0.100 m ), yet a lower measurement RMSE does not imply a lower ATE: Tang et al. provides no uncertainty, so its corrected measurements are fused with a fixed variance, whereas RF-Plus predicts a per-measurement uncertainty that down-weights its residual errors in the update; accordingly, the ATE in Table I is 0.126 m for SR-InEKF + Tang et al. but 0.067 m 
+
+for DUAL-Fusion. Under dynamic obstacles RF-Plus also has the lowest measurement RMSE ( 0.223 vs. 0.269 and 
+
+0.278 m ), and on MILUV, with unseen anchors, Tang et al. 
+
+and Yang et al. increase the error above raw ( 0.945 and 0.378 
+
+vs. 0.302 m ). The increase on MILUV is informative: without a state estimate, an open-loop module is vulnerable to an unseen anchor constellation and can displace measurements in the wrong direction, so measurement correction without state-conditioned geometric conditioning can be counterproductive. Thus, measurement history and anchor geometry alone are insufficient for sparse measurement correction without a geometric state prior. RF-Plus’s closed-loop conditioning, providing relative anchor geometry, recent motion, and the current estimate, guides corrected measurements toward geometrically plausible values for incorporation into the SR-InEKF measurement update.                                                        
+
+> TABLE IV ABLATION STUDY ON RF-P LUS INPUT FEATURES ON THE UTIL AND
+> MILUV DATASETS USING ATE RMSE ( UNIT :m). B EST RESULTS ARE SHOWN IN BOLD .
+> Hist. Geom. Rel. Pos. IMU UTIL test avg. UTIL dyn. avg. MILUV test avg.
+> ✓✓✓✓✓0.067 0.152 0.381
+> ×✓✓✓✓0.929 0.905 0.433
+> ✓×✓✓✓0.068 0.157 0.511
+> ✓✓×✓✓0.901 0.909 0.403
+> ✓✓✓×✓0.068 0.153 0.465
+> ✓✓✓✓×0.208 0.261 0.440
+
+E. Ablation Study 
+
+We finally isolate the contribution of each component. 
+
+1) Effect of Closed-Loop Feedback and Robust Fusion: 
+
+Table III shows the effect of closed-loop feedback, smoothed-state conditioning, and uncertainty-adaptive fusion on local-ization accuracy. Every module contributes, and the ordering is the same on all three sets (UTIL test / dynamic / MILUV). Open-loop RF-Plus, trained without state inputs, reduces the SR-InEKF error from 0.139 / 0.325 / 0.785 m to 0.113 / 0.247 
+
+/ 0.572 m ; feeding back the instantaneous estimate adds only a marginal improvement ( 0.099 / 0.236 / 0.544 m ), likely because transient estimation errors re-enter the correction context, whereas conditioning on the fixed-lag smoothed state gives the largest single improvement ( 0.068 / 0.184 
+
+/ 0.453 m ). Student-t weighting matters little on the static trials ( 0.067 m ) but is substantial under dynamic obstacles and unseen anchors ( 0.152 and 0.381 m ), where residual correction errors are larger and must be down-weighted. The smoothed-state conditioning is thus not incidental: it makes closed-loop correction stable. Fig. 4 shows a representative case: during a corrupted interval the raw TDoA deviates from the line-of-sight refer-ence, while RF-Plus corrects it toward geometrically plausible values. 
+
+2) Effect of RF-Plus Input Features: Table IV reports a drop-one-out ablation of the context features: Hist. (temporal history), Geom. (relative anchor geometry), Rel. (reliability score qij,t and geometric bounds [Lij,t , H ij,t ]), Pos. (cur-rent predicted position pt|t−1), and IMU (inertial measure-ments ut). Reliability and bounds form the single Rel. cue since both are derived from per-measurement plausibility signals rather than raw inputs. On UTIL, removing temporal history or reliability-and-bounds is by far the most damaging ( 0.067 → 0.929 and 
+
+0.901 m on the static trials, 0.152 → 0.905 and 0.909 m 
+
+on the dynamic ones), whereas removing any other feature raises the error less severely. This asymmetry is informative: temporal history lets the model recognize a corruption event as a departure from the recent measurement trend, without which a corrupted value is indistinguishable from a plausible one and correction collapses; a per-measurement feature such as relative geometry still bounds each value on its own, so its removal is damaging but not catastrophic. On MILUV, with unseen anchors, relative geometry matters most ( 0.381 →
+
+0.511 m ); the full feature set is the best on all three sets. Taken together, these ablations clarify two points. First, the cues that matter most, temporal history and relative geometry, are motion-derived and environment-agnostic rather than tied to a particular obstacle layout: RF-Plus learns how a corrupted measurement departs from plausible motion, not the appearance of a specific environment. This is consistent with the cross-obstacle and cross-constellation generalization ob-served earlier, since such motion-derived regularities transfer across the distinct static-obstacle configurations and anchor constellations. Second, the predicted aleatoric uncertainty is used at fusion time not as a hard LOS/NLOS classifier but as a continuous reliability weight, so a corrected value that still carries residual bias contributes partial geometric information while its update strength is attenuated during large-residual events. Combined with smoothed-state feedback, this keeps the estimator-generator loop robust under sustained NLOS while still exploiting corrupted measurements that pure rejection would waste. V. C ONCLUSION 
+
+We proposed DUAL-Fusion, a posterior-aware UWB-IMU localization framework for NLOS or multipath conditions that couples RF-Plus with an SR-InEKF and fixed-lag RTS smoother. The corrected UWB measurements are guided by state-conditioned geometric context before fusion. On the UTIL and MILUV test sets, it achieved average ATE RMSEs of 0.067 and 0.381 m (0.152 m under dynamic obstacles), improving over the compared filtering and correction baselines in most cases; it generalizes to unseen static and dynamic obstacles and to unseen anchor constellations, as its geometry-conditioned correction process captures corruption regularities that transfer across them. Ablations confirm that smoothed-state conditioning and Student-t weighting stabilize the estimator-generator cycle. Despite these encouraging results, there is further space for improvement: the current study assumes known, fixed anchors, and future work will extend to online anchor calibration and longer missions. REFERENCES [1] F. Zafari, A. Gkelias, and K. K. Leung, “A survey of indoor localization systems and technologies,” IEEE Commun. Surveys Tuts. , vol. 21, no. 3, pp. 2568–2599, 2019. [2] M. Li and A. I. Mourikis, “High-precision, consistent EKF-based visual-inertial odometry,” Int. J. Robot. Res. , vol. 32, no. 6, pp. 690–711, 2013. [3] J. D. Hol, T. B. Schön, and F. Gustafsson, “Ultra-wideband calibration for indoor positioning,” in Proc. IEEE Int. Conf. Ultra-Wideband , 2010, pp. 1–4. [4] F. Wang, H. Tang, and J. Chen, “Survey on NLOS identification and error mitigation for UWB indoor positioning,” Electronics , vol. 12, no. 7, p. 1678, 2023. [5] W. Zhao, A. Goudar, X. Qiao, and A. P. Schoellig, “UTIL: An ultra-wideband time-difference-of-arrival indoor localization dataset,” Int. J. Robot. Res. , vol. 43, no. 10, pp. 1443–1456, 2024. [6] W. Zhao, A. Goudar, and A. P. Schoellig, “Finding the right place: Sensor placement for UWB time difference of arrival localization in cluttered indoor environments,” IEEE Robot. Automat. Lett. , vol. 7, no. 3, pp. 6075–6082, 2022. [7] K. Tang, B. Yang, and K. Ding, “Deep attention-based network combing geometric information for UWB localization in complex indoor environments,” IEEE Access , vol. 12, pp. 31 488–31 497, 2024. [8] B. Yang, L. Li, S. He, W. Chen, and H. Zhang, “Heterogeneous graph network-based UWB localization for complex indoor environments,” in Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. , 2025, pp. 8886–8893. [9] S. He, B. Yang, T. Liu, and H. Zhang, “Multi-tag UWB localization with spatial-temporal attention graph neural network,” IEEE Trans. Instrum. Meas. , vol. 73, pp. 1–12, 2024. [10] B. Yang, J. Li, Z. Shao, and H. Zhang, “Robust UWB indoor localization for NLOS scenes via learning spatial-temporal features,” 
+
+IEEE Sensors J. , vol. 22, no. 8, pp. 7990–8000, 2022. [11] A. Barrau and S. Bonnabel, “The invariant extended Kalman filter as a stable observer,” IEEE Trans. Autom. Control , vol. 62, no. 4, pp. 1797–1812, 2017. [12] P. G. Kaminski, A. E. Bryson, Jr., and S. F. Schmidt, “Discrete square root filtering: A survey of current techniques,” IEEE Trans. Autom. Control , vol. 16, no. 6, pp. 727–736, 1971. [13] S. Gezici, Z. Tian, G. B. Giannakis, H. Kobayashi, A. F. Molisch, H. V. Poor, and Z. Sahinoglu, “Localization via ultra-wideband radios: a look at positioning aspects for future sensor networks,” IEEE Signal Process. Mag. , vol. 22, no. 4, pp. 70–84, 2005. [14] D. Dardari, A. Conti, U. J. Ferner, A. Giorgetti, and M. Z. Win, “Ranging with ultrawide bandwidth signals in multipath environments,” 
+
+Proc. IEEE , vol. 97, no. 2, pp. 404–426, 2009. [15] L. Zwirello, X. Li, T. Zwick, C. Ascher, S. Werling, and G. F. Trommer, “Sensor data fusion in UWB-supported inertial navigation systems for indoor navigation,” in Proc. IEEE Int. Conf. Robot. Automat. , 2013, pp. 3154–3159. [16] E. Fresk, K. Ödmark, and G. Nikolakopoulos, “Ultra wideband enabled inertial odometry for generic localization,” IFAC-PapersOnLine , vol. 50, no. 1, pp. 11 465–11 472, 2017. [17] R. Jung and S. Weiss, “Scalable and modular ultra-wideband aided inertial navigation,” in Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. ,2022, pp. 2423–2430. [18] K. Li, Z. Cao, and U. D. Hanebeck, “Continuous-time ultra-wideband-inertial fusion,” IEEE Robot. Automat. Lett. , vol. 8, no. 7, pp. 4338– 4345, 2023. [19] T.-M. Nguyen, Z. Cao, K. Li, W. Talbot, T. Jin, S. Yuan, T. D. Barfoot, and L. Xie, “A third-order Gaussian process trajectory representation framework with closed-form kinematics for continuous-time motion estimation,” IEEE Trans. Robot. , vol. 42, pp. 2648–2667, 2026. [20] T. H. Nguyen, T.-M. Nguyen, and L. Xie, “Range-focused fusion of camera-IMU-UWB for accurate and drift-reduced localization,” IEEE Robot. Automat. Lett. , vol. 6, no. 2, pp. 1678–1685, 2021. [21] J. Choi, K. Ryoo, J. Kim, T. Kim, E. Lee, M. Jeong, K. C. Marsim, H. Lim, and H. Myung, “SaWa-ML: Structure-aware pose correction and weight adaptation-based robust multi-robot localization,” in Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. , 2025, pp. 9170–9177. [22] J. Oursland and M. Mehrabian, “An invariant extended Kalman filter for IMU-UWB sensor fusion,” in Proc. IEEE Int. Conf. Robot Human Interact. Commun. , 2024, pp. 154–159. [23] N. Dwek, M. Birem, K. Geebelen, E. Hostens, A. Mishra, J. Steckel, and R. G. Yudanto, “Improving the accuracy and robustness of ultra-wideband localization through sensor fusion and outlier detection,” 
+
+IEEE Robot. Automat. Lett. , vol. 5, no. 1, pp. 32–39, 2020. [24] ˙ I. Güvenç, C.-C. Chong, F. Watanabe, and H. Inamura, “NLOS identification and weighted least-squares localization for UWB systems using multipath channel statistics,” EURASIP J. Adv. Signal Process. ,vol. 2008, no. 1, p. 271984, 2007. [25] P. J. Huber and E. M. Ronchetti, Robust statistics , 2nd ed. Hoboken, NJ, USA: Wiley, 2009. [26] A. Y. Aravkin, J. V. Burke, and G. Pillonetto, “Robust and trend-following Student’s t Kalman smoothers,” SIAM J. Control Optim. ,vol. 52, no. 5, pp. 2891–2916, 2014. [27] F. Jiang, D. Caruso, A. Dhekne, Q. Qu, J. J. Engel, and J. Dong, “Robust indoor localization with ranging-IMU fusion,” in Proc. IEEE Int. Conf. Robot. Automat. , 2024, pp. 11 963–11 969. [28] R. Clark, S. Wang, H. Wen, A. Markham, and N. Trigoni, “VINet: Visual-inertial odometry as a sequence-to-sequence learning problem,” in Proc. AAAI Conf. Artif. Intell. , vol. 31, no. 1, 2017, pp. 3995–4001. [29] Y. Gao, L. Zhao, and B. Zhang, “ININ-LIO: Informer-based neural inertial network-aided LiDAR-inertial odometry,” IEEE Trans. Instrum. Meas. , vol. 74, pp. 1–10, 2025. [30] W. Zhao, J. Panerati, and A. P. Schoellig, “Learning-based bias correction for time difference of arrival ultra-wideband localization of resource-constrained mobile robots,” IEEE Robot. Automat. Lett. ,vol. 6, no. 2, pp. 3639–3646, 2021. [31] H. E. Rauch, F. Tung, and C. T. Striebel, “Maximum likelihood estimates of linear dynamic systems,” AIAA J. , vol. 3, no. 8, pp. 1445–1450, 1965. [32] Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le, “Flow matching for generative modeling,” in Proc. Int. Conf. Learn. Represent. , 2023. [33] X. Liu, C. Gong, and Q. Liu, “Flow straight and fast: Learning to generate and transfer data with rectified flow,” in Proc. Int. Conf. Learn. Represent. , 2023. [34] V. Mnih, K. Kavukcuoglu, D. Silver, A. A. Rusu et al. , “Human-level control through deep reinforcement learning,” Nature , vol. 518, no. 7540, pp. 529–533, 2015. [35] A. Tarvainen and H. Valpola, “Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results,” in Proc. Int. Conf. Neural Inf. Process. Syst. , 2017, pp. 1195–1204. [36] M. A. Shalaby, N. Dahdah, S. S. Ahmed, C. C. Cossette, J. Le Ny, and J. R. Forbes, “MILUV: A multi-UAV indoor localization dataset with UWB and vision,” Int. J. Robot. Res. , vol. 45, no. 11, pp. 1627–1647, 2026.

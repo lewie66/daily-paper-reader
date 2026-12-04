@@ -1,0 +1,254 @@
+{
+  "version": 2,
+  "extractor": "pymupdf-images",
+  "figures": [
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-001.webp",
+      "caption": "",
+      "page": 1,
+      "index": 1,
+      "width": 1692,
+      "height": 1032
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-002.webp",
+      "caption": "",
+      "page": 1,
+      "index": 2,
+      "width": 1659,
+      "height": 944
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-003.webp",
+      "caption": "",
+      "page": 1,
+      "index": 3,
+      "width": 2196,
+      "height": 1102
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-004.webp",
+      "caption": "",
+      "page": 3,
+      "index": 4,
+      "width": 1286,
+      "height": 938
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-005.webp",
+      "caption": "",
+      "page": 6,
+      "index": 5,
+      "width": 993,
+      "height": 867
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-006.webp",
+      "caption": "",
+      "page": 6,
+      "index": 6,
+      "width": 834,
+      "height": 1280
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-007.webp",
+      "caption": "",
+      "page": 6,
+      "index": 7,
+      "width": 3121,
+      "height": 2323
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-008.webp",
+      "caption": "",
+      "page": 6,
+      "index": 8,
+      "width": 2320,
+      "height": 1143
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-009.webp",
+      "caption": "",
+      "page": 8,
+      "index": 9,
+      "width": 1195,
+      "height": 1044
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-010.webp",
+      "caption": "",
+      "page": 8,
+      "index": 10,
+      "width": 1100,
+      "height": 855
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-011.webp",
+      "caption": "",
+      "page": 8,
+      "index": 11,
+      "width": 811,
+      "height": 842
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-012.webp",
+      "caption": "",
+      "page": 8,
+      "index": 12,
+      "width": 577,
+      "height": 741
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-013.webp",
+      "caption": "",
+      "page": 8,
+      "index": 13,
+      "width": 1066,
+      "height": 971
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-014.webp",
+      "caption": "",
+      "page": 8,
+      "index": 14,
+      "width": 707,
+      "height": 801
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-015.webp",
+      "caption": "",
+      "page": 8,
+      "index": 15,
+      "width": 2095,
+      "height": 1056
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-016.webp",
+      "caption": "",
+      "page": 8,
+      "index": 16,
+      "width": 1365,
+      "height": 1074
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-017.webp",
+      "caption": "",
+      "page": 8,
+      "index": 17,
+      "width": 1670,
+      "height": 893
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-018.webp",
+      "caption": "",
+      "page": 8,
+      "index": 18,
+      "width": 1671,
+      "height": 895
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-019.webp",
+      "caption": "",
+      "page": 8,
+      "index": 19,
+      "width": 1675,
+      "height": 904
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-020.webp",
+      "caption": "",
+      "page": 8,
+      "index": 20,
+      "width": 1667,
+      "height": 893
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-021.webp",
+      "caption": "",
+      "page": 8,
+      "index": 21,
+      "width": 1588,
+      "height": 478
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-022.webp",
+      "caption": "",
+      "page": 9,
+      "index": 22,
+      "width": 668,
+      "height": 519
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-023.webp",
+      "caption": "",
+      "page": 9,
+      "index": 23,
+      "width": 486,
+      "height": 367
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-024.webp",
+      "caption": "",
+      "page": 9,
+      "index": 24,
+      "width": 1181,
+      "height": 918
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-025.webp",
+      "caption": "",
+      "page": 9,
+      "index": 25,
+      "width": 1182,
+      "height": 920
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-026.webp",
+      "caption": "",
+      "page": 9,
+      "index": 26,
+      "width": 1181,
+      "height": 925
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-027.webp",
+      "caption": "",
+      "page": 9,
+      "index": 27,
+      "width": 2100,
+      "height": 1261
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-028.webp",
+      "caption": "",
+      "page": 9,
+      "index": 28,
+      "width": 1844,
+      "height": 1173
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-029.webp",
+      "caption": "",
+      "page": 9,
+      "index": 29,
+      "width": 1192,
+      "height": 673
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-030.webp",
+      "caption": "",
+      "page": 9,
+      "index": 30,
+      "width": 2070,
+      "height": 523
+    },
+    {
+      "url": "assets/figures/arxiv/2611.40511v2/fig-031.webp",
+      "caption": "",
+      "page": 10,
+      "index": 31,
+      "width": 3520,
+      "height": 1980
+    }
+  ]
+}

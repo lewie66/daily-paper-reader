@@ -1,0 +1,1486 @@
+Title: PRIMEX-Based Labeled Random Finite Set Fusion for Distributed Multi-Target Tracking in UAV Networks
+
+URL Source: https://arxiv.org/pdf/2612.03604v1
+
+Published Time: Thu, 03 Dec 2026 02:56:15 GMT
+
+Number of Pages: 16
+
+Markdown Content:
+# PRIMEX-Based Labeled Random Finite Set Fusion for Distributed Multi-Target Tracking in UAV Networks 
+
+RUI WU YUXUAN XIA , Member, IEEE 
+
+JIANXUN LI , Senior Member, IEEE Shanghai Jiao Tong University, Shanghai, China 
+
+Abstract— Distributed multi-target tracking suffers from re-dundant information fusion, which is further complicated by dynamic communication topologies in unmanned aerial vehicle (UAV) networks. The prime-based graph encoding and extraction (PRIMEX) framework compactly encodes information pedigrees for redundancy removal. However, existing studies focus mainly on single-target tracking, whereas multi-target extensions incur heavy overhead from maintaining state histories and hypotheses, limiting their use in communication-constrained UAV networks. To address these limitations, this paper proposes a PRIMEX-based labeled ran-dom finite set fusion approach for redundancy-aware multi-target tracking. Full-memory and memoryless labeled multi-Bernoulli (LMB) variants are developed to accommodate different storage constraints and unified with generalized covariance intersection in a single-parameter framework. For full-memory fusion, we establish LMB closure conditions, design a label-matching strategy based on three-dimensional assignment, and derive a Gaussian mixture implementation. Communication load, storage requirements, and computational complexity are theoretically quantified. Multi-UAV simulations using ns-3 demonstrate improved tracking accuracy with modest communication overhead and bounded historical storage. 
+
+Index Terms— Distributed fusion, Labeled random finite set, Prime-based graph encoding and extraction, Unmanned aerial vehicle networks 
+
+I. Introduction 
+
+Unmanned aerial vehicle (UAV) networks can serve as airborne cooperative sensing systems, enabling multiple UAVs to perform sensing and communication collabora-tively. By integrating information from different nodes, multi-source fusion improves estimation accuracy and supports downstream control and decision-making. It has been widely applied to UAV surveillance, navigation 
+
+This work was supported by xxx. (Corresponding author: Jianxun Li) 
+
+Rui Wu, Yuxuan Xia, and Jianxun Li are with the School of Automa-tion and Intelligent Sensing, Shanghai Jiao Tong University, Shanghai 200240, China (e-mail: wu rui@sjtu.edu.cn; yuxuan.xia@sjtu.edu.cn; lijx@sjtu.edu.cn). 0018-9251 © 2022 IEEE 
+
+and localization, and target tracking [1], [2], [3]. Fusion architectures can be centralized, distributed, or hybrid [4], [5]. Centralized fusion exploits network-wide information to improve estimation accuracy but requires substantial resources for central data aggregation and processing. Distributed fusion uses local processing and neighbor-to-neighbor information exchange, enhancing robustness and scalability at the cost of fusion complexity. Hybrid fusion balances these trade-offs while introducing clustering, resource allocation, and coordination. Applications such as disaster search and rescue, border patrol, and ad hoc networking often face unreliable communication links and difficulties in maintaining a central fusion node [6], [7], [8]. These challenges further motivate the development of distributed fusion, which is more suitable for dynamic and uncertain network environments. A key challenge in distributed fusion for UAV net-works is identifying and eliminating redundant informa-tion [9]. Each node updates its local posterior density using measurements, fuses information from neighbors, and shares the updated density. Repeated fusion and com-munication can propagate the same information indirectly along different paths, inducing dependencies among local densities. Fusing these densities without accounting for shared information can lead to estimation inconsistency, bias, and error propagation. Dynamic communication topologies further complicate information flows, making redundancy harder to identify and analyze [1], [9], [10], [11]. Limited communication resources constrain the fre-quency and content of information exchange, hindering the construction of complete information pedigrees and effective redundancy suppression [10], [12]. Existing distributed fusion methods address the chal-lenge of redundant information and estimation depen-dencies through different approaches, with varying re-source requirements. For single-target tracking, informa-tion graph (IG) methods [13], [14] explicitly maintain in-formation pedigrees, while maximum a posteriori (MAP) and accumulated state density (ASD) methods [15], [16] use historical information to account for dependencies among estimates. These approaches can incur substantial communication, storage, or computational overhead. Co-variance intersection (CI) [17] accommodates unknown correlations and often yields conservative estimates. The prime-based graph encoding and extraction (PRIMEX) [1], [9], [18] represents pedigrees algebraically by assign-ing distinct primes to independent information sources and encoding combinations as products. The greatest common divisor (GCD) identifies shared information, and the least common multiple (LCM) identifies the union of information sources. This representation reduces commu-nication overhead relative to explicit pedigree tracking. For multi-target tracking, additional challenges arise from target existence uncertainty, data association, and identity consistency. Early distributed approaches fused tracks produced by joint probabilistic data association (JPDA) or multiple hypothesis tracking (MHT) using CI [4], [17] or IG methods [19]. Random finite set (RFS) 
+
+IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022 1arXiv:2612.03604v1 [eess.SP] 2 Dec 2026 frameworks, which offer a principled way of capturing both target number and state uncertainties, facilitate fu-sion at the multi-target density level. Existing unlabeled RFS fusion methods typically employ generalized covari-ance intersection (GCI) or arithmetic averaging (AA) for probability hypothesis density (PHD) [20], [21], cardi-nalized PHD (CPHD) [22], and multi-Bernoulli (MB) filters [23], [24], as well as Poisson multi-Bernoulli mixture (PMBM) filters [25] and their Poisson multi-Bernoulli (PMB) approximations [26], [27]. To support identity-aware fusion, labeled RFS formulations have been developed for generalized labeled multi-Bernoulli (GLMB) [28], marginalized δ-GLMB [29], [30], and labeled multi-Bernoulli (LMB) filters [31], [32]. Most of these methods fuse posterior distributions without explicitly tracking common information sources or de-pendencies. As a result, redundant information may be inadequately suppressed or handled conservatively at the expense of exclusive information, potentially degrading estimation performance. Recent work has extended prime-based fusion the-ory to multi-target tracking [33]. Its Bayesian-optimal multi-target formulation assumes static targets and uses an MHT-based posterior representation. Communication-efficient fusion that accounts for redundant information in dynamic multi-target tracking remains underexplored. This is especially relevant to UAV networks, where ex-changing multi-target posterior densities already imposes a considerable communication load. Association hypothe-ses, tracks, and additional pedigree codes can introduce substantial communication overhead. To address these limitations, this paper integrates PRIMEX with the LMB filter [34] for distributed fusion of multi-target posteriors in communication-constrained UAV networks. Compact pedigree codes identify com-mon information sources, while an approximate common posterior helps suppress information reuse, improving tracking accuracy with limited communication overhead. The main contributions of this paper are summarized as follows. 1) Memoryless and full-memory LMB-PRIMEX methods are developed to accommodate different storage constraints by retaining only the latest pos-terior density or maintaining historical densities, respectively. These methods, together with GCI, are integrated into a unified PRIMEX-based fusion framework governed by a single parameter. 2) For full-memory LMB-PRIMEX, LMB closure conditions are established and a Gaussian mix-ture implementation is derived. Moreover, a label-matching strategy is developed, in which label association is formulated as a three-dimensional assignment problem and efficiently solved via La-grangian relaxation with gating. 3) The communication load, storage requirements, and computational complexity of the proposed methods are quantitatively analyzed. 4) Multi-UAV simulations incorporating ns-3 [35] and IEEE 802.11b [36] are conducted to model packet delays and dropouts under dynamic com-munication topologies. The performance of differ-ent fusion methods is systematically evaluated in terms of tracking accuracy, communication load, storage requirements and computational efficiency. The rest of this article is organized as follows. Sec-tion II reviews LMB filtering and PRIMEX, and formu-lates the problem. Section III presents the proposed fusion methods. Section IV analyzes their resource requirements. Section V presents the simulation results, and Section VI concludes the paper and outlines future work. 
+
+II. Background and Problem Formulation 
+
+In this section, we review LMB filtering and the single-target PRIMEX framework, and then formulate the distributed fusion problem for UAV networks. 
+
+A. Labeled Multi-Bernoulli Filter 
+
+The LMB filter [34] provides an efficient RFS-based framework for multi-target tracking. It represents the multi-target state using independent labeled Bernoulli components, each characterized by an existence proba-bility, a spatial density, and a unique label. Let x ∈ X
+
+be a kinematic state and l ∈ L a label. In l = ( lb, l m),
+
+lb is the birth time and lm distinguishes targets born at that time. The labeled state is x = ( x, l ) ∈ X × L. The multi-target state and its density [34] are 
+
+X = {(x1, l 1) , . . . , (xn, l n)}, (1) 
+
+π(X) = ∆( X) Y
+
+> l∈L
+
+(1 − r(l)) Y
+
+> (x,l )∈X
+
+r(l)p(l)(x)1 − r(l) . (2) Here, ∆( X) equals one when the labels are distinct and zero otherwise. For label l, r(l) is the existence prob-ability and p(l)(x) is the spatial density. These parameters specify the LMB density 
+
+π = {(r(l), p (l)(x)) }l∈L. (3) The LMB recursions are detailed in [34, Secs. III-A and III-B]. By compressing association hypotheses while retaining target identities, the LMB approximation limits posterior size and balances track continuity, accuracy, and complexity for resource-constrained UAVs. 
+
+B. Prime-Based Graph Encoding and Extraction 
+
+PRIMEX [1], [9] uses unique prime factorization to compactly encode information pedigrees and identify shared information in distributed fusion. For a single-target state x, nodes s1 and s2 hold posteriors p (x | I 1) and p (x | I 2). Let Z1 and Z2 denote the sets of measurements generated at the two nodes. Let I1 and I2 denote the information sets used to form    
+
+> 2IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022
+
+their posteriors. These sets include both local measure-ments and measurements from other nodes incorporated indirectly through fusion. The intersection I1 ∩ I 2 iden-tifies the original measurements that contributed to both posteriors, rather than measurement points with identical values in the measurement sets independently generated by the two nodes. The union I1 ∪ I 2 includes all original measurements that contributed to either posterior. Redundant information is the information shared by the posteriors being fused and is represented by I1 ∩I2 [1], [9]. Such overlap arises when a measurement used by one node also enters another node’s posterior through earlier fusion. Multiplying the two posteriors then counts the likelihood p(z | x) of the shared measurement z twice. For example, squaring the likelihood z | x ∼ N (x, σ 2)
+
+gives z the same weight as a measurement with variance 
+
+σ2/2, potentially yielding an overconfident posterior. If the exclusive information sets are conditionally inde-pendent given x and the common information, dividing out the common posterior p (x | I 1 ∩ I 2) removes the duplicate contribution and gives the optimal fusion rule 
+
+p(x | I 1 ∪ I 2) ∝ p(x | I 1)p(x | I 2)
+
+p(x | I 1 ∩ I 2) . (4) An IG recovers the common pedigree from explicit propagation histories. PRIMEX assigns a unique prime 
+
+pq to each independent information source q, such as a measurement or prior. For a posterior incorporating Np
+
+such sources, the information code (IC) is 
+
+I =
+
+> Np
+
+Y
+
+> q=1
+
+pq . (5) Factoring I identifies all information sources incorporated directly or indirectly. At initialization, identical priors share a prime, while distinct priors receive distinct primes. Each newly incorporated source, whether direct or indi-rect, contributes its unique prime as a factor of the IC. The GCD Ic = GCD( Ii, I j ) identifies the common pedigree, while the LCM gives the union of information sources for optimal fusion [9] 
+
+If = LCM( Ii, I j ) = IiIj
+
+GCD( Ii, I j ) . (6) In practice, a prime exponent vector (PEV) ϕ avoids arithmetic on large integers. Each element of ϕ is bi-nary and indicates whether the corresponding information source is present. Let ϕq denote element q of ϕ. For a binary pedigree, ϕq = 1 if source q is included and ϕq = 0 
+
+otherwise. Initialization follows the same rules, with the primes represented by their binary entries. The GCD and LCM become elementwise operations [9] 
+
+ϕGCD = min( ϕi, ϕ j ), ϕLCM = max( ϕi, ϕ j ). (7) Nodes exchange local posteriors and compact ICs. Al-gebraic operations identify the common pedigree without exchanging IGs or requiring synchronized fusion. When exact recovery is infeasible, the common posterior can be approximated in PEV space [9]. The optimality of (4) applies to static or deterministic single-target systems. In stochastic dynamical systems, shared process noise introduces additional correlations [9]. 
+
+C. Problem Formulation 
+
+Consider a network of Ns UAVs in an obstacle-free environment with no external interference. Each UAV is a sensing and communication node, and the node set is 
+
+V = {1, . . . , N s}. Each node measures, runs an LMB filter, fuses posterior densities, and communicates with other nodes. Since UAV localization and navigation are beyond the scope of this work, we assume that UAVs know their own positions accurately and exchange them through a separate communication mechanism. Detections corresponding to the UAVs themselves are removed dur-ing measurement preprocessing. 
+
+1. Motion and Measurement Models 
+
+Using the labeled state xk = (xk, l k) defined in Section II-A, we denote the multi-target state as Xk =
+
+{x(1)  
+
+> k
+
+, x(2)  
+
+> k
+
+, . . . } ⊂ Rnx × Lk. Each target survives inde-pendently with probability pS (xk, l k), transitions accord-ing to f (xk+1 | xk), and retains its label. New targets are independent of surviving targets and follow an LMB birth model whose labels are distinct from all previously assigned labels. The state recursion [34] is 
+
+Sk+1 (xk) ∼ Ber  ·; pS (xk, l k), f (xk+1 | xk)δlk (lk+1 ),
+
+Xk+1 = [ 
+
+> xk∈Xk
+
+Sk+1 (xk) ∪ Bk+1 ,
+
+Bk+1 ∼ LMB  {(r(l)
+
+> B,k +1
+
+, p (l)
+
+> B,k +1
+
+)}l∈Bk+1 
+
+.
+
+(8) In general, a Bernoulli RFS with existence probability r ∈
+
+[0 , 1] and conditional spatial probability density function (PDF) p has density 
+
+Ber( s; r, p ) = 
+
+
+
+1 − r, s = ∅,rp (x), s = {x},
+
+0, otherwise .
+
+(9) The Bernoulli RFS Sk+1 (xk) is empty if the target disappears and contains only its new labeled state if it survives. The random birth set Bk+1 is independent of the survivors. Its LMB parameters specify the existence probability and spatial density for each candidate birth label in Bk+1 , which is disjoint from the set of previously assigned labels. Node i ∈ V samples periodically. Conditioned on the multi-target state sequence, measurements are assumed mutually independent across nodes, time steps, and tar-gets. We consider point target tracking. Target xk gener-ates the Bernoulli measurement RFS o(i) 
+
+> k
+
+with detection probability p(i) 
+
+> D
+
+(xk) and conditional density g(i) 
+
+> k
+
+(· | xk).Independent clutter C(i) 
+
+> k
+
+follows a Poisson point process  
+
+> AUTHOR ET AL.: SHORT ARTICLE TITLE 3
+
+(PPP) with intensity κ(i) 
+
+> k
+
+. The measurement set [37] is 
+
+o(i) 
+
+> k
+
+(xk) ∼ Ber  ·; p(i) 
+
+> D
+
+(xk), g (i) 
+
+> k
+
+(· | xk),Z(i) 
+
+> k
+
+= [ 
+
+> xk∈Xk
+
+o(i) 
+
+> k
+
+(xk) ∪ C(i) 
+
+> k
+
+,C(i) 
+
+> k
+
+∼ PPP( κ(i) 
+
+> k
+
+).
+
+(10) Each node performs local LMB prediction and update after each measurement scan before fusion. 
+
+2. Communication Model 
+
+The time-varying topology determines which nodes can exchange information, while delays and packet losses govern when and whether information is received. Lim-ited bandwidth and packet payload constraints restrict the amount of information exchanged. A common distributed fusion setting is considered, in which UAVs exchange information only with their one-hop neighbors. For com-munication range Rc and internode distance rij (k), the graph G(k) = ( V, E(k)) has edge set 
+
+E(k) = {(j, i ) ∈ V 2 : j̸ = i, r ij (k) ≤ Rc}. (11) For a packet sent from i to j at step k, let τi→j (k)
+
+denote its delay and δi→j (k) its loss indicator, equal to one for loss and zero for delivery. The distribution Fcomm 
+
+provides a generic notation for the delay and loss model 
+
+(τi→j (k), δ i→j (k)) ∼ Fcomm (· | rij (k), Θ( k)) . (12) Here, Θ( k) summarizes hardware, protocol, and network-wide link conditions. Each node fuses packets upon arrival. For a maximum payload of λmax bytes, the per-packet constraint and network-wide transmission load are 
+
+0 < λ P ≤ λmax , CT = 1
+
+T
+
+X
+
+> P∈P T
+
+λP , (13) where PT contains the packet transmissions over T sec-onds and λP is the payload size. CT represents the average network-wide communication load in bytes per second. 
+
+3. Objective of Fusion 
+
+Under the communication model in (11)–(13), let 
+
+Hi(k) denote the set of densities available for fusion at node i through step k, including those obtained from local filtering, previous fusion, and received packets, and let 
+
+I∪ 
+
+> i
+
+(k) denote the union of their underlying information sets. Following the Bayesian fusion principle in [1], [9], the objective is to approximate the optimal posterior with low communication overhead. Specifically, a fusion rule 
+
+F is sought to suppress redundant information reuse such that its LMB output ˆp(i) = F (Hi(k)) satisfies 
+
+ˆp(i)(Xk) ≈ p(Xk | I ∪ 
+
+> i
+
+(k)) . (14) The fusion performance is evaluated in terms of tracking accuracy, communication load, storage requirements, and computational complexity under dynamic topologies G(k)
+
+and varying packet-delivery conditions. 
+
+III. Fusion of Labeled Multi-Bernoulli Densities with PRIMEX 
+
+In this section, we first derive an approximate fusion rule for dynamic multi-target systems. Based on this rule, we develop the full-memory LMB-PRIMEX method, followed by a memoryless variant with reduced storage requirements. Both methods are then integrated into a unified PRIMEX-based fusion framework. 
+
+A. Approximation of Optimal Multi-Target Fusion 
+
+In dynamic systems, shared process noise introduces additional correlations that violate the conditional inde-pendence assumption underlying the fusion rule in (4). The approximation in [9] addresses dynamic single-target tracking. We extend the approach to dynamic multi-target tracking with labeled RFSs. Consider nodes indexed by t ∈ { i, j } with posteriors 
+
+p (Xkt | I t (kt)) , where the information set It(kt) con-tains measurements incorporated directly or indirectly at node t up to time kt. The intersection and union follow the definitions in Section II-B. Prediction to k = max ( ki, k j )
+
+yields the aligned posteriors p (Xk | I t (kt)) . The com-mon and exclusive information sets are defined as 
+
+Ic = Ii(ki) ∩ I j (kj ),
+
+Ii = Ii(ki) \ I c, Ij = Ij (kj ) \ I c. (15) At this point, the objective in (14) reduces to approximat-ing the posterior p(Xk | I i, Ij , Ic) as closely as possible. Let X1: k denote the sequence of labeled multi-target states from time step 1 to k, where Xw contains the labeled states of all targets alive at time w ∈ { 1, . . . , k }.Linking states with the same label chronologically yields individual trajectories [38, Sec. II-A]. Thus, X1: k is equivalent to the set of labeled target trajectories, with joint posterior density p (X1: k|· ).In the Bayesian network induced by the measurement model in Section II-C, measurements from different sen-sors and times are conditionally independent given the complete set of target trajectories. Given the trajectories 
+
+X1: k and the common information Ic, the disjoint infor-mation sets Ii, Ij therefore satisfy 
+
+p(Ii, Ij | X1: k, Ic) = p(Ii | X1: k, Ic)p(Ij | X1: k, Ic).
+
+(16) The joint trajectory posterior can be written as 
+
+p(X1: k | I i, Ij , Ic) ∝ p(X1: k, Ii, Ij , Ic)= p(Ii, Ij | X1: k, Ic)p(X1: k, Ic)= p(Ii | X1: k, Ic)p(Ij | X1: k, Ic)p(X1: k, Ic)
+
+∝ p(X1: k | I i, Ic)p(X1: k | I j , Ic)/p (X1: k | I c).
+
+(17) Marginalizing the past states gives the posterior of the current multi-target state 
+
+p(Xk | I i, Ij , Ic) = 
+
+Z
+
+p(X1: k | I i, Ij , Ic) δX1: k−1.
+
+(18)    
+
+> 4IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022
+
+Here, δX1: k−1 denotes successive set integration over past labeled multi-target states, marginalizing the multi-scan posterior to the current-state filtering density of Xk
+
+[38, Sec. II-B]. Evaluating (17) and (18) directly requires storing, transmitting, and processing trajectory posteriors, which is costly for communication-constrained UAV networks. We approximate the result by applying the product and quotient directly to the current-state marginal densities 
+
+p(Xk | I i, Ij , Ic) ≈ p(Xk | I i(ki)) p(Xk | I j (kj )) 
+
+Cp (Xk | I i(ki) ∩ I j (kj )) ,
+
+(19) where the constant C normalizes the density. This ap-proximation provides a tractable alternative to (14) by marginalizing the input trajectory densities before fusion. It thus operates directly on current multi-target posteriors, reducing communication load, storage requirements, and computational complexity. However, since marginaliza-tion generally does not commute with the multiplication and division of densities, the resulting density may differ from the exact results given by (17) and (18). To implement this approximation with low commu-nication overhead, the PRIMEX encoding framework is adapted to dynamic multi-target fusion. The fusion pro-cedure involves challenges such as obtaining the common posterior in (19), computing LMB density quotients, matching labels, and ensuring fused density validity, all of which are addressed in detail in Section III-B. 
+
+B. Full-Memory Fusion of LMB Densities with PRIMEX 
+
+Full-memory LMB-PRIMEX (FM-LMB-PRIMEX, or FM) extends pedigree-aware fusion to multi-target track-ing by adapting PRIMEX to the LMB framework. Each node stores historical LMB posteriors and exchanges its latest posterior with neighbors, both with associated ICs and timestamps. After temporal alignment, an approxi-mate common posterior is retrieved from the local archive for redundancy removal. Label matching across the three posteriors in (19) enables label-wise fusion. We establish LMB closure conditions, derive a Gaussian-mixture im-plementation, and introduce fallback rules for unavailable common posteriors or invalid negative-exponent fusion. 
+
+1. Pedigree Encoding and Dynamic Recycling 
+
+In multi-target tracking, each node obtains a measure-ment set containing multiple detections at each time step. Assigning a prime to each individual measurement would substantially increase the PEV length. Instead, we assign a unique prime to each node-time measurement set and distinct prior, treating each as an independent information source. As in Section II-B, a binary PEV identifies the information sources contributing to a posterior, while node-specific segmentation and dynamic recycling [18] prevent prime collisions and bound the PEV length. The PEV is partitioned into Ns node-specific seg-ments, each comprising K measurement-set slots and one extra bit indicating the initial prior or the posterior retained after recycling, giving a total length of Ns(K+1) .Inspired by [18], we periodically recycle the PEV at the start of each window: each node retains its latest LMB posterior, clears its archive, resets its PEV to zero, and sets its own extra bit to one if the retained posterior is nonempty. Packets from previous windows arriving after the reset are discarded to avoid ambiguity caused by reused slots. While retaining the latest posterior maintains filtering continuity, resetting the PEV loses cross-window dependency information. Nevertheless, this approximation prevents unbounded growth in storage and communication overhead. 
+
+2. Time Alignment and Approximate Common-Posterior Retrieval 
+
+For node i, we denote the local and received posteriors and ICs by 
+
+πi(Xki ) = {(r(l) 
+
+> i
+
+(ki), p (l) 
+
+> i
+
+(xki )) }l∈Li , ϕi(ki),πj (Xkj ) = {(r(l) 
+
+> j
+
+(kj ), p (l) 
+
+> j
+
+(xkj )) }l∈Lj , ϕj (kj ).
+
+The common IC and exclusive source counts are 
+
+ϕc = min( ϕi(ki), ϕ j (kj )) ,ut = ∥ϕt(kt) − ϕc∥1, t ∈ { i, j }. (20) The minimum in (20) is taken elementwise. To align the input posteriors at a common time k =max( ki, k j ), each posterior with kt < k is predicted for-ward using the survival and motion kernel fk|kt . The LMB prediction propagates existing Bernoulli components as in [34, Sec. III-A]. Birth components are omitted during alignment because their potentially inaccurate priors can-not be corrected without additional measurements. Once retrieved, the approximate common posterior at kc is also aligned by prediction: 
+
+πt(Xk) = 
+
+Z
+
+πt(Xkt )fk|kt (Xk | Xkt ) δXkt , t ∈ { i, j, c }.
+
+(21) If one IC contains the other or the two are identical, we select the output according to 
+
+πf (Xk) = 
+
+
+
+πi(Xk), ϕj = ϕc, ϕ i̸ = ϕc,πj (Xk), ϕi = ϕc, ϕ j̸ = ϕc,πi(Xk), ϕi = ϕj = ϕc,
+
+(22) where the time arguments of ϕ are omitted for brevity. FM fusion is applied only when ϕi̸ = ϕc and ϕj̸ = ϕc,indicating exclusive information in both posteriors. When 
+
+ϕi = ϕj = ϕc, the ICs provide no basis for favoring either posterior. Although equal-weight GCI is possible, we retain the local posterior for simplicity. To preserve label continuity, Bernoulli components in πi(Xk) and 
+
+πj (Xk) can be matched using [31]. Matched components in πf (Xk) inherit the local labels, with Bernoulli param-eters selected according to (22). Unmatched components are heuristically retained in the fused posterior, with their labels reassigned to avoid conflicts. Using ϕc, we query the local archive for the LMB posterior πc(Xkc ) at timestamp kc, parameterized by  
+
+> AUTHOR ET AL.: SHORT ARTICLE TITLE 5
+
+{(r(l) 
+
+> c
+
+(kc), p (l) 
+
+> c
+
+(xkc )) }l∈Lc , and align it via (21). Since different densities may share the same IC under approx-imate fusion, the retrieved posterior only approximates the common posterior. If retrieval fails, the memoryless method in Section III-C will be applied. 
+
+3. Label Matching 
+
+When an approximate common posterior is available, label-wise LMB fusion requires matching across three posteriors, leading to an NP-hard three-dimensional as-signment problem. Let Li, Lj , and Lc denote the label sets of the local, received, and approximate common posteriors, respectively, all aligned to time k. Each set is augmented with a reusable dummy label ldum , giving 
+
+Lt = Lt ∪ { ldum } for t ∈ { i, j, c }. The dummy represents an absent component with zero weight, and therefore its density does not need to be specified. Each real label must be assigned exactly once. For a candidate triplet 
+
+(li, l j , l c), we denote the corresponding Bernoulli param-eters (r(lt) 
+
+> t
+
+(k), p (lt) 
+
+> t
+
+(xk)) by (rt, p t(xk)) . The triplet cost sums three pairwise costs, allowing dummy labels in any position. For two Bernoulli components with parameters 
+
+(r1, p 1(xk)) and (r2, p 2(xk)) , the equal-weight Bernoulli overlap cost [31, eqs. (58) and (59)] is 
+
+d(l1, l 2) = − log 
+
+hp (1 − r1)(1 − r2)+ √r1r2
+
+Z pp1(xk)p2(xk) dx k
+
+i
+
+.
+
+(23) If one of l1, l 2 is a dummy, for example l2 = ldum , then 
+
+d(l1, l dum ) = − 12 log(1 −r1). If both labels l1, l 2 are dum-mies, then d(ldum , l dum ) = 0 . For a triplet α = ( li, l j , l c),the cost is 
+
+C(α) = d(li, l j ) + d(li, l c) + d(lj , l c). (24) Let y(α) ∈ { 0, 1} equal 1 if the three labels in triplet 
+
+α are matched and 0 otherwise. Label matching is then formulated as the three-dimensional assignment problem 
+
+min 
+
+> y
+
+X
+
+> li∈Li
+
+X 
+
+> lj∈Lj
+
+X
+
+> lc∈Lc
+
+C(α) y(α)
+
+subject to y(α) ∈ { 0, 1}, y(ldum , l dum , l dum ) = 0 ,
+
+X 
+
+> α:lt=ℓ
+
+y(α) = 1 , ∀ℓ ∈ Lt, t ∈ { i, j, c }.
+
+(25) For problems involving a small number of targets, La-grangian relaxation [39] can be used, while Gibbs sam-pling provides an alternative for larger-scale problems. As this is a standard three-dimensional assignment problem, we briefly outline the Lagrangian relaxation procedure. The common posterior assignment constraints are re-laxed, reducing the problem to a two-dimensional as-signment solvable by the Hungarian method. A second two-dimensional assignment recovers a feasible triplet solution. The multipliers are iteratively updated to tighten the upper and lower bounds, and the best feasible solution is returned upon reaching the prescribed relative gap toler-ance or iteration limit. To reduce computation, candidate triplets can be restricted to those whose real-label pairs satisfy the gating criteria. The best feasible assignment yields label triplets 
+
+(li, l j , l c). To preserve track continuity, all retained com-ponents adopt local labels. Let Lf contain the local labels from triplets with three real labels, where lj and lc are relabeled as li. Similarly, Ld contains local labels from triplets with real li, l j and dummy lc, where lj is relabeled as li. Triplets with real li and dummy lj contribute their local labels to Lr , while all remaining triplets are discarded. The output label set is Lf ∪ Ld ∪ Lr , with the three subsets handled by full-memory fusion, memoryless fusion, and direct retention, respectively. 
+
+4. Full-Memory Fusion and LMB Closure 
+
+After time alignment and label matching, the fusion rule in (19) becomes 
+
+πf (Xk) ∝ πi(Xk)πj (Xk)
+
+πc(Xk) . (26) The LMB fusion is performed label-wise. Specifically, the local components are directly retained for l ∈ Lr , the label-wise memoryless rule in Section III-C is applied for 
+
+l ∈ Ld, and the label-wise form of (26) is used for l ∈ Lf .The spatial normalization integral is defined as 
+
+η(l) 
+
+> f
+
+(k) = 
+
+Z p(l) 
+
+> i
+
+(xk)p(l) 
+
+> j
+
+(xk)
+
+p(l) 
+
+> c
+
+(xk) dx k. (27) PROPOSITION 1 (LMB closure) The normalized form of 
+
+(26) remains an LMB density for the matched labels l ∈
+
+Lf if the following conditions hold for every fused label. 
+
+(i) The labels are correctly matched across all three posteriors. 
+
+(ii) 0 < r (l) 
+
+> i
+
+(k), r (l) 
+
+> j
+
+(k), r (l) 
+
+> c
+
+(k) < 1.
+
+(iii) 0 < η (l) 
+
+> f
+
+(k) < ∞.
+
+(iv) p(l) 
+
+> c
+
+(xk) > 0 for every xk such that 
+
+p(l) 
+
+> i
+
+(xk)p(l) 
+
+> j
+
+(xk) > 0.Proof: 
+
+By LMB factorization, the unnormalized nonexistence and existence weights for each label are 
+
+q(l)
+
+> f,u
+
+(k) = [1 − r(l) 
+
+> i
+
+(k)][1 − r(l) 
+
+> j
+
+(k)] 1 − r(l) 
+
+> c
+
+(k) ,r(l)
+
+> f,u
+
+(k) = r(l) 
+
+> i
+
+(k)r(l) 
+
+> j
+
+(k)
+
+r(l) 
+
+> c
+
+(k) η(l) 
+
+> f
+
+(k).
+
+(28) Normalization for each label gives 
+
+r(l) 
+
+> f
+
+(k) = r(l)
+
+> f,u
+
+(k)
+
+q(l)
+
+> f,u
+
+(k) + r(l)
+
+> f,u
+
+(k) ,p(l) 
+
+> f
+
+(xk) = p(l) 
+
+> i
+
+(xk)p(l) 
+
+> j
+
+(xk)
+
+p(l) 
+
+> c
+
+(xk)η(l) 
+
+> f
+
+(k) .
+
+(29) The stated conditions ensure that each fused com-ponent is valid and that Z(l) 
+
+> f
+
+(k) = q(l)
+
+> f,u
+
+(k) + r(l)
+
+> f,u
+
+(k)
+
+is finite and positive. An LMB density factorizes over    
+
+> 6IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022
+
+finitely many labels, so Zf (k) = Q 
+
+> l∈Lf
+
+Z(l) 
+
+> f
+
+(k) is also finite and positive. Thus, (26) is closed within the LMB family under these conditions. Combining valid FM and memoryless Bernoulli components also gives an LMB density. The closure conditions in Proposition 1 can be satis-fied under common Bayesian fusion settings. For instance, Gaussian measurement likelihoods with fixed, nondegen-erate covariances are strictly positive and bounded. Under correct label matching and an exact common Bernoulli posterior with 0 < r (l) 
+
+> c
+
+(k) < 1, condition (i) is satisfied. For condition (ii), Bayesian updating with finite positive likelihoods for both existence and nonexistence preserves existence probabilities in (0 , 1) , while pruning removes components with negligible existence probabilities. With 
+
+p(l) 
+
+> t
+
+(xk) ∝ p(l) 
+
+> c
+
+(xk)Lt(xk) for t ∈ {i, j }, the spatial normalization term becomes 
+
+0 < η (l) 
+
+> f
+
+(k) = 1
+
+M
+
+Z
+
+p(l) 
+
+> c
+
+(xk)Li(xk)Lj (xk) dx k < ∞,
+
+where Lt denotes the spatial incremental likelihood and 
+
+M ∈ (0 , ∞) is the product of the corresponding nor-malization constants. The positive bounded likelihoods ensure condition (iii). Moreover, since p(l) 
+
+> i
+
+(xk)p(l) 
+
+> j
+
+(xk) ∝
+
+[p(l) 
+
+> c
+
+(xk)] 2Li(xk)Lj (xk), the positivity of the incremental likelihoods ensures that p(l) 
+
+> i
+
+(xk)p(l) 
+
+> j
+
+(xk) > 0 only where 
+
+p(l) 
+
+> c
+
+(xk) > 0, satisfying condition (iv). 
+
+5. Gaussian Mixture Implementation 
+
+Gaussian mixtures (GMs) are commonly used to ap-proximate the spatial densities of LMB Bernoulli com-ponents. Under the stated conditions, (26) preserves the LMB form. The quotient of two general GMs, however, need not have a finite GM representation. In contrast, the quotient of single Gaussians has a quadratic exponent, so each labeled Bernoulli spatial density is approximated as a single Gaussian using moment matching. This approx-imation also reduces the size of transmitted components. For t ∈ {i, j, c }, let x(l) 
+
+> k,t
+
+and P (l) 
+
+> k,t
+
+be the mean and covariance, so that πt(Xk) = {(r(l) 
+
+> t
+
+(k), x (l)
+
+> k,t
+
+, P (l) 
+
+> k,t
+
+)}l∈Lt .The information parameters and fusion results are 
+
+J(l) 
+
+> k,t
+
+= [ P (l) 
+
+> k,t
+
+]−1, h(l) 
+
+> k,t
+
+= J(l)
+
+> k,t
+
+x(l)
+
+> k,t
+
+,J(l) 
+
+> k,f
+
+= J(l) 
+
+> k,i
+
++ J(l) 
+
+> k,j
+
+− J(l)
+
+> k,c
+
+,h(l) 
+
+> k,f
+
+= h(l) 
+
+> k,i
+
++ h(l) 
+
+> k,j
+
+− h(l)
+
+> k,c
+
+.
+
+(30) Under an ideal linear-Gaussian information-increment model, J(l) 
+
+> k,j
+
+− J(l) 
+
+> k,c
+
+= ∆ J(l) = HTj R−1 
+
+> j
+
+Hj ≽ 0, where 
+
+Hj is the measurement matrix and Rj is the measure-ment noise covariance. Approximations may violate the inequality and lead to a fused information matrix that is not positive definite. For nondegenerate Gaussian inputs, 
+
+J(l) 
+
+> k,f
+
+≻ 0 is necessary and sufficient for the fused quadratic exponential to be normalizable over the entire state space. In that case, 
+
+P (l) 
+
+> k,f
+
+= [ J(l) 
+
+> k,f
+
+]−1, x(l) 
+
+> k,f
+
+= P (l) 
+
+> k,f
+
+h(l) 
+
+> k,f
+
+. (31) To compute the existence probability, the normaliza-tion integral is evaluated in the log domain as 
+
+log η(l) 
+
+> f
+
+(k) = 12 log |P (l) 
+
+> k,f
+
+| − 12 log |P (l) 
+
+> k,i
+
+| − 12 log |P (l) 
+
+> k,j
+
+|
+
++ 12 log |P (l)
+
+> k,c
+
+| + 12 (x(l) 
+
+> k,f
+
+)T J(l) 
+
+> k,f
+
+x(l)
+
+> k,f
+
+− 12 (x(l)
+
+> k,i
+
+)T J(l)
+
+> k,i
+
+x(l) 
+
+> k,i
+
+− 12 (x(l) 
+
+> k,j
+
+)T J(l) 
+
+> k,j
+
+x(l)
+
+> k,j
+
++ 12 (x(l)
+
+> k,c
+
+)T J(l)
+
+> k,c
+
+x(l)
+
+> k,c
+
+.
+
+(32) The existence probability follows from (28) and (29), and the spatial density is p(l) 
+
+> f
+
+(xk) = N (xk; x(l) 
+
+> k,f
+
+, P (l) 
+
+> k,f
+
+).The positive-definiteness check ensures a valid single-Gaussian spatial density. For a component with an in-valid density quotient or an information matrix that is not positive definite, the label-wise memoryless rule in Section III-C is applied. The output is 
+
+πf (Xk) = {(r(l) 
+
+> f
+
+(k), p (l) 
+
+> f
+
+(xk)) }l∈Lf ∪Ld∪Lr ,ϕf (kf ) = max( ϕi(ki), ϕ j (kj )) , kf = k. (33) Fig. 1 illustrates the overall workflow, and Table I summarizes the algorithm. FM-LMB-PRIMEX enables distributed fusion that suppresses redundant information with low communication overhead, making it suitable for communication-constrained UAV networks. 
+
+C. Memoryless Fusion of LMB Densities with PRIMEX 
+
+Memoryless LMB-PRIMEX (ML-LMB-PRIMEX, or ML) stores only the latest posterior and its IC, so the archive-based common posterior density used by FM is unavailable. Following the single-target pedigree approx-imation in [18], ML uses the ICs to adjust GCI weights. Time alignment follows FM-LMB-PRIMEX. Identical ICs lead to equal-weight GCI. Under strict containment, the posterior whose IC contains the other is selected, as in (22). If both posteriors contain exclusive information, we define 
+
+ϕopt (k) = max( ϕi(ki), ϕ j (kj )) . (34) Here, ϕopt (k) is the target IC representing the union of information sources without duplication. GCI fusion is   
+
+> Fig. 1. Flowchart of the FM-LMB-PRIMEX algorithm. AUTHOR ET AL.: SHORT ARTICLE TITLE 7
+
+TABLE I FM-LMB-PRIMEX 
+
+Input: Local and received LMB posteriors with their ICs and times-tamps, and local posterior archive. 
+
+Output: Fused LMB posterior, output IC and timestamp. 1. Set k = max( ki, k j ). Align both posteriors by (21). 2. Compute ϕc, ui and uj by (20). 3. if ui = 0 or uj = 0 then 
+
+4. Select and relabel the posterior according to (22), then proceed to step 21. 5. end if 
+
+6. Retrieve a local common posterior with IC ϕc and timestamp kc ≤ 
+
+> min( ki, k j)
+
+.7. if retrieval fails then 
+
+8. return the result of memoryless fusion. 9. end if 
+
+10. Align the common posterior by (21) and apply (23)–(25) to obtain 
+
+Lf , Ld and Lr .11. Copy the local components in Lr to the output. 12. for each l ∈ Lf do 
+
+13. Moment-match the three spatial densities and compute (30). 14. if the existence probabilities satisfy Proposition 1(ii) and the fused information matrix is positive definite then 
+
+15. Append the component computed by (28)–(32). 16. else 
+
+17. Apply memoryless fusion. 18. end if 
+
+19. end for 
+
+20. Fuse each pair in Ld using memoryless fusion and append the result. 21. return the fused posterior, the output IC and k by (33). 
+
+then applied to the two matched LMB posteriors as 
+
+πf (Xk) = 1
+
+c [πi(Xk)] ωi [πj (Xk)] ωj , (35) where c is a normalization constant, 0 ≤ ωi ≤ 1, and 
+
+ωi + ωj = 1 . Treating all information sources equally, we minimize the squared Euclidean distance between the weighted pedigree vector and the target IC. Since the ICs are binary and shared dimensions contribute zero discrepancy, the optimization reduces to 
+
+min 
+
+> 0≤ωi≤1
+
+ui(1 − ωi)2 + uj ω2 
+
+> i
+
+. (36) When both posteriors contain exclusive information, the unique minimizer is ωi = ui/(ui + uj ). The resulting weights provide a heuristic for GCI fusion based on mini-mizing pedigree approximation error rather than posterior estimation error. Substituting into (35) yields the label-wise LMB-GCI formulas 
+
+r(l)
+
+> f,u
+
+(k) = 
+
+Z Y
+
+> t∈{ i,j }
+
+[r(l) 
+
+> t
+
+(k)p(l) 
+
+> t
+
+(xk)] ωt dx k,r(l) 
+
+> f
+
+(k) = r(l)
+
+> f,u
+
+(k)
+
+Q
+
+> t∈{ i,j }
+
+[1 − r(l) 
+
+> t
+
+(k)] ωt + r(l)
+
+> f,u
+
+(k) ,p(l) 
+
+> f
+
+(xk) ∝ Y
+
+> t∈{ i,j }
+
+[p(l) 
+
+> t
+
+(xk)] ωt .
+
+(37) Table II summarizes the algorithm. ML can operate independently on storage-constrained nodes or serve as an FM fallback. In the former case, ML uses the GCI matching procedure in [31] and retains local labels for matched components. In the latter, it reuses available label matches. The nonnegative weights sum to one, avoiding negative exponents and preserving LMB closure. The GM implementation follows that of GCI. ML handles unknown correlations with minimal historical storage at the cost of conservatively downweighting some exclusive information. 
+
+D. Unified Distributed Fusion with PRIMEX 
+
+The FM and ML methods in Sections III-B and III-C share a normalized density-product formulation but differ in their treatment of common information. ML follows the GCI form, with fusion weights determined by PRIMEX-identified exclusive information sources, whereas FM explicitly introduces an approximate common posterior with a negative exponent to suppress information reuse. These methods, together with conventional GCI, can thus be integrated into a unified fusion framework. Consider the aligned LMB posteriors πi(Xk) and 
+
+πj (Xk) and a potentially available approximate common posterior πc(Xk). Conventional GCI is 
+
+πG(Xk) ∝ πi(Xk)ωG 
+
+> i
+
+πj (Xk)ωG 
+
+> j
+
+,ωG 
+
+> i
+
++ ωG 
+
+> j
+
+= 1 . (38) The weights satisfy ωG 
+
+> i
+
+, ω G 
+
+> j
+
+≥ 0. They are typically equal or chosen according to the network fusion architecture. Memoryless fusion is 
+
+πML (Xk) ∝ πi (Xk)ωM 
+
+> i
+
+πj (Xk)ωM 
+
+> j
+
+,ωM 
+
+> i
+
+= ui
+
+ui + uj
+
+, ω M 
+
+> j
+
+= uj
+
+ui + uj
+
+. (39) The weights ωM 
+
+> i
+
+and ωM 
+
+> j
+
+depend on the numbers of exclusive sources. For ui = uj = 0 , the equal-code branch in Table II is applied. If the approximate common posterior πc(Xk) can be retrieved, full-memory fusion is 
+
+πFM (Xk) ∝ πi(Xk)πj (Xk)
+
+πc(Xk) . (40) 
+
+TABLE II ML-LMB-PRIMEX 
+
+Input: Local and received LMB posteriors, their ICs and timestamps. 
+
+Output: Fused LMB posterior, output IC and timestamp. 1. Set k = max( ki, k j ). Align both posteriors by (21). 2. Compute ui and uj by (20) and the output IC by (34). 3. if ui = uj = 0 then 
+
+4. Set ωi = ωj = 1 /2.5. else if ui = 0 or uj = 0 then 
+
+6. Select and relabel the posterior by (22), then proceed to step 12. 7. else 
+
+8. Compute ωi and ωj by solving (36). 9. end if 
+
+10. Match local and received labels using the method in [31]. 11. Fuse each matched pair by (37) and use its local label. The output contains the matched components. 12. return the fused posterior, the output IC and k.8 IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022 The parameter ρ interpolates among the fusion rules in (38)–(40) through 
+
+πρ(Xk) ∝
+
+(
+
+πG(Xk)1−2ρπML (Xk)2ρ, 0 ≤ ρ ≤ 1/2,πML (Xk)2−2ρπFM (Xk)2ρ−1, 1/2 < ρ ≤ 1.
+
+(41) For components with the same label correspondences that pass the validity checks, the expression can be eval-uated directly in terms of πi (Xk), πj (Xk), and πc (Xk)
+
+πρ (Xk) ∝ πi (Xk)αi(ρ) πj (Xk)αj (ρ) πc (Xk)αc(ρ) . (42) For 0 ≤ ρ ≤ 1/2, the exponents are 
+
+αi(ρ) = (1 − 2ρ)ωG 
+
+> i
+
++ 2 ρω M 
+
+> i
+
+,αj (ρ) = (1 − 2ρ)ωG 
+
+> j
+
++ 2 ρω M 
+
+> j
+
+,αc(ρ) = 0 .
+
+(43) For 12 < ρ ≤ 1, they are 
+
+αi(ρ) = (2 − 2ρ)ωM 
+
+> i
+
++ 2 ρ − 1,αj (ρ) = (2 − 2ρ)ωM 
+
+> j
+
++ 2 ρ − 1,αc(ρ) = 1 − 2ρ. 
+
+(44) For 0 < ρ ≤ 1, the fused IC is given by (34). At 
+
+ρ = 0 , no IC is generated. The density rule in (42) is continuous at ρ = 1 /2.The parameter ρ controls the use of pedigree in-formation and of the approximate common posterior. When pedigree information is unavailable, ρ is set to 
+
+0 and conventional GCI is used. With pedigree in-formation available, ρ is chosen in (0 , 1/2] . Under the ideal factorization πi (Xk) = πc (Xk) Li (Xk) and 
+
+πj (Xk) = πc (Xk) Lj (Xk), common information appears once, while the weights redistribute the exclusive infor-mation. Increasing ρ gives the pedigree greater influence on the fusion weights. At ρ = 1 /2, the rule reduces to ML. If the approximate common posterior is unavailable, the rule is restricted to ρ ≤ 1/2. Otherwise, it interpolates between ML and FM for 1/2 < ρ ≤ 1 and can also be interpreted as a weighted FM rule whose exponents sum to one. Increasing ρ places greater emphasis on explicitly removing common information. At ρ = 1 , FM assigns full weight to exclusive information and explicitly divides out the approximate duplicate common posterior. Table III summarizes the unified fusion algorithm. The framework provides a parameterized balance between conservative fusion and explicit removal of redundant information. 
+
+IV. Resource Requirements of the Proposed Fusion Methods 
+
+In this section, the communication load, storage requirements, and computational complexity of LMB-PRIMEX fusion are quantitatively analyzed. 
+
+A. Communication Load 
+
+ML, FM, and unified fusion with ρ̸ = 0 share the same communication format, transmitting posteriors together with their ICs and timestamps.                                  
+
+> TABLE III Unified Distributed PRIMEX-Based Fusion
+> Input: Local and received LMB posteriors, their ICs and timestamps, the local archive and ρ∈[0 ,1] .
+> Output: Fused posterior, timestamp and IC (if available). 1. Align the input posteriors at kusing (21). 2. if ρ= 0 or an IC is missing then
+> 3. return equal-weight GCI without an IC. 4. else if 0< ρ ≤1/2then
+> 5. Match labels as in Table II and fuse by (42) with the effective weights in (43). Use equal-weight GCI for identical codes. 6. else if 1/2< ρ ≤1then
+> 7. Follow the IC analysis, approximate common posterior retrieval, label matching, and fallback in Table I. For labels assigned to the FM fusion branch, apply (42) with the weights in (44). 8. end if
+> 9. return the fused posterior, the IC from (34), and k.
+
+Each node has K measurement slots and one marker per window. The PEV has logical length D = Ns(K + 1) 
+
+and occupies ⌈D/ 8⌉ bytes when bit-packed. We assume that each packet contains B Bernoulli components and 
+
+G Gaussian components, with two fields per label, 32-bit floating-point numerical parameters, and only the upper triangular entries of each covariance matrix transmitted. When Gaussian weights are transmitted explicitly, the payload is 
+
+S(B, G ) = 8 + ⌈D/ 8⌉
+
++ 4 3B + G[1 + nx + nx(nx + 1) /2] .
+
+(45) The payload is expressed in bytes. The timestamp occu-pies 8 bytes, and the factor of three counts the existence probability and the two label fields. If each Bernoulli com-ponent is represented by a single Gaussian, its Gaussian weight can be omitted. Relative to conventional GCI or AA, the added pay-load of ML, FM, and pedigree-enabled unified fusion is primarily the ⌈D/ 8⌉-byte IC, which is small relative to the posterior. 
+
+B. Storage Requirements 
+
+The storage analysis follows the data representation in Section IV-A. ML retains only the latest posterior, with storage requirements given by (45). FM also maintains an archive. Let H be the number of historical snapshots, excluding the current posterior. Snapshot h contains (Bh, G h) Bernoulli and Gaussian components, respectively, and H + 1 indexes the current snapshot. The total storage is 
+
+SFM =
+
+> H+1
+
+X
+
+> h=1
+
+S (Bh, G h). (46) If each posterior contains L Bernoulli components with M Gaussians each, then SFM = ( H+1) S(L, LM ). If each Bernoulli component is stored as a single Gaussian, its weight can be omitted. For nx = 6 , each snapshot occupies 8 + ⌈D/ 8⌉ + 120 L bytes. Periodic pedigree  
+
+> AUTHOR ET AL.: SHORT ARTICLE TITLE 9
+
+recycling resets the ICs and clears the historical archive, thereby keeping H bounded. Unified fusion has the storage requirements of ML when fixed at ρ ≤ 1/2 and that of FM when operating at ρ > 1/2. To support a later switch to larger ρ
+
+and common-posterior retrieval, the node must retain the relevant history during the low-ρ phase. For GCI without an IC, ⌈D/ 8⌉ bytes should be subtracted from (45). 
+
+C. Computational Complexity 
+
+Upon receiving a packet, ML and FM perform pedi-gree processing, label-matching cost computation, as-signment optimization, and posterior fusion. The com-putational complexity is analyzed per received packet, excluding local measurement updates and assuming GM representations for all posteriors. Let L be the maximum label count among the local, received, and approximate common posteriors, M the maximum number of Gaussians per input label, and nx
+
+the state dimension. Let D denote PEV length, H the number of historical snapshots, and I the iteration limit for the three-dimensional assignment in FM. The worst-case computational complexity of ML is 
+
+TML = O  D + L2M 2nx3 + L3 . (47) The three terms account for pedigree processing, pair-wise label-cost construction, and two-dimensional assign-ment, respectively. The lower-order posterior fusion cost 
+
+O  LM 2nx3 is absorbed into the bound. GCI has the same complexity bound as ML with the O(D) pedigree term removed. The worst-case complexity of FM is 
+
+TFM = O  D(H + 1) + L2M 2nx3 + IL 3 . (48) The terms account for pedigree processing and archive retrieval, label-cost construction, and three-dimensional assignment, respectively. The posterior fusion cost 
+
+O  LM n x + LM n x2 + Ln x3 is absorbed into the bound. Gating-based partitioning can reduce the assign-ment cost to O(I P 
+
+> b
+
+L3 
+
+> b
+
+), where Lb is the maximum label count among the three posteriors in block b.Apart from pedigree processing and archive retrieval, label matching dominates the computational complexity of both ML and FM. Constructing pairwise costs has the same order as in conventional GCI. ML and GCI also have the same cubic dependence on label count for assignment, while the worst-case FM assignment bound includes the iteration limit I. In practice, the algorithm can terminate before that limit. The fusion step itself scales linearly with 
+
+L, which typically scales with the target count. Unified fusion in the low-ρ interval follows the ML procedure with the effective GCI weights, while in the high-ρ interval it follows the FM procedure with modified fusion weights. Its worst-case complexity is 
+
+TU =
+
+(O D + L2M 2n3 
+
+> x
+
++ L3, 0 < ρ ≤ 1/2,O D(H + 1) + L2M 2n3 
+
+> x
+
++ IL 3, 1/2 < ρ ≤ 1.
+
+(49) These bounds have the same form as those for ML and FM. At ρ = 0 without pedigree processing, the D term can be omitted. Detailed derivations of the complexity bounds are provided in the supplementary material. 
+
+V. Simulations and Results 
+
+We evaluate the proposed algorithms through numer-ical simulations across four UAV communication topolo-gies, varying filtering and transmission periods, packet delay and loss rate combinations, and algorithm parame-ters. Tracking accuracy, communication load, storage re-quirements, runtime, and fallback frequency are evaluated across most scenarios. All scenarios share the following settings. The surveil-lance region is 1200 m ×1200 m ×1200 m . Each simulation runs for 400 steps at ∆t = 0 .1 s . Nine UAVs commu-nicate periodically over IEEE 802.11b at 2 Mb /s, with a maximum payload of 1024 bytes and an approximate maximum range of 249 .3 m . Other communication param-eters follow [40, Table I]. The ns-3 simulator [35] models packet transmission, delays, and losses as a function of the communication protocol, node positions, and transmission events. It also captures changes in communication topol-ogy caused by UAV motion. UAVs and targets follow a three-dimensional nearly constant-velocity (NCV) model with state xk =[pxk , p yk, p zk, ˙pxk , ˙pyk, ˙pzk]T . The motion model is 
+
+xk = Fxk−1 + wk−1, wk−1 ∼ N (0 , Q), (50) 
+
+F =
+
+I3×3 I3×3∆t
+
+03×3 I3×3
+
+
+
+, (51) 
+
+Q =
+
+∆t3/3 ∆t2/2∆t2/2 ∆t
+
+
+
+⊗ diag( qx, q y , q z ). (52) UAVs use qx = qy = qz = 0 .01 m 2/s3, while targets use qx = qy = 0 .09 m 2/s3 and qz = 0 .01 m 2/s3. Here, 
+
+⊗ denotes the Kronecker product. In every scenario, the targets start at uniformly spaced positions on a circle of radius 200 m centered at (0 , 0, 100 m) , at altitude 100 m ,and move toward its center at 10 m /s. The birth and disap-pearance time-step pairs are [30 , 320] , [40 , 330] , [50 , 340] ,
+
+[60 , 350] , [70 , 360] , and [80 , 370] .All nodes use the same measurement model and parameters. A detected target with state xk generates measurement zk ∼ N 
+
+
+
+g
+
+
+
+x(i)
+
+> k,r
+
+
+
+, R
+
+
+
+at node i with state 
+
+x(i) 
+
+> k
+
+. The relative state is x(i) 
+
+> k,r
+
+= xk − x(i) 
+
+> k
+
+, and the range, azimuth, and elevation model is given by 
+
+g
+
+
+
+x(i)
+
+> k,r
+
+
+
+=
+
+q
+
+(px, (i) 
+
+> k,r
+
+)2 + ( py, (i) 
+
+> k,r
+
+)2 + ( pz, (i) 
+
+> k,r
+
+)2
+
+atan2 
+
+
+
+py, (i) 
+
+> k,r
+
+, p x, (i)
+
+> k,r
+
+
+
+atan2 
+
+
+
+pz, (i) 
+
+> k,r
+
+,
+
+q
+
+(px, (i) 
+
+> k,r
+
+)2 + ( py, (i) 
+
+> k,r
+
+)2
+
+ .
+
+(53) The measurement noise covariance is R =diag( σ2 
+
+> r
+
+, σ 2 
+
+> θ
+
+, σ 2
+
+> ϕ
+
+), with σr = 3 m and σθ = σϕ = 2 ◦.   
+
+> 10 IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022
+
+Clutter follows a spatially uniform Poisson RFS with mean λ = 50 per scan. The detection probability 
+
+p(i) 
+
+> D
+
+(xk) = Pd varies by scenario. Each node has a 900-m field of view (FoV), large enough to cover all target trajectories in these simulations. Nodes measure, filter, and transmit periodically and filter immediately after measuring. Node i ∈ { 0, . . . , 8} first measures, filters, and transmits at time step i. The filtering period Tf and transmission period Ttr vary by scenario. Local GM-LMB filtering uses a survival probability of 0.999, LMB and GM pruning thresholds of 0.001 and 0.0001, a merging threshold of 10.645, and at most five Gaussians per Bernoulli component. To meet the 1024-byte limit, each transmitted Bernoulli component is moment-matched to a single Gaussian, omitting the Gaussian weight and using 120 bytes. For K = 40 and 
+
+Ns = 9 , the IC and timestamp occupy 47 and 8 bytes, respectively. We compare the following methods. 
+
+• Centralized fusion (CF). A fusion center receives all network measurements without delay, packet-size limits, or bandwidth constraints and processes them sequentially. It provides an ideal benchmark for information use. 
+
+• Local filtering (LF). Each node filters locally without fusion. 
+
+• LM-LMB-GCI (GCI). Label-matching LMB-GCI [31] uses equal weights. A payload contains a times-tamp and up to eight Bernoulli components with the highest existence probabilities, for at most 968 bytes. 
+
+• LMB-AA (AA). LMB arithmetic averaging [30] uses equal weights and the same payload format as GCI. 
+
+• LMB-IG (IG). A directed information graph records sensing and communication events, including ob-servations, transmissions, and receptions [19]. Each vertex occupies 8 + 4 d bytes, including a 4-byte identifier, a 1-byte type/flag field, a 1-byte prede-cessor count, a 2-byte event index, and d 4-byte predecessor identifiers. Each packet carries an 8-byte timestamp, up to eight Bernoulli components (120 bytes each), the current transmission vertex, and newly announced vertices. The total payload size is 
+
+8 + 120 NB + (8 + 4 dtx ) + P 
+
+> v∈∆V
+
+(8 + 4 dv ) bytes, where NB is the number of Bernoulli components, 
+
+dtx and dv are the predecessor counts of the trans-mission vertex and vertex v, and ∆V is the set of newly announced vertices. Graph metadata is unre-stricted to preserve complete information pedigrees, allowing the same common-information division rule as FM-LMB-PRIMEX. 
+
+• LMB-PRIMEX. We evaluate FM-LMB-PRIMEX (FM) and ML-LMB-PRIMEX (ML). Payloads con-tain a timestamp, an IC, and up to eight Bernoulli components with the highest existence probabilities, for at most 1015 bytes. 
+
+• Unified fusion with PRIMEX (UF). The method in Section III-D transmits up to eight Bernoulli com-ponents with the highest existence probabilities. Its parameter ρ selects GCI, ML, and FM at ρ equal to 0, 0.5, and 1, respectively. Sections V-A and V-B compare ML and FM, and Section V-C examines intermediate ρ values. 
+
+A. Different Communication Topologies 
+
+Four scenarios are considered to evaluate the effects of different communication topologies. In S1, the UAVs maintain a line formation while translating slowly, re-sulting in a static communication topology. In S2, they maintain a diamond formation while expanding during 0– 20 s and contracting during 20–40 s. In S3, the formation changes from a line to a V shape and then to a square grid, while S4 involves transitions from a triangle to a circle and then to a diamond, with each transition lasting 20 s. Thus, S2 varies inter-UAV distances, whereas S3 and S4 vary both distances and formation shapes. The initial UAV states are sampled around their nom-inal values, with position standard deviations of 10 m in the horizontal directions and 5 m vertically, and a velocity standard deviation of 0.1 m/s along each axis. We use Pd ∈ {0.5, 0.7, 0.9} and Tf = Ttr = 1 s .Each configuration is evaluated over 100 Monte Carlo (MC) runs. Fig. 2 illustrates the UAV trajectories and communication topologies from a representative MC run for each scenario. Table IV reports the trajectory generalized optimal subpattern assignment (T-GOSPA) error [41] averaged over MC runs, nodes, and time steps. T-GOSPA is com-puted by integer optimization over complete trajectories with c = 25 , p = 2 , α = 2 , and γ = 10 . CF consistently achieves the lowest error, while LF generally has the high-est. Among distributed methods, FM generally performs best, with IG showing comparable performance because both use essentially the same density fusion rule despite different pedigree construction methods. Pedigree weight-ing improves ML relative to GCI, while approximate removal of shared information further improves FM, par-ticularly at lower detection probabilities ( Pd = 0 .5, 0.7). At Pd = 0 .5, AA can outperform ML because ML, like GCI, can attenuate components supported by only one posterior, whereas AA tends to retain them. Dividing by an approximate common density in FM can increase the relative weight of such components, reducing the risk of missed detections. At Pd = 0 .9, GCI outperforms AA in most scenarios, and the performance gap between FM and ML narrows in several scenarios. Fig. 3 further illustrates these trends in S4 for Pd ∈ { 0.5, 0.6, 0.7, 0.8, 0.9}.For S4 at Pd = 0 .6, Fig. 4 shows that CF gives the best cardinality estimates, followed closely by FM, IG, AA, and ML. Fig. 5 and Fig. 6 present the per-step root mean square (RMS) T-GOSPA and its decomposition, respectively, averaged over 100 MC runs and computed following [42, eq. (38)] using trajectories up to each time step. Consistent with the aggregate results, FM generally has lower T-GOSPA and component errors than the other distributed methods. Near target births, FM can incur  
+
+> AUTHOR ET AL.: SHORT ARTICLE TITLE 11
+
+Fig. 2. Each row shows one Monte Carlo run from S1–S4. The first panel shows the three-dimensional UAV and target trajectories, and the other five show their two-dimensional positions at selected times. TABLE IV Mean T-GOSPA Across Communication Topologies T-GOSPA by detection probability Pd
+
+Method S1 S2 S3 S4            
+
+> 0.50.70.90.50.70.90.50.70.90.50.70.9
+
+LM-LMB-GCI 30.69 18.80 13.81 30.15 18.30 10.20 29.63 16.64 10.78 26.24 16.14 10.93 LMB-AA 20.98 17.55 15.29 14.05 11.71 10.17 16.07 13.41 11.18 15.50 13.28 11.42 LMB-IG 16.04 13.46 12.38 11.49 9.63 8.47 12.82 10.95 9.35 12.52 10.60 9.28 ML-LMB-PRIMEX 21.24 14.61 12.56 14.89 10.40 8.59 16.07 11.81 9.80 17.52 11.74 9.49 FM-LMB-PRIMEX 15.98 13.37 12.23 11.00 9.25 8.43 12.68 10.97 9.33 12.37 10.49 9.15 
+
+LF 34.15 29.80 25.18 31.99 26.74 21.26 31.56 26.28 22.12 32.40 27.52 22.67 CF 9.38 7.03 5.63 8.34 6.27 4.71 8.75 6.72 5.25 8.98 6.88 5.43 
+
+Fig. 3. Mean T-GOSPA versus detection probability in S4. 
+
+slightly higher localization and false-target errors, with earlier detection contributing to the former. In contrast, GCI incurs lower localization and false-target errors at the expense of higher missed-target errors. The localization root mean square error (RMSE) over matched trajectories in Fig. 7 further indicates better localization accuracy for FM and IG. 
+
+Fig. 4. Mean cardinality estimates over 100 MC runs in S4 (Pd = 0 .6). GT denotes ground truth. 
+
+Table V summarizes the mean node transmission load, runtime per fusion, and per-node peak storage over all MC runs in S1–S4. FM and ML have nearly identical transmission loads, about 5% higher than GCI and AA due to the compact IC. IG achieves accuracy comparable to FM but at a substantially higher communication load due to its larger pedigree representation. IG is the slowest, GCI and AA are the fastest, and FM takes approximately 2.3 times as long as ML due to more complex label 
+
+12 IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022 Fig. 5. RMS T-GOSPA over 100 MC runs in S4 ( Pd = 0 .6).     
+
+> Fig. 6. Decomposition of RMS T-GOSPA over 100 MC runs in S4 (Pd= 0 .6).
+> Fig. 7. Average RMSE of the matched trajectories over 100 MC runs in S4 ( Pd= 0 .6).
+
+matching. Unlike GCI, AA, and ML, FM and IG store historical information, resulting in higher peak storage, with periodic recycling bounding storage growth for FM. Fig. 8 shows the per-step network-wide transmission load averaged over 100 MC runs in S4, consistent with the aggregate results. Fallback statistics for FM are summarized below. Across S1–S4 over 100 MC runs, FM attempted an aver-age of 43,317 approximate common-posterior retrievals, of which 79.5% succeeded locally, 15.07% were available in neighboring archives checked for statistics only, and 5.43% failed at both locations. Local retrievals triggered 262,820 label-wise fusions, of which 94.96% used the FM rule in (26), 1.23% fell back to ML due to un-matched common components, and 3.81% due to non-               
+
+> TABLE V Communication, Runtime, and Storage Across Communication Topologies Method Transmission load (bytes/s) Runtime (ms) Peak storage usage (KB) LM-LMB-GCI 3393.85 2.45 1.2 LMB-AA 3400.62 1.58 2.2 LMB-IG 6283.87 12.10 619.1 ML-LMB-PRIMEX 3563.90 3.68 2.4 FM-LMB-PRIMEX 3565.51 8.40 611.4
+
+positive-definite information matrices computed by (30). Thus, most approximate common posteriors are retrieved locally, and fallback is infrequent at the label level. 
+
+B. Different Communication Configurations 
+
+Using S4 with Pd = 0 .7 as the baseline, we vary the transmission and filtering periods over Ttr ∈ { 0.5, 1, 2} s
+
+and Tf ∈ { 0.5, 1, 2} s, giving nine combinations. We also vary delay and packet loss by changing the IEEE 802.11b retransmission limit Mre . The two simulations share the same baseline configuration at Ttr = Tf = 1 s and Mre =5. Each configuration is evaluated over 100 MC runs. For 
+
+Mre = 5 , 9, 12 , the mean packet delays over 100 MC runs are 25.81, 118.68, and 218.48 ms, respectively, with corresponding mean network-wide loss rates of 8.55%, 16.04%, and 23.72%. Table VI reports T-GOSPA averaged over nodes, time steps, and MC runs for each configuration. The relative performance of the fusion methods is consistent with the topology results. At a fixed filtering period, reducing the transmission period from 2 to 0.5 s reduces the mean error of FM and ML and narrows their gap. When 
+
+Ttr is substantially shorter than Tf , repeated exchanges between filtering updates resemble consensus fusion and improve tracking accuracy. Reducing Tf at a fixed Ttr also improves tracking. Higher retransmission limits in the tested configurations correspond to higher delay and loss, increasing the T-GOSPA errors of distributed methods, among which FM continues to perform best. The communication load, runtime, and storage trends in Table VII agree with those in the topology simulations. FM and ML have approximately 22% higher transmission load than GCI and 5% higher than AA. GCI tends to                                                                                               
+
+> Fig. 8. Mean network-wide transmission load over 100 MC runs in S4 ( Pd= 0 .6). AUTHOR ET AL.: SHORT ARTICLE TITLE 13 TABLE VI Mean T-GOSPA Across Communication Configurations T-GOSPA Method (Ttr , T f)(s) Mre
+> (0.5,0.5) (0.5,1) (0.5,2) (1,0.5) (1,2) (2,0.5) (2,1) (2,2) 5912 LM-LMB-GCI 10.61 28.90 31.66 11.43 27.77 13.09 18.52 27.86 16.14 17.91 18.00 LMB-AA 10.43 12.99 20.92 12.86 20.86 15.41 17.82 22.00 13.28 14.37 15.07 LMB-IG 7.80 10.33 17.78 9.27 17.60 11.66 14.99 19.08 10.60 11.57 12.25 ML-LMB-PRIMEX 9.10 11.24 17.94 11.21 18.27 13.83 17.66 21.48 11.74 12.66 13.82 FM-LMB-PRIMEX 7.74 10.22 17.25 9.11 17.47 11.62 14.93 19.02 10.49 11.44 12.22
+> LF 19.31 27.40 35.72 19.30 35.85 19.31 27.43 35.89 27.52 27.42 27.37 CF 4.56 6.90 13.49 4.57 13.45 4.57 6.87 13.61 6.88 6.93 6.92
+
+suppress components supported by only one posterior, increasing missed detections and reducing the number of transmitted Bernoulli components. Across the tested configurations, 19.7% of GCI packets and 99.8% of AA packets contained eight components. FM takes about 2.2 times as long as ML per fusion. Across the tested communication configurations over 100 MC runs, FM attempted an average of 61,170 ap-proximate common-posterior retrievals, of which 72.25% succeeded locally, 14.34% were available in neighboring archives checked for statistics only, and 13.41% failed at both locations. Local retrievals triggered 337,997 label-wise fusions, of which 91.93% used the FM rule in (26), 2.42% fell back to ML due to unmatched common compo-nents, and 5.65% due to non-positive-definite information matrices computed by (30). The fallback trends are similar to those in the topology simulations. 
+
+C. Sensitivity to Algorithm Parameters 
+
+Using S4 with Pd = 0 .7, we evaluate FM and ML un-der 5 recycling-window lengths, K ∈ { 4, 13 , 22 , 31 , 40 },and UF under 11 parameter settings, ρ ∈ { 0, 0.1, . . . , 1.0}.Each configuration is evaluated over 100 MC runs. Fig. 9 compares the mean T-GOSPA and mean peak storage per node of FM and ML across different recycling windows. Shorter windows retain pedigree information for less time, increasing approximation errors and T-GOSPA, particularly for the smallest window sizes. Ac-curacy improvements become marginal beyond K = 22 ,while the peak storage of FM increases approximately linearly with K, revealing a trade-off between tracking accuracy and storage requirements. Fig. 10 shows the mean per-node storage over time, demonstrating that periodic recycling prevents unbounded accumulation of                 
+
+> TABLE VII Communication, Runtime, and Storage Across Communication Configurations Method Transmission load (bytes/s) Runtime (ms) Peak storage usage (KB) LM-LMB-GCI 3609.12 2.79 1.4 LMB-AA 4222.75 1.87 2.3 LMB-IG 7537.75 12.14 531.0 ML-LMB-PRIMEX 4362.97 3.83 2.0 FM-LMB-PRIMEX 4426.21 8.54 529.8
+> Fig. 9. Mean T-GOSPA and mean peak storage load for ML and FM across recycling-window sizes.
+
+historical information. Fig. 11 shows the time evolution of mean T-GOSPA for different ρ. As ρ increases, the error generally decreases and levels off. UF transitions from GCI ( ρ = 0 ) through ML ( ρ = 0 .5) to FM ( ρ = 1 ). In this simulation, adding pedigree information and then approximating the common posterior increases the use of exclusive information and improves tracking accuracy. 
+
+VI. Conclusions and Future Work 
+
+This paper developed PRIMEX-based distributed fu-sion methods for multi-target tracking in communication-constrained UAV networks. Compact information codes enable low-overhead pedigree tracking and approximate identification of common information to suppress in-formation reuse. The unified framework bridges GCI, ML, and FM via a single parameter, while FM employs three-dimensional label matching and a GM implementa-tion, with LMB closure conditions established. Theoreti-cal analysis shows lower communication overhead than explicit pedigree graphs, with only a modest increase over conventional distributed fusion methods. Periodic recycling bounds storage requirements, while solving the     
+
+> Fig. 10. Mean local storage load per node over time across recycling-window sizes. 14 IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022
+
+Fig. 11. Mean T-GOSPA of UF over time for different ρ values (top) and mean T-GOSPA over all time steps versus ρ (bottom). 
+
+three-dimensional assignment in FM incurs additional computational cost. Simulations across different commu-nication topologies and configurations demonstrate im-proved tracking accuracy over the compared distributed fusion methods. FM offers greater accuracy gains than ML, particularly at low detection probabilities, while UF approaches its best performance near the FM endpoint. Approximation errors arise from the current-state approximation of trajectory-level fusion and common-posterior retrieval in FM, and pedigree-based weighting in ML. Further errors may arise from label matching, Gaussian mixture approximations, and pedigree recycling. Neither method guarantees covariance consistency in gen-eral. ML inherits the CI guarantee under specific condi-tions, whereas the positive-definiteness check in FM only ensures that the Gaussian quotient can be normalized. Future work will further investigate approximation errors and covariance consistency within the unified framework. Other directions include accounting for limited sensor fields of view and developing computationally efficient approximations to the centralized posterior under com-munication and storage constraints. 
+
+REFERENCES 
+
+[1] K. C. Chang, W. Kuo, Y. Bar-Shalom, C.-Y. Chong, and S. Mori, “Encoding information lineage for scalable distributed fusion,” J. Adv. Inf. Fusion , vol. 20, no. 2, pp. 152–171, Dec. 2025. [2] J. Garc´ ıa, J. M. Molina, and J. Trincado, “Real evaluation for designing sensor fusion in UAV platforms,” Inf. Fusion , vol. 63, pp. 136–152, Nov. 2020. [3] B.-N. Vo, B.-T. Vo, T. T. D. Nguyen, and C. Shim, “An overview of multi-object estimation via labeled random finite set,” IEEE Trans. Signal Process. , vol. 72, pp. 4888–4917, 2024. [4] M. E. Liggins II and K. C. Chang, “Distributed fusion archi-tectures, algorithms, and performance within a network-centric architecture,” in Handbook of Multisensor Data Fusion: Theory and Practice , 2nd ed., M. E. Liggins II, D. L. Hall, and J. Llinas, Eds. Boca Raton, FL, USA: CRC Press, 2009, ch. 17, pp. 411– 436. [5] Y. Shen, Z. Wang, H. Dong, and H. Liu, “Multi-sensor multi-rate fusion estimation for networked systems: Advances and perspectives,” Inf. Fusion , vol. 82, pp. 19–27, Jun. 2022. [6] M. Lyu, Y. Zhao, C. Huang, and H. Huang, “Unmanned aerial vehicles for search and rescue: A survey,” Remote Sens. , vol. 15, no. 13, Jun. 2023, Art. no. 3266. [7] L. Zhou, S. Leng, Q. Liu, and Q. Wang, “Intelligent UAV swarm cooperation for multiple targets tracking,” IEEE Internet Things J. , vol. 9, no. 1, pp. 743–754, Jan. 2022. [8] L. Zhou, S. Leng, Q. Wang, and Q. Liu, “Integrated sensing and communication in UAV swarms for cooperative multiple targets tracking,” IEEE Trans. Mobile Comput. , vol. 22, no. 11, pp. 6526– 6542, Nov. 2023. [9] K. C. Chang, W. Kuo, Y. Bar-Shalom, C.-Y. Chong, and S. Mori, “PRIMEX—Prime-based graph encoding and extraction for information fusion,” in Proc. 28th Int. Conf. Inf. Fusion (FUSION) ,Jul. 2025, pp. 1–8. [10] L. Gupta, R. Jain, and G. Vaszkun, “Survey of important issues in UAV communication networks,” IEEE Commun. Surveys Tuts. ,vol. 18, no. 2, pp. 1123–1152, 2016. [11] M. A. Bakr and S. Lee, “Distributed multisensor data fusion under unknown correlation and data inconsistency,” Sensors , vol. 17, no. 11, Oct. 2017, Art. no. 2472. [12] S. Hayat, E. Yanmaz, and R. Muzaffar, “Survey on unmanned aerial vehicle networks for civil applications: A communications viewpoint,” IEEE Commun. Surveys Tuts. , vol. 18, no. 4, pp. 2624– 2661, 2016. [13] C.-Y. Chong, S. Mori, and K. C. Chang, “Adaptive distributed estimation,” in Proc. 26th IEEE Conf. Decis. Control , Dec. 1987, pp. 2233–2238. [14] C.-Y. Chong, S. Mori, and K. C. Chang, “Distributed multitarget multisensor tracking,” in Multitarget-Multisensor Tracking: Ad-vanced Applications , Y. Bar-Shalom, Ed. Norwood, MA, USA: Artech House, 1990, pp. 247–295. [15] X. R. Li and K. Zhang, “Optimal linear estimation fusion—Part IV: Optimality and efficiency of distributed fusion,” in Proc. 4th Int. Conf. Inf. Fusion (FUSION) , Aug. 2001, pp. WeB1-19–WeB1-26. [16] M. Herrmann, D. Fr¨ anken, and F. Govaers, “Distributed accumu-lated state density fusion with unequal window lengths,” in Proc. 28th Int. Conf. Inf. Fusion (FUSION) , Jul. 2025, pp. 1–7. [17] S. J. Julier and J. K. Uhlmann, “A non-divergent estimation algorithm in the presence of unknown correlations,” in Proc. Amer. Control Conf. (ACC) , Jun. 1997, pp. 2369–2373. [18] Y. Xia, K. C. Chang, X. Qiu, L. Gao, C. Yang, and T. Yuan, “Event-triggered distributed target tracking via PRIMEX,” in Proc. 29th Int. Conf. Inf. Fusion (FUSION) , Jun. 2026, pp. 1–8. [19] M. E. Liggins II, C.-Y. Chong, I. Kadar, M. G. Alford, V. Vannicola, and S. Thomopoulos, “Distributed fusion architectures and algorithms for target tracking,” Proc. IEEE , vol. 85, no. 1, pp. 95–107, Jan. 1997. [20] M. ¨Uney, D. E. Clark, and S. J. Julier, “Distributed fusion of PHD filters via exponential mixture densities,” IEEE J. Sel. Topics Signal Process. , vol. 7, no. 3, pp. 521–531, Jun. 2013. [21] L. Zheng, L. Shi, F. Yang, and Y. Cai, “Distributed weighted fusion of RFS densities for peer-to-peer sensor networks,” Inf. Fusion ,vol. 129, 2026, Art. no. 104060. [22] G. Battistelli, L. Chisci, C. Fantacci, A. Farina, and A. Graziano, “Consensus CPHD filter for distributed multitarget tracking,” IEEE J. Sel. Topics Signal Process. , vol. 7, no. 3, pp. 508–520, Jun. 2013. [23] B. Wang, W. Yi, R. Hoseinnezhad, S. Li, L. Kong, and X. Yang, “Distributed fusion with multi-Bernoulli filter based on generalized covariance intersection,” IEEE Trans. Signal Process. ,vol. 65, no. 1, pp. 242–255, Jan. 2017. [24] T. Li, X. Wang, Y. Liang, and Q. Pan, “On arithmetic average fu-sion and its application for distributed multi-Bernoulli multitarget tracking,” IEEE Trans. Signal Process. , vol. 68, pp. 2883–2896, 2020. [25] T. Li, Y. Xin, Z. Liu, and K. Da, “Best fit of mixture for multi-sensor Poisson multi-Bernoulli mixture filtering,” Signal Process. ,vol. 202, Jan. 2023, Art. no. 108739. AUTHOR ET AL.: SHORT ARTICLE TITLE 15 [26] M. Fr¨ ohle, K. Granstr¨ om, and H. Wymeersch, “Decentralized Pois-son multi-Bernoulli filtering for vehicle tracking,” IEEE Access ,vol. 8, pp. 126414–126427, 2020. [27] ´A. F. Garc´ ıa-Fern´ andez and G. Battistelli, “Distributed Poisson multi-Bernoulli filtering via generalized covariance intersection,” 
+
+IEEE Trans. Signal Process. , vol. 74, pp. 246–257, 2026. [28] S. Li, W. Yi, R. Hoseinnezhad, G. Battistelli, B. Wang, and L. Kong, “Robust distributed fusion with labeled random finite sets,” 
+
+IEEE Trans. Signal Process. , vol. 66, no. 2, pp. 278–293, Jan. 2018. [29] C. Fantacci, B.-N. Vo, B.-T. Vo, G. Battistelli, and L. Chisci, “Robust fusion for multisensor multiobject tracking,” IEEE Signal Process. Lett. , vol. 25, no. 5, pp. 640–644, May 2018. [30] L. Gao, G. Battistelli, and L. Chisci, “Fusion of labeled RFS densities with minimum information loss,” IEEE Trans. Signal Process. , vol. 68, pp. 5855–5868, 2020. [31] S. Li, G. Battistelli, L. Chisci, W. Yi, B. Wang, and L. Kong, “Computationally efficient multi-agent multi-object tracking with labeled random finite sets,” IEEE Trans. Signal Process. , vol. 67, no. 1, pp. 260–275, Jan. 2019. [32] C. Ding, C. Shao, S. Zhou, D. Zhou, R. Du, and J. Liu, “Dis-tributed multi-target tracking with labeled multi-Bernoulli filter considering efficient label matching,” Front. Inf. Technol. Electron. Eng. , vol. 26, no. 3, pp. 400–414, Mar. 2025. [33] S. Mori, K. C. Chang, and C.-Y. Chong, “Theoretical foundation of distributed estimation: Dynamic states, multiple target tracking, and scalability,” in Proc. 29th Int. Conf. Inf. Fusion (FUSION) ,Jun. 2026, pp. 1–10. [34] S. Reuter, B.-T. Vo, B.-N. Vo, and K. Dietmayer, “The labeled multi-Bernoulli filter,” IEEE Trans. Signal Process. , vol. 62, no. 12, pp. 3246–3260, Jun. 2014. [35] G. F. Riley and T. R. Henderson, “The ns-3 network simulator,” in Modeling and Tools for Network Simulation , K. Wehrle, M. G¨ unes ¸, and J. Gross, Eds. Berlin, Germany: Springer, 2010, pp. 15–34. [36] Information technology—Telecommunications and information ex-change between systems—Local and metropolitan area networks— Specific requirements—Part 11: Wireless LAN medium access control (MAC) and physical layer (PHY) specifications—Higher-speed physical layer (PHY) extension in the 2.4 GHz band , IEEE Std 802.11b-1999, Jan. 2000. [37] R. P. S. Mahler, Advances in Statistical Multisource-Multitarget Information Fusion . Norwood, MA, USA: Artech House, 2014. [38] B.-N. Vo and B.-T. Vo, “A multi-scan labeled random finite set model for multi-object state estimation,” IEEE Trans. Signal Process. , vol. 67, no. 19, pp. 4948–4963, Oct. 2019. [39] M. L. Fisher, “The Lagrangian relaxation method for solving integer programming problems,” Manage. Sci. , vol. 27, no. 1, pp. 1–18, Jan. 1981. [40] Y. Wei, Z. Zhou, J. Tang, N. Zhao, X. Qin, and K.-K. Wong, “An accurate IEEE 802.11 packet delay model for single-hop UAV networks,” IEEE Trans. Veh. Technol. , vol. 74, no. 8, pp. 13296– 13301, Aug. 2025. [41] ´A. F. Garc´ ıa-Fern´ andez, A. S. Rahmathullah, and L. Svensson, “A metric on the space of finite sets of trajectories for evaluation of multi-target tracking algorithms,” IEEE Trans. Signal Process. ,vol. 68, pp. 3917–3928, 2020. [42] ´A. F. Garc´ ıa-Fern´ andez et al. , “GOSPA and T-GOSPA quasi-metrics for evaluation of multiobject tracking algorithms,” IEEE Trans. Aerosp. Electron. Syst. , vol. 62, pp. 9631–9644, 2026. 16 IEEE TRANSACTIONS ON AEROSPACE AND ELECTRONIC SYSTEMS VOL. XX, No. XX XXXXX 2022

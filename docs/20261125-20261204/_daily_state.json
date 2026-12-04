@@ -1,0 +1,281 @@
+{
+  "date": "20261125-20261204",
+  "date_label": "2026-11-25 ~ 2026-12-04",
+  "generated_at": "2026-12-04 00:39:50 UTC",
+  "recommend_exists": true,
+  "run_count": 1,
+  "papers": [
+    {
+      "paper_id": "2611.40511v2",
+      "route": "20261125-20261204/2611.40511v2-dalio-degeneracy-aware-efficient-lidar-inertial-odometry-with-adaptive-multi-resolution-mapping",
+      "title": "DALIO: Degeneracy-Aware, Efficient LiDAR-Inertial Odometry with Adaptive Multi-Resolution Mapping",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "退化感知自适应建图的激光惯性里程计融合",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2612.01080v1",
+      "route": "20261125-20261204/2612.01080v1-dual-fusion-a-deep-uwb-imu-adaptive-learning-framework-for-robust-indoor-positioning",
+      "title": "DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "UWB与IMU多传感器融合的鲁棒室内定位",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2612.03604v1",
+      "route": "20261125-20261204/2612.03604v1-primex-based-labeled-random-finite-set-fusion-for-distributed-multi-target-tracking-in-uav-networks",
+      "title": "PRIMEX-Based Labeled Random Finite Set Fusion for Distributed Multi-Target Tracking in UAV Networks",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "无人机网络多目标跟踪的标记随机有限集融合",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2612.04261v1",
+      "route": "20261125-20261204/2612.04261v1-orthoslam-aerial-localization-and-mapping-without-a-surface-model",
+      "title": "OrthoSLAM: Aerial Localization and Mapping without a Surface Model",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "无地表模型的无人机六自由度定位与建图",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34246v1",
+      "route": "20261125-20261204/2611.34246v1-autonomous-vineyard-exploration-using-lidar-sensing-a-field-evaluation-on-legged-wheeled-quadruped-robot",
+      "title": "Autonomous Vineyard Exploration using LiDAR Sensing: A Field Evaluation on Legged-Wheeled Quadruped Robot",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "基于激光雷达的四足机器人自主行间导航与探索",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34451v1",
+      "route": "20261125-20261204/2611.34451v1-decision-aligned-value-learning-for-selective-adoption-of-eeg-fusion-in-human-robot-collaboration",
+      "title": "Decision-Aligned Value Learning for Selective Adoption of EEG Fusion in Human-Robot Collaboration",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "人机协作中基于价值学习的EEG选择性融合",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34507v1",
+      "route": "20261125-20261204/2611.34507v1-afm-metrology-for-3d-high-aspect-ratio-semiconductor-structures",
+      "title": "AFM metrology for 3D high aspect ratio semiconductor structures",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "高深宽比半导体结构的AFM计量",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.35964v1",
+      "route": "20261125-20261204/2611.35964v1-a-semantic-agent-architecture-for-sensor-fusion-in-multi-sensor-space-debris-tracking",
+      "title": "A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "基于大模型的多传感器融合与自适应数据关联架构",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.36836v1",
+      "route": "20261125-20261204/2611.36836v1-safety-critical-output-feedback-control-of-mobile-robots-with-finite-range-set-valued-obstacle-measurements",
+      "title": "Safety-Critical Output-Feedback Control of Mobile Robots with Finite-Range, Set-Valued Obstacle Measurements",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "基于障碍测量的移动机器人安全输出反馈控制",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.37072v1",
+      "route": "20261125-20261204/2611.37072v1-guidance-and-navigation-control-of-unmanned-surface-vehicle",
+      "title": "Guidance and Navigation Control of Unmanned Surface Vehicle",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "无人水面艇的制导与导航控制设计",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34115v1",
+      "route": "20261125-20261204/2611.34115v1-a-simple-yet-effective-agent-for-open-world-aerial-object-search",
+      "title": "A Simple Yet Effective Agent for Open-World Aerial Object Search",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "基于视觉语言模型的无人机空中目标搜索",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34390v1",
+      "route": "20261125-20261204/2611.34390v1-mimos-a-toolbox-for-multivariable-modal-identification",
+      "title": "MIMOS: A Toolbox for Multivariable Modal Identification",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "面向机电系统频响测量的模态辨识MATLAB工具箱",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34818v1",
+      "route": "20261125-20261204/2611.34818v1-deep-reinforcement-learning-for-multi-uav-data-harvesting-under-variable-team-sizes-and-agent-loss",
+      "title": "Deep Reinforcement Learning for Multi-UAV Data Harvesting Under Variable Team Sizes and Agent Loss",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "多无人机数据采集的去中心化多智能体强化学习",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.35490v1",
+      "route": "20261125-20261204/2611.35490v1-integrating-simulation-and-machine-learning-for-autonomous-aerial-combat-agents",
+      "title": "Integrating Simulation and Machine Learning for Autonomous Aerial Combat Agents",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "面向空中无人平台的自主智能体研究框架",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.33855v1",
+      "route": "20261125-20261204/2611.33855v1-a-global-solver-for-minimum-time-connectivity-restoration-in-uav-networks",
+      "title": "A Global Solver for Minimum-Time Connectivity Restoration in UAV Networks",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "无人机网络最小时间连通性恢复规划",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.33880v1",
+      "route": "20261125-20261204/2611.33880v1-integration-of-vision-language-action-control-for-autonomous-forklift-unloading-with-limited-real-world-data",
+      "title": "Integration of Vision-Language-Action Control for Autonomous Forklift Unloading with Limited Real-World Data",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "面向自主叉车卸货的视觉语言动作控制集成",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    },
+    {
+      "paper_id": "2611.34754v2",
+      "route": "20261125-20261204/2611.34754v2-autorsp-an-ai-agent-for-radar-sensing-pipeline-design",
+      "title": "AutoRSP: An AI Agent for Radar Sensing Pipeline Design",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "自动设计雷达感知流水线的AI智能体",
+      "first_seen_at": "2026-12-04 00:39:50 UTC",
+      "updated_at": "2026-12-04 00:39:50 UTC"
+    }
+  ]
+}

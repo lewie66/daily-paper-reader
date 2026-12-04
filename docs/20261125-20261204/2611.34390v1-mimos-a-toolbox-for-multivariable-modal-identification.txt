@@ -1,0 +1,341 @@
+Title: MIMOS: A Toolbox for Multivariable Modal Identification
+
+URL Source: https://arxiv.org/pdf/2611.34390v1
+
+Published Time: Thu, 26 Nov 2026 03:10:36 GMT
+
+Number of Pages: 6
+
+Markdown Content:
+Maarten van der Hulst et al. , MIMOS: A Toolbox for Multivariable Modal Identification, uploaded to ArXiv 26 November 2026 
+
+> This work has been submitted to IFAC for possible publication.
+
+# MIMOS: A Toolbox for Multivariable Modal Identification ⋆
+
+M. van der Hulst ∗ R. A. Gonz´ alez ∗ K. Classens ∗ P. Tacx ∗
+
+N. Dirkx ∗∗ J. van de Wijdeven ∗∗ T. Oomen ∗∗ Department of Mechanical Engineering, Eindhoven University of Technology, The Netherlands  
+
+> ∗∗
+
+ASML, Veldhoven, The Netherlands 
+
+Abstract: Accurate and physically interpretable models are essential for the analysis and control of complex multivariable systems. This paper presents the Multivariable Identification of Modal Optical and mechatronic Systems (MIMOS) toolbox, an open-source MATLAB toolbox for identifying physical modal models from measured multivariable frequency response functions. The two-stage approach first estimates an additive input-output model from measured frequency responses and subsequently recovers the physical modal structure through information-weighted projection. MIMOS implements this approach in a practical and scalable workflow combining frequency response preprocessing, interactive modal initialization and refinement, and support for proportional and general viscous damping. Experimental results on a publicly available 6 × 8vibration isolation benchmark and a 7 × 17 prototype wafer stage demonstrate the capability of MIMOS to effectively handle identification problems involving thousands of parameters and estimate accurate, minimal-order physical modal models. 
+
+Keywords: System identification; modal analysis; frequency response; software tools; multivariable systems. 1. INTRODUCTION Physically interpretable parametric models are essential for model-based analysis and control of high-performance optical and mechatronic systems, with applications rang-ing from advanced control to mechanical system design, model validation, and machine monitoring (Steinbuch et al., 2022). Modal models are particularly attractive since they provide compact representations of the dynam-ics in terms of physically meaningful modal properties. Reliably identifying modal models for industrial mecha-tronic systems is challenging, since these systems typically have many inputs and outputs and exhibit complex, lightly damped flexible dynamics (Steinbuch et al., 2022). More-over, the physical modal structure imposes low-rank fac-torizations on the residue matrices describing the input– output contribution of each mode (Ewins, 2000), result-ing in a nonlinear estimation problem with increasingly many coupled parameters. To address this complexity, established frequency-domain methods commonly identify polynomial or pole–residue representations, possibly fol-lowed by nonlinear refinement, from which physical modal parameters can subsequently be extracted (Peeters et al., 2004; Verboven et al., 2005; Amador et al., 2019; Voorho-eve et al., 2021; Shirvani et al., 2023). Direct nonlinear methods instead incorporate the physical modal structure into the frequency-domain identification criterion, jointly refining modal dynamics and mode-shape parameters (El-Kafafy et al., 2013, 2016). While both approaches enable  
+
+> ⋆This project is funded by Holland High Tech — TKI HSTM via the PPP Innovation Scheme (PPP-I) for public-private partnerships.
+
+effective modal identification, subsequent low-rank reduc-tion can compromise the original frequency-domain fit (Peeters et al., 2004; Drmaˇ c et al., 2015), whereas direct physical estimation requires solving a coupled nonlinear optimization problem that becomes increasingly demand-ing as the number of input–output channels and flexible modes grows. A two-stage frequency-domain approach for identify-ing physically structured modal models from Multi-Input Multi-Output (MIMO) frequency-response function (FRF) data was recently introduced in Van der Hulst et al. (2026), with a related time-domain formulation and statistical analysis presented in Gonz´ alez et al. (2025). The approach first estimates the input–output dynamics with-out enforcing the physical modal structure, which is sub-sequently recovered through a projection weighted by the information matrix of the initial estimate. This provides a computationally tractable and statistically informed route from measured MIMO FRF to physically structured modal models, particularly suited to systems with many input– output channels and closely spaced flexible modes. Although the two-stage identification approach has been established theoretically, its practical application remains limited by the lack of an integrated, publicly available tool-box implementation. The aim of this paper is to present MIMOS, an open-source MATLAB toolbox for identify-ing physically structured modal models from MIMO FRF data. The main contribution is a complete identification workflow integrating FRF preprocessing and weighting, interactive modal initialization and refinement, and two-stage estimation, together with its demonstration on an ac-arXiv:2611.34390v1 [eess.SY] 25 Nov 2026 tive vibration isolation benchmark with open source data and a prototype wafer stage. The MIMOS toolbox, includ-ing source code, documentation, and example datasets, is publicly available at https://gitlab.tue.nl/m.v.d. hulst/mimos .The paper is organized as follows. Section 2 formulates the modal identification problem, and Section 3 summarizes the underlying two-stage approach. Section 4 presents the MIMOS workflow, followed by experimental validation in Section 5 and conclusions in Section 6. 2. PROBLEM FORMULATION This section introduces the class of modal models con-sidered in MIMOS and formulates the corresponding frequency-domain identification problem. 
+
+2.1 Modal models of linear mechanical systems 
+
+Consider a linear time-invariant mechanical system de-scribed by the second-order equations of motion 
+
+M ¨q(t) + D ˙q(t) + Kq (t) = F u (t),y(t) = Qq (t), (1) where q ∈ Rnq , u ∈ Rnu , and y ∈ Rny denote the generalized displacement, input, and output, respectively. The matrices M , D, and K denote the mass, damping, and stiffness matrices, while F and Q describe the distribution of the inputs and outputs. An input–output model of (1) in modal form, retaining nrb rigid-body modes and nflex 
+
+flexible modes, is given by 
+
+P (s) = Φl,rb ΦT
+
+> r,rb
+
+s2 +
+
+> nflex
+
+X
+
+> i=1
+
+Pi(s) + Dres , (2) where Φ l,rb ∈ Rny ×nrb and Φ r,rb ∈ Rnu×nrb contain the rigid-body output and input mode-shape vectors, respec-tively, and Dres ∈ Rny ×nu captures the static contribution of the truncated higher-order flexible modes (van der Hulst et al., 2026). The parameterization of the flexible modal contributions Pi(s) depends on the damping model. For proportional damping, the undamped mode shapes also diagonalize the damping matrix (Ewins, 2000), yield-ing the modal contribution 
+
+Pi(s) = Φl,i ΦT
+
+> r,i
+
+s2 + 2 ζiωis + ω2
+
+> i
+
+, (3) where ωi > 0 and ζi > 0 denote the natural frequency and damping ratio, respectively. The matrices Φ l,i ∈ Rny ×ri
+
+and Φ r,i ∈ Rnu×ri contain the real output and input mode shapes, respectively, with ri ≥ 1 modal compo-nents. This provides a parsimonious representation, but the proportional-damping assumption can be restrictive for systems with more general damping characteristics. To accommodate these systems, MIMOS supports general viscous damping, for which each flexible mode with ζi̸ = 1 admits a pole-residue representation of the form 
+
+Pi(s) = 
+
+> 2
+
+X
+
+> k=1
+
+Ψl,i,k ΨT
+
+> r,i,k
+
+s − λi,k 
+
+= Ni, 1s + Ni, 0
+
+s2 + 2 ζiωis + ω2
+
+> i
+
+, (4) with modal eigenvalues 
+
+λi, 1/2 = −ζiωi ± ωi
+
+q
+
+ζ2 
+
+> i
+
+− 1, (5) where Ψ l,i,k ∈ Cny ×ri and Ψ r,i,k ∈ Cnu×ri contain the output and input mode-shape vectors, respectively. For underdamped modes with 0 < ζ i < 1, the eigenvalues and mode-shape vectors appear in complex-conjugate pairs, whereas for overdamped modes with ζi > 1, they appear in real pairs. For critically damped modes with ζi = 1, the eigenvalues coincide, yielding a repeated pole. The second-order expression in (4) remains valid for all ζi > 0, with real numerator matrices Ni, 1, N i, 0 ∈ Rny ×nu of rank at most 2 ri. This parameterization describes a richer class of mechanical systems at the expense of additional modal parameters. For both damping models, (2) admits the real modal state-space realization ˙xm =
+
+ 0 I
+
+−Ω2 −2ZΩ
+
+
+
+xm +
+
+eΦT
+
+> r
+
+ΦT
+
+> r
+
+
+
+u, y = Φl eΦl
+
+ xm + Dres u, 
+
+(6) where xm ∈ R2nm and nm = nrb + Pnflex  
+
+> i=1
+
+ri. The diagonal matrices Ω , Z ∈ Rnm×nm contain the modal frequencies and damping ratios, respectively, repeated ri times for each flexible mode and zero for rigid-body modes. The matrices Φ l, eΦl ∈ Rny ×nm and Φ r, eΦr ∈ Rnu×nm contain the real output and input modal factors, respectively. The numerator matrices in (4) are related to the real modal factors of (6) for general damping through 
+
+Ni, 1 = Φ l,i eΦT 
+
+> r,i
+
++ eΦl,i ΦT
+
+> r,i
+
+,Ni, 0 = Φ l,i ΦT 
+
+> r,i
+
++ (2 ζiωiΦl,i − ω2 
+
+> i
+
+eΦl,i )eΦT
+
+> r,i
+
+, (7) while for proportional damping eΦl = eΦr = 0, recovering (3), and with eΦl,rb = eΦr,rb = 0 for both damping models (Van der Hulst et al., 2026). MIMOS uses (2) as the basis for identification and returns the corresponding minimal-order, real-valued state-space model (6), constructed di-rectly from the identified physical modal parameters. 
+
+2.2 Identification problem 
+
+The objective is to estimate the physical modal parameters of (2) from estimated MIMO FRF data. Collect the parameters of the rigid-body modes, flexible modes, and residual term in the parameter vector 
+
+ρ = ρ⊤
+
+> rb
+
+, ρ ⊤
+
+> flex
+
+, ρ ⊤
+
+> res
+
+⊤ , (8) where ρflex contains the real parameters of the proportional-or general-damping models in (3) and (4), respectively. Consider an estimated MIMO FRF Gk ∈ Cny ×nu at frequencies ωk, k = 1 , . . . , N ω . The modal identification problem is formulated as the weighted frequency-domain least-squares problem 
+
+bρ = arg min 
+
+> ρ
+
+12NωNωX
+
+> k=1
+
+∥vec( Gk − P (j ωk, ρ )) ∥2 
+
+> Wk
+
+, (9) where Wk ∈ Cnuny ×nuny is a frequency-dependent weight-ing matrix. Here, vec( ·) stacks matrix columns into a vector and ∥x∥2 
+
+> W
+
+= xHW x . The problem (9) is particularly challenging due to the nonlinear dependence on modal frequencies and damping ratios and the bilinear coupling of mode-shape parameters across input–output channels, resulting in a large-scale nonlinear estimation problem. MIMO FRF         
+
+> G(j ωk)
+> FRF preprocessing and weighting
+> frequency range, channels, delay, weights
+> Modal initialization
+> ω0
+> i, ζ 0
+> i
+> Two-stage modal identification Stage 1
+> Additive estimation
+> LM / SRIVC
+> Stage 2
+> Modal estimation
+> LM
+> Accept? Modal model
+> P(s, bρ)
+> MIMOS workbench
+> inspect and refine
+> bβ, ˆΣ−1
+> βbρYes No: reinitialize and restart
+
+Fig. 1. MIMOS identification workflow from estimated MIMO FRF to physical modal state-space model. 3. TWO-STAGE MODAL IDENTIFICATION To address the challenges of problem (9), MIMOS employs a two-stage identification approach, outlined in Figure 1. The first stage relaxes the bilinear mode-shape factoriza-tions by introducing unconstrained numerator matrices, which are estimated directly from the FRF data. The second stage subsequently projects the estimated additive model onto the physical modal structure. 
+
+3.1 Stage 1: Additive identification 
+
+The first stage retains the second-order form of each modal contribution while relaxing the bilinear mode-shape factorizations by introducing unconstrained numerator matrices. This yields the additive model parameterization 
+
+Pa(s, β ) = Brb 
+
+s2 +
+
+> nflex
+
+X
+
+> i=1
+
+Bi, 1s + Bi, 0
+
+s2 + ai, 1s + ai, 0
+
++ Dres , (10) where Brb , B i, 1, B i, 0 ∈ Rny ×nu , with Bi, 1 = 0 for propor-tional damping, and ai, 1, a i, 0 > 0 parameterize the denom-inator of the ith flexible mode. The additive parameters are collected in the vector 
+
+β = β⊤
+
+> rb
+
+, β ⊤
+
+> flex
+
+, β ⊤
+
+> res
+
+⊤ , (11) where the components contain the rigid-body, flexible-mode, and residual parameters of (10), respectively. The additive parameters are estimated by solving the weighted frequency-domain least-squares problem 
+
+bβ = arg min 
+
+> β
+
+12NωNωX
+
+> k=1
+
+∥vec( Gk − Pa(j ωk, β )) ∥2 
+
+> Wk
+
+. (12) 
+
+3.2 Stage 2: Modal identification 
+
+The second stage projects the additive estimate bβ onto the physical modal parameterization. The physical modal model defines a structured, lower-dimensional subset of the additive parameter space through the mapping 
+
+β = f (ρ), (13) which maps the modal parameters in (8) to the corre-sponding parameters of the additive representation in (11). The projection is weighted by an estimate of the informa-tion matrix corresponding to the Stage 1 solution ˆβ, which is computed as ˆΣ−1ˆβ = JT 
+
+> ˆβ
+
+J ˆβ , (14) where J ˆβ is the Jacobian of the weighted residual in the least-squares problem (12) evaluated at bβ. The physical modal parameters are then estimated by solving the least-squares problem 
+
+bρ = arg min 
+
+> ρ
+
+12 bβ − f (ρ) 2ˆΣ−1ˆβ
+
+. (15) This information-weighted projection is an indirect pre-diction error method (S¨ oderstr¨ om et al., 1991), in which the parameter-space criterion locally approximates the frequency-domain identification criterion around bβ. The resulting estimate bρ defines the physical modal model (2), from which the state-space realization (6) is constructed directly. 
+
+3.3 Advantages of the two-stage approach 
+
+The two-stage approach offers two main advantages over directly solving (9). First, it reduces computational com-plexity by separating the estimation of the input–output dynamics from the enforcement of the physical modal structure. Stage 1 estimates the additive model from the complete MIMO FRF dataset, whereas Stage 2 performs the nonlinear mode-shape factorization in the parameter space of bβ, avoiding repeated evaluation of the frequency-domain criterion. The information-weighted Stage 2 pro-jection locally approximates the original frequency-domain identification criterion, allowing the asymptotic statistical properties of direct estimation to be preserved. The un-derlying indirect prediction error principle is established in S¨ oderstr¨ om et al. (1991), with a statistical analysis of the two-stage approach provided in Gonz´ alez et al. (2025). Second, the Stage 1 modal residue matrices enable singular-value-based selection of the number ri of physical modal components retained for each flexible mode. The corresponding singular vectors provide essential initial es-timates of the mode-shape directions for the nonconvex Stage 2 optimization problem. 4. MIMOS IDENTIFICATION WORKFLOW MIMOS implements the two-stage identification method in the workflow shown in Figure 1, integrating FRF prepro-cessing and weighting, modal initialization, additive esti-mation, and projection onto the physical modal structure. 
+
+4.1 FRF preprocessing and weighting 
+
+MIMOS allows the user to select the frequency ranges and input–output channels used for identification. A common time delay can be specified manually or estimated auto-matically from the MIMO FRF, which is compensated in the data before estimation. The FRF residuals can be weighted using inverse-magnitude, variance-based, or user-defined weighting. Inverse-magnitude weighting em-phasizes relative errors, variance weighting accounts for the statistics of the estimated FRFs, and user-defined weighting allows emphasis on selected frequency ranges. The preprocessed FRFs and corresponding weighting fil-ters are used in the subsequent identification stages. 4.2 Modal initialization 
+
+Stage 1 requires initial estimates of the modal frequen-cies and damping ratios. MIMOS automatically initializes these parameters from the estimated MIMO FRF, using the complex mode indicator function (CMIF) to detect candidate flexible modes (Shih et al., 1988). The initial-ization can be inspected and refined through the interac-tive MIMOS workbench GUI shown in Figure 2, where modes can be added or removed and their frequencies and damping ratios adjusted. Alternatively, the initial modal parameters can be supplied manually. 
+
+4.3 Stage 1: Additive estimation 
+
+The initialized natural frequencies and damping ratios define the flexible-mode denominators in (10). With these denominators fixed, the unconstrained numerator matrices are initialized using weighted linear least squares. The complete additive parameter vector is subsequently refined by solving (12) using Levenberg–Marquardt (LM), with the additive SRIVC method introduced in van der Hulst et al. (2026) available as an alternative. The estimate bβ
+
+and information matrix ˆΣ−1 
+
+> β
+
+provide the input to Stage 2. 
+
+4.4 Stage 2: Modal estimation 
+
+For each flexible mode, MIMOS selects the number ri of physical modal components from the singular values of the Stage 1 modal residues. For proportional damping, the residue matrix is Bi, 0, whereas for general damping the first-order pole residues in (4) follow from partial-fraction decomposition of the second-order term with numerator 
+
+Bi, 1s + Bi, 0 in (10). The smallest ri capturing a user-specified percentage of the squared singular-value content is retained. The corresponding singular vectors initialize the input and output mode-shape matrices. Figure 3 il-lustrates this selection. The modal parameters are subse-quently refined by solving (15) using LM. Alternatively, MIMOS supports direct FRF-based refinement, with op-tional pole refinement. The resulting estimate bρ is used to construct the modal state-space model in (6). 
+
+Fig. 2. MIMOS workbench GUI for interactive modal initialization, inspection of modal diagnostics, and reinitialization and restarting of the identification procedure. Residue singular values  
+
+> 0.0 Hz | 6 modes 138.9 Hz | 1 modes 439.0 Hz | 1 modes 505.6 Hz | 1 modes 514.1 Hz | 2 modes 526.9 Hz | 2 modes 882.9 Hz | 1 modes 1183.5 Hz | 1 modes 1251.4 Hz | 1 modes 1277.5 Hz | 1 modes 1412.7 Hz | 1 modes 1532.0 Hz | 1 modes 1578.9 Hz | 1 modes 1657.1 Hz | 2 modes 1760.4 Hz | 1 modes 1815.1 Hz | 3 modes 1949.8 Hz | 2 modes DC (static) | 0 modes
+> 00.2 0.4 0.6 0.8 1
+> Normalized singular-value contribution
+> Modes transferred to Stage 2 Other singular directions
+
+Fig. 3. Normalized singular-value contributions of the Stage 1 modal residues used to select the number ri
+
+of physical components per flexible mode. 
+
+4.5 MIMOS workflow 
+
+MIMOS supports an iterative identification workflow in which the modal model is fitted, inspected, and refined until a satisfactory result is obtained. The initial identifica-tion is performed using MIMOS.modalfit , which automati-cally opens the MIMOS workbench upon completion. The GUI allows inspection of modal diagnostics, modification of the mode selection and modal parameters, and repeated refitting of both estimation stages. The workbench can be reopened using MIMOS.modalrefine . A minimal identifi-cation is configured as follows.    
+
+> % Identification settings opts = MIMOS.defaultOptions(); opts.Model.DampingModel = "proportional"; opts.Model.NumRigidBodyModes = 6; opts.Data.FrequencyRange = [20,2000]; opts.Data.Delay.TimeDelay = "auto"; % Identification and interactive refinement result = MIMOS.modalfit(G,opts);
+
+Here, G contains the estimated MIMO FRF as a MATLAB 
+
+frd object, while opts specifies the identification set-tings. The returned result contains the identified physical modal state-space model, modal parameters, fit quality, and estimation diagnostics. 5. EXPERIMENTAL CASE STUDIES MIMOS is evaluated on two experimental multivariable mechatronic systems: the Active Vibration Isolation Sys-tem (AVIS) benchmark with open source data (Voorhoeve et al., 2015) and a prototype wafer stage, shown in Fig-ure 4. Table 1 summarizes the results for proportional and general viscous damping. 
+
+5.1 Active vibration isolation benchmark 
+
+The AVIS benchmark consists of eight voice-coil actua-tors and six geophones measuring absolute velocity. The measured FRFs are converted to displacement before iden-tification. MIMOS identifies 121 flexible modes for the 6 × 8 system using approximately 10 4 frequency points. For general viscous damping, Stage 1 estimates 11 906 parameters and achieves a 94.10% FRF fit. Stage 2 reduces yxzFig. 4. Experimental systems used for validation: AVIS benchmark (left) and prototype wafer stage (right). the model from 1452 to 834 states and from 11 906 to 7892 independent parameters, while retaining a 93.45% fit. Figure 5 compares the measured and identified FRFs. In contrast, proportional damping achieves only 67.35% us-ing the same initialization. These results demonstrate the capability of MIMOS to identify large-scale MIMO modal models involving thousands of parameters and establish the importance of general viscous damping for accurately representing the AVIS dynamics. 
+
+5.2 Prototype wafer stage 
+
+The prototype wafer stage (Voorhoeve et al., 2021; van der Hulst et al., 2026) has 17 actuator inputs and seven posi-tion measurements. MIMOS identifies six rigid-body and 20 flexible modes for the 7 ×17 system using approximately 4 × 10 3 frequency points. For proportional and general vis-cous damping, Stage 2 reduces the state-space order from 288 to 84 and 90 and the independent parameter count by 61.1% and 62.9%, respectively. The corresponding FRF fits decrease by only 0.09 and 0.16 percentage points relative to Stage 1, reaching 81.66% and 82.85%, with Stage 2 computation times of 3.4 s and 4.3 s. Figure 6 compares the measured and identified FRFs. These results demonstrate the capability of MIMOS to achieve substantial structural reduction while closely preserving the identified input– output dynamics. 6. CONCLUSIONS This paper presented MIMOS, an open-source MATLAB toolbox for identifying physically structured modal models from multivariable FRF data. MIMOS enables practical identification of accurate, minimal-order, and physically interpretable models from large FRF datasets, providing a basis for analyzing system dynamics and model-based control design. Experimental results on two industrial mechatronic systems demonstrate the capability to handle thousands of parameters, accommodate general viscous damping, and substantially reduce model complexity while closely preserving the identified input–output dynamics. Table 1. AVIS and OAT identification results.                                                                            
+
+> System Damp. ny×nuNωnrb nflex Stage nxnpFit [%] t[s] AVIS Prop. 6×810 40121 11452 6098 68.45 261.1 2800 4302 67.35 29.5 Gen. 6×810 40121 11452 11906 94.10 381.5 2834 7892 93.45 67.6 Stage Prop. 7×17 4·10 3620 1288 2658 81.75 8.1 284 1033 81.66 3.4 Gen. 7×17 4·10 3620 1288 5038 83.01 8.7 290 1869 82.85 4.3
+
+REFERENCES Amador, S., El-Kafafy, M., Cunha, ´A., and Brincker, R. (2019). A new maximum likelihood estimator formu-lated in pole-residue modal model. Applied Sciences ,9(15), 3120. Drmaˇ c, Z., Gugercin, S., and Beattie, C. (2015). Vector fitting for matrix-valued rational approximation. SIAM Journal on Scientific Computing , 37(5), A2346–A2379. El-Kafafy, M., De Troyer, T., Peeters, B., and Guillaume, P. (2013). Fast maximum-likelihood identification of modal parameters with uncertainty intervals: A modal model-based formulation. Mechanical Systems and Sig-nal Processing , 37(1–2), 422–439. El-Kafafy, M., Peeters, B., Guillaume, P., and De Troyer, T. (2016). Constrained maximum likelihood modal parameter identification applied to structural dynamics. 
+
+Mechanical Systems and Signal Processing , 72–73, 567– 589. Ewins, D.J. (2000). Modal Testing: Theory, Practice and Application . Research Studies Press, Baldock, UK, 2nd edition. Gonz´ alez, R.A., van der Hulst, M., Classens, K., and Oomen, T. (2025). Statistically optimal structured additive MIMO continuous-time system identification. 
+
+arXiv preprint arXiv:2505.14169 .Peeters, B., Van der Auweraer, H., Guillaume, P., and Leuridan, J. (2004). The PolyMAX frequency-domain method: A new standard for modal parameter estima-tion? Shock and Vibration , 11(3–4), 395–409. Shih, C.Y., Tsuei, Y.G., Allemang, R.J., and Brown, D.L. (1988). Complex mode indication function and its applications to spatial domain parameter estimation. 
+
+Mechanical Systems and Signal Processing , 2(4), 367– 377. Shirvani, H.K., Zeng, J.Q.C., Bevers, P., Oomen, T., and Erkorkmaz, K. (2023). Linear time-invariant model identification algorithm for mechatronic systems based on MIMO frequency response data. IEEE/ASME Transactions on Mechatronics , 28(2), 703–714. S¨ oderstr¨ om, T., Stoica, P., and Friedlander, B. (1991). An indirect prediction error method for system identifica-tion. Automatica , 27(1), 183–188. Steinbuch, M., Oomen, T., and Vermeulen, H. (2022). Motion control, mechatronics design, and Moore’s law. 
+
+IEEJ Journal of Industry Applications , 11(2), 245–255. van der Hulst, M., Gonz´ alez, R.A., Classens, K., Tacx, P., Dirkx, N., van de Wijdeven, J., and Oomen, T. (2026). Structured identification of multivariable modal systems. Mechanical Systems and Signal Processing ,247, 113948. Verboven, P., Guillaume, P., and Cauberghe, B. (2005). Multivariable frequency-response curve fitting with ap-plication to modal parameter estimation. Automatica ,41(10), 1773–1782. Voorhoeve, R., de Rozario, R., Aangenent, W., and Oomen, T. (2021). Identifying position-dependent me-chanical systems: A modal approach applied to a flexible wafer stage. IEEE Transactions on Control Systems Technology , 29(1), 194–206. Voorhoeve, R.J., van Rietschoten, A., Geerardyn, E., and Oomen, T.A.E. (2015). Identification of high-tech mo-tion systems: An active vibration isolation benchmark. 
+
+IFAC-PapersOnLine , 48(28), 1250–1255. Fig. 5. FRF magnitude plots for the 6 × 8 AVIS benchmark showing estimated FRFs ( ) with standard deviation ( ), Stage 1 additive model ( ), and Stage 2 modal model ( ), with an enlarged view of channel Out. 6 / In. 8. 
+
+Fig. 6. FRF magnitude plots for the 7 × 17 prototype wafer stage showing estimated FRFs ( ), Stage 1 additive model ( ), and Stage 2 modal model ( ), with an enlarged view of channel Out. 7 / In. 17.

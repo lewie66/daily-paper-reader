@@ -1,0 +1,1901 @@
+Title: Safety-Critical Output-Feedback Control of Mobile Robots with Finite-Range, Set-Valued Obstacle Measurements
+
+URL Source: https://arxiv.org/pdf/2611.36836v1
+
+Published Time: Mon, 30 Nov 2026 04:10:05 GMT
+
+Number of Pages: 21
+
+Markdown Content:
+> IEEE TRANSACTIONS ON AUTOMATIC CONTROL 1
+
+# Safety-Critical Output-Feedback Control of Mobile Robots with Finite-Range, Set-Valued Obstacle Measurements 
+
+Si Wu, Tengfei Liu, Jinliang Ding, Yuzhe Li, Tianyou Chai, and Zhong-Ping Jiang 
+
+Abstract — This paper investigates safety-critical control for mobile robots using finite-range, set-valued obstacle measurements. Obstacles are represented by disjoint con-vex sets in the position-like output space of a linear time-invariant robot model. The objective is to maintain a pre-scribed distance from obstacles while tracking a time-varying velocity command as closely as possible. Finite sensing range and nonsmooth obstacles may cause feed-back discontinuities and constraint qualification violations, making it difficult to guarantee robust safety as unmea-sured internal states and observer errors interact with the safety-critical output. Our contribution is twofold. First, to ensure constraint qualification despite discontinuous set-valued obstacle measurements, we develop a new ap-proach to constructing the safety constraints. Specifically, we define a constant constraint matrix whose rows are positive-basis vectors, and combine a new safe velocity-reference input with a Lipschitz-truncated regularization of the set-valued feedback along these vectors to encode constraints on safe velocity-reference inputs. Incorporat-ing these constraints and the velocity command into a quadratic program yields a Lipschitz continuous safety-critical controller, enabling further robust safety synthe-sis. Second, to address potential safety violations aris-ing from the interaction between the safety-critical-output and internal-state subsystems, we propose a convolution-based gain expression that explicitly characterizes this interaction, and then develop a refined small-gain tool to establish robust safety of the overall system under a safety margin condition independent of the initial internal states. These main contributions are complemented by space decomposition, velocity-regulation control, and reduced-order observer design to address the overall safety-critical control problem. Robust safety in the presence of moving obstacles, external disturbances, and measurement errors is also established. Numerical simulations and quadrotor experiments in cluttered environments demonstrate the ef-fectiveness of the proposed method. 
+
+Index Terms — Safety-critical control, set-valued feed-back, output feedback, small-gain synthesis.  
+
+> This work was supported in part by National Key R & D Program of China (2025YFB3313200), in part by NSFC under Grants 62325303, 62333004 and 62521001, in part by the Research Program of the Liaoning Liaohe Laboratory under Grant LLL23ZZ-05-01, in part by the Key Research and Development Program of Liaoning Province under Grant 2023JH26/10200011, and in part by NSF under Grant ECCS-2210320. S. Wu, T. Liu, J. Ding, Y. Li, and T. Chai are with the State Key Labo-ratory of Synthetical Automation for Process Industries, Northeastern University, Shenyang, 110004, China
+
+(e-mails:wusi, tfliu, jlding, yuzheli, tychai@mail.neu.edu.cn) 
+
+> Z. P. Jiang is with the Department of Electrical and Computer Engi-neering, New York University, 370 Jay Street, Brooklyn, NY 11201, USA
+
+(e-mail: zjiang@nyu.edu) 
+
+> Corresponding author: T. Liu.
+
+I. I NTRODUCTION 
+
+# SAFE navigation of mobile robots in cluttered environ-ments under a higher-level decision-maker or operator is a practically important problem in control and robotics [1]–[3]. When accurate obstacle maps are unavailable, onboard finite-range sensing that provides direction-distance measurements to obstacle points is often the primary means of acquiring ob-stacle information in real time [3]–[6]. The control input, typi-cally a velocity-reference signal, must then be determined from these measurements and high-level commands, such as time-varying velocity commands. This motivates an optimization-based controller that updates the velocity reference to satisfy safety constraints induced by measured obstacle points while minimizing its deviation from the velocity command [7], [8]. A major challenge arises when navigation relies on finite-range direction-distance obstacle measurements (e.g., point clouds) and the robot’s internal states are not directly mea-surable. In the considered setting, the safety requirement cannot be directly described by a finite collection of explicitly predefined barrier or potential functions, since the measured contours of the surrounding cluttered obstacles generally com-prise infinitely many points [1], [4], [9], thereby yielding set-valued feedback in real time. Such feedback may be discontinuous due to nonsmooth obstacle geometries, mutual occlusion, and obstacles entering or leaving the sensing range. Moreover, incorporating time-varying velocity commands and obstacle-induced constraints generally precludes a closed-form expression for the optimization-based safety-critical controller [10]. Crucially, as the constraints on safety-oriented velocities change with the robot’s position, the gradients of the active constraint functions with respect to velocity may become linearly dependent, violating the linear independence con-straint qualification. Consequently, optimization-based con-trollers constructed from these constraints may lose Lipschitz continuity [11], potentially resulting in a loss of robust safety [12], [13]. In the scenario considered in this paper, dynamic uncertainties associated with unmeasured internal states and state-estimation errors interact with the safety-critical output and the robust safety issue should be carefully addressed. The problem becomes more challenging when perturbations caused by moving obstacles, external disturbances, and measurement errors should be taken into account. Recent advances in safety-critical control provide a promis-ing foundation. Building on invariance-based safety charac-terization and ideas from control Lyapunov functions, control barrier functions (CBFs) extend barrier functions to controlled systems [8], [14]–[16]. This framework transforms state con-arXiv:2611.36836v1 [eess.SY] 27 Nov 2026 2 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+straints into constraints on the control input and establishes a unified connection with the tangent-cone condition that ensures the invariance of dynamical systems. For control-affine systems, safety can be enforced through constraints affine in the control inputs [17], which can be combined with additional constraints and exogenous commands in a quadratic program (QP) [8]. In the single-constraint case, the resulting controller admits a closed-form expression closely related to Sontag’s universal formula for stabilization using control Lyapunov functions [18], [19]. Regarding recent results related to safety-critical control of mobile robots based on finite-range set-valued measurements, we would like to mention references [3], [4], [20]–[22]. In par-ticular, references [3], [4], [20], [21] consider disjoint convex obstacles, whereas reference [22] does not assume convexity on the obstacles. Note that all these results mainly consider the single integrator as the robot model, among which [4] further extends the study to unicycles. One may recognize that learning-based and probabilistic methods have been used to reconstruct obstacle geometries, generate safe gradient fields, and characterize environmental uncertainties for mobile robots with different dynamical models, as validated experimentally in [23]–[25]. On the other hand, for the scenarios where safety is characterized by barrier or potential functions, besides the aforementioned designs, considerable effort has also been devoted to dealing with unmeasured internal states. References [26]–[28] consider control-affine systems whose desired safe sets are defined as the super-level sets of single CBFs, and propose safety-critical output-feedback controllers based on state observers of various forms. References [29], [30] con-sider linear systems subject to multiple safety constraints that are affine in system state and control input, and propose safety-critical output-feedback controllers using data-driven synthesis and observer-based design, respectively. In this paper, we address safety-critical control for mobile robots modeled as controllable and observable linear time-invariant systems with position-like outputs and unmeasured internal states. Safety constraints arise from irregularly shaped, disjoint convex obstacles in the output space. With finite-range, direction-distance obstacle measurements, the objective is to maintain a prescribed safety distance from obstacles while tracking a velocity command as closely as possible. Our main contribution is twofold:  
+
+> •
+
+Qualification-enforcing constraint construction based on set-valued measurements. To ensure constraint qualifi-cation despite discontinuous set-valued obstacle mea-surements, we develop a new approach to constructing the safety constraints. Specifically, we define a constant constraint matrix whose rows are positive-basis vectors [31], and combine a new safe velocity-reference input with a Lipschitz-truncated regularization of the set-valued feedback along these vectors to encode constraints on safe velocity-reference inputs. Indeed, the carefully chosen constraint matrix ensures the required constraint quali-fication. Then, following standard practice, incorporating these constraints and the velocity command into a QP yields a Lipschitz continuous safety-critical controller, enabling further robust safety synthesis.  
+
+> •
+
+Safety-oriented velocity regulation and convolution-based small-gain synthesis. Using a space decomposition and an observer-based velocity-regulation controller, we re-formulate the closed-loop system as an interconnection of two subsystems: a safety-critical output subsystem affected by velocity-regulation errors, and an internal-state subsystem driven by the velocity-reference in-put. We characterize their dynamic interaction through convolution-based gain representations that capture the fading-memory effects of input responses. This formu-lation separates initial-state and input-induced responses, allowing them to be handled independently through suit-ably chosen initial safety distances and safety margins, respectively. We further develop a refined small-gain tool to establish robust safety of the overall system under a safety margin condition independent of the initial internal states, provided that the initial distance is sufficiently large to handle the initial-state response. Our result improves upon the conventional intuition that transient safety requires initial-state-dependent safety margins. With the above efforts, we present a systematic framework for safety-critical output-feedback control of mobile robots with finite-range, set-valued obstacle measurements. More-over, we establish robust safety guarantees against external disturbances, measurement errors, and moving obstacles. This paper substantially extends our conference paper [32] in both problem formulation and technical approach. Refer-ence [32] studies safety-critical control of linear systems with a cascade structure for avoiding spherical obstacles described by barrier functions. In contrast, the present paper addresses the coexistence of discontinuous set-valued obstacle feedback and unmeasured internal dynamics, which is not covered by the results in [32]. 
+
+Notations: In this paper, | · | represents the Euclidean norm for real vectors and the induced 2-norm for real matrices. For 
+
+a ∈ R, denote [a]+ = max {a, 0}. For a real matrix A, we use [A]i,j , [A]i, :, and [A]:,j to represent the element at row i
+
+and column j, the i-th row vector, and the j-th column vector, respectively. For vectors x, x ′ ∈ Rn, x < x ′ means that the corresponding elements [x]i and [x′]i satisfy [x]i < [x′]i for all i = 1 , . . . , n . The notations ≤, >, and ≥ are defined in the same way for vectors. The Moore-Penrose pseudoinverse of a full-row-rank real matrix A is given by A† = AT (AA T )−1.We use [x1; . . . ; xm] to represent the column-stacked vector 
+
+[xT 
+
+> 1
+
+, . . . , x Tm]T of real column vectors x1, . . . , x m. For asymmetric matrix A ∈ Rn×n, λmax (A) and λmin (A) denote the maximum and minimum eigenvalues, respectively. We use 
+
+H to represent the set of Hurwitz matrices, i.e., real matrices whose eigenvalues all lie in the open left half-plane of the complex plane. Denote the convex hull of any set S by co S.Denote Rn \ S by ∁S for any S ⊆ Rn. A matrix AL ∈ Rm×n
+
+with m > n is said to be a normalized independent positive-spanning matrix with spanning coefficient cA ∈ (0 , 1) if (i) each row of AL is a unit vector; (ii) any n rows of AL are linearly independent; (iii) any unit vector l0 ∈ Rn is a positive combination of the WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 3
+
+elements in {[AL]Ti, : : [ AL]i, :l0 ≥ cA, i = 1 , . . . , m },which contains at least n elements. For a measurable and locally essentially bounded signal 
+
+u : R+ → Rm, denote ∥u∥I = ess sup τ ∈I |u(τ )| for any interval I ⊆ R+, ∥u∥t = ∥u∥[0 ,t ], and ∥u∥∞ = ∥u∥[0 ,∞). For a locally Lipschitz signal v : R+ → Rm, we denote by ˙v its derivative at points where it exists; since v is differentiable almost everywhere, ˙v is defined almost everywhere (one may choose arbitrary values on the measure-zero set where v
+
+is not differentiable when ˙v is used in Lebesgue integrals, essential supremum norms, or inequalities holding almost everywhere). For locally integrable functions f, g : R+ → R,their convolution is given by 
+
+(f (·) ∗ g(·))( t) = 
+
+Z t
+
+> 0
+
+f (t − τ )g(τ )d τ. (1) 
+
+II. P ROBLEM FORMULATION 
+
+In this paper, we consider safety-critical control of a mobile robot navigating among multiple obstacles based on finite-range, set-valued obstacle measurements while responding to a time-varying velocity-command signal. 
+
+Obstacles: Consider no obstacles denoted by sets 
+
+O1, . . . , Ono ⊂ Rny . (2a) The overall obstacle set O is defined as 
+
+O =
+
+> no
+
+[
+
+> i=1
+
+Oi. (2b) 
+
+Mobile robot model: The mobile robot is modeled as a linear time-invariant system 
+
+˙x = Ax + Bu, (3a) 
+
+y = Cx, (3b) where x ∈ Rnx , u ∈ Rnu , and y ∈ Rny are the state, control input, and output, respectively, and A, B, and C are constant real matrices of compatible dimensions. Here, y serves as the position of the mobile robot, while the full state x, except for the portion corresponding to y, is unavailable for feedback. 
+
+Control objective: It is desired that the distances between the robot position y and the obstacle sets Oi for i = 1 , . . . , n o
+
+remain no less than a prescribed safety distance D > 0 at all times. That is, under suitable initial conditions, x(t) is well defined for all t ≥ 0, and 
+
+|y(t) − o| ≥ D, ∀o ∈ O i, i = 1 , . . . , n o (4) holds for all t ≥ 0. Additionally, it is desired that the velocity 
+
+˙y deviates as little as possible from a velocity command vc.In practice, vc often represents primary control objectives. 
+
+Control system setup: Although the control objective fol-lows the main stream of the recent literature of safety-critical control, our study focuses on a control system setup in which only practically available relative measurements between y
+
+and O can be used as obstacle information for feedback. In particular, the relative measurements between y and O are represented by the set of vectors from y to the nearest point of O along all directions: 
+
+M(y) = {[l; r(y, l )] : |l| = 1 }, (5a) for y ∈ Rny , where 
+
+r(y, l ) = min  {s ≥ 0 : y + sl ∈ O} ∪ { DB } (5b) with DB > D being the radius of the maximum sensing range; see Figure 1. 
+
+> Fig. 1. A safety-critical control scenario.
+
+The map M : Rny ⇝ Rny +1 in (5a) is set-valued, and 
+
+r(y, l )l represents the vector from y to the nearest obstacle point along direction l if it lies within the sensing range DB ,and equals DB l otherwise. Clearly, our measurement model accounts for mutual occlusion among obstacles and uses only the obstacle contours captured by the finite-range onboard sensors as feedback. In practice, several types of sensors, such as LiDAR and stereo cameras, are dedicated to measuring relative positions [1], [33]. The validity of the measurement model (5a) for safety-critical control has been verified in our previous works [6], [34]. The set-valued feedback, together with the unmeasured internal state, poses challenges for safety-critical control. The following assumptions are made on the obstacles, the mobile robot, and the velocity-command signal, respectively. 
+
+Assumption 1: The obstacles O1, . . . , Ono are nonempty, closed, convex, and mutually disjoint. There exists an obstacle-separation distance Do > 2D such that 
+
+|oi − oj | ≥ Do, ∀oi ∈ O i, ∀oj ∈ O j , (6) for any i, j = 1 , . . . , n o, i̸ = j.
+
+Assumption 2: For the robot model (3), the pair (A, C ) is observable, the pair (A, B ) is controllable, C has full row rank, and AC T = 0 .
+
+Assumption 3: The velocity-command signal vc : R+ →
+
+Rny is Lipschitz continuous, and there exist constants ¯vc, ¯vdc ≥
+
+0 such that 
+
+∥vc∥∞ ≤ ¯vc, ∥ ˙vc∥∞ ≤ ¯vdc . (7) 
+
+Remark 1: It is natural to represent obstacles by closed convex sets; see, e.g., [3], [4], as well as the experimental scenario in Section V of this paper. Moreover, geometric transformations can be used for convexification when obstacles do not satisfy the convexity condition; see, e.g., [2], [35]. 
+
+Remark 2: Assumption 2 implies the translational symme-try of the model (3) in its output space: the vector field in (3) is invariant under translations y 7 → y + constant , and thus the 4 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+output y is a “cyclic” variable [36]. A variety of mobile robots can be modeled in the form of (3) satisfying Assumption 2. Typical examples include near-identity diffeomorphism-transformed models of wheeled robots [37], the controlled dynamics of quadrotors [38] (see also the identified model in Section V), and linearized models of vertical takeoff and landing vehicles [39]. Such a translational symmetry property enables the space decomposition in Section III-A and further facilitates safety-critical control based on relative measure-ments M(y), which can be easily obtained in real time by onboard sensors without requiring global localization [1], [33]. Overall, our system setup is general enough to cover a wide range of safety-critical control systems. 
+
+Remark 3: The main challenges lie in constructing a robust safety-critical controller from potentially discontinuous set-valued obstacle measurements M(y) to ensure safety in the presence of unmeasured internal dynamics. In particular, the measured distance r(y, l ) defined in (5b) may be discontinuous with respect to the position y and sensing direction l; even if the distances to individual obstacles and their gradients can be obtained from M(y), the gradients of the resulting active constraint functions with respect to the velocity-reference input may become linearly dependent as y varies, violating the linear independence constraint qualification and potentially resulting in a non-Lipschitz safety-critical controller (see Re-mark 5) and potentially a loss of robust safety [12]. Moreover, the safety-critical output interacts with dynamic uncertainties associated with unmeasured internal states and state-estimation errors (see Figure 4). This interaction calls for dedicated mathematical formulations and new tools to establish robust safety. The problem becomes even more challenging when perturbations due to moving obstacles, external disturbances, and measurement errors must also be considered (see Section IV). 
+
+III. S AFETY -C RITICAL CONTROLLER DESIGN 
+
+The challenges posed by finite-range set-valued feedback and unmeasured internal dynamics are addressed through a new co-design combining qualification-enforcing constraint construction with a safety-oriented, convolution-based exten-sion of the nonlinear small-gain theorem. 
+
+A. Space Decomposition 
+
+Under Assumption 2, the following linear coordinate trans-formation recasts the overall system as a cascade of safety-critical output and internal-state subsystems: 
+
+[y; η] = [ C; N T ]x, (8) where η ∈ Rnx−ny is the internal state, and N ∈ Rnx×(nx−ny )
+
+is a constant matrix satisfying 
+
+CN = 0 , N T N = I. (9) Through the coordinate transformation (8), the robot model (3) can be rewritten as 
+
+y-subsystem: ˙y = v, (10a) 
+
+η-subsystem: ˙η = N T AN η + N T Bu, (10b) 
+
+v = CAN η + CBu, (10c) where v ∈ Rny is the robot’s velocity. The following proposition establishes controllability and observability of the η-subsystem with input u and output v.
+
+Proposition 1: Under Assumption 2, with N satisfying (9), the pair (N T AN, N T B) is controllable and the pair 
+
+(N T AN, CAN ) is observable. The proof of Proposition 1 is given in Appendix I-A. 
+
+Remark 4: The proposed space decomposition (8) resem-bles the coordinate transformations used in classical control-lability and observability decompositions of linear systems [40], [41], and the transformed system (10) also separates the output-related and internal dynamics as in the normal forms of nonlinear systems [42]. The decomposition (8) enables the subsequent codesign of a safety-critical controller for the 
+
+y-subsystem (10a) and an observer-based velocity-regulation controller for the η-subsystem (10b). 
+
+B. Safety-Critical Control in the y-Space 
+
+Taking advantage of the cascade structure of system (10), we consider the velocity v as the virtual control input of the 
+
+y-subsystem (10a), and rewrite 
+
+˙y = v∗ + ˜ v, (11) where v∗ represents the velocity-reference input, and 
+
+˜v = v − v∗ (12) is the velocity-regulation error. At the current stage, we con-sider v∗ as the control input and ˜v as an external disturbance, and design a safety-critical controller for the y-subsystem (11) based on finite-range, direction-distance obstacle mea-surements M(y).We denote 
+
+F = M(y), (13a) and propose a safety-critical controller in the following form: 
+
+v∗ = argmin 
+
+> ν∈Rny
+
+|ν − vc|2 (13b) s.t. AL(ν − ρs(F)) ≤ bL(F), (13c) where AL ∈ RnL×ny is a normalized independent positive-spanning matrix with spanning coefficient cA ∈ (0 , 1) (see Notations for the definition), and 
+
+ρs(F) = −kα¯
+
+l(F)[ Ds − ¯
+
+r(F)] +, (13d) 
+
+[bL(F)] j = [ kα(rL(F, [AL]Tj, :) − Ds) − [AL]j, :ρs(F)] +,j = 1 , . . . , n L, (13e) 
+
+¯
+
+r(F) = min  
+
+> [l;r]∈F
+
+r, (13f) 
+
+¯
+
+l(F) = argmin 
+
+> l′∈co {l:[ l;¯
+> r(F)] ∈F}
+
+|l′|, (13g) 
+
+rL(F, l ) = inf 
+
+> [l′;r]∈F
+
+{r + kL[cA − lT l′]+} (13h) WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 5
+
+> Fig. 2. Illustration of the Lipschitz-truncated regularization and the constructed constraints.
+
+with constants kα, k L > 0 and D < D s ≤ min {Do/2, D B }.Note that Ds is an enlarged safety distance that provides an additional safety margin. Figure 2 illustrates the construction of the constraints in (13c) defining the set of safe velocity-reference inputs. In particular, for the set-valued feedback F, ρs(F) is constructed as a “trivial” velocity-reference input that ensures safety with respect to the nearest obstacle point within a radius of Ds,with ¯
+
+r(F) and ¯
+
+l(F) denoting the distance to and the direction toward the nearest obstacle point, respectively. The function 
+
+rL(F, l ) performs a truncated regularization of F along the positive-basis vectors [AL]Tj, :, for j = 1 , . . . , n L. Accordingly, 
+
+bL(F) specifies the upper bounds on the projection of v∗ −
+
+ρs(F) onto each positive-basis vector, yielding the constraints (13c). With the above construction, the regularized distance 
+
+rL(F, l ) varies continuously even when the measured dis-tances r(y, l ) for |l| = 1 change abruptly. Moreover, we can verify the linear independence of the “binding constraints” at v∗ [43] since the constraint matrix AL is a normalized independent positive-spanning matrix, thereby ensuring con-straint qualification. Overall, we can establish the feasibility and Lipschitz continuity of the QP-based controller (13), as well as the robust safety of the controlled y-subsystem in the presence of the velocity-regulation error ˜v; see Proposition 2. For notational convenience, define the distances from y to each obstacle Oi and to the overall obstacle set O as 
+
+di(y) = inf 
+
+> oi∈O i
+
+|y − oi|, i = 1 , . . . , n o, (14a) 
+
+d(y) = min 
+
+> i=1 ,...,n o
+
+di(y). (14b) 
+
+Proposition 2: Under Assumptions 1 and 3, consider the 
+
+y-subsystem (11), the safety-critical controller (13) and the obstacle measurement (5a) with DB > D . Then, the following properties hold. (a) Feasibility: For any (y, v c) ∈ Rny × Rny , the QP (13) is feasible and has a unique solution. (b) Boundedness and Lipschitz continuity: The map from 
+
+(M(y), v c) to v∗ generated by solving the QP (13), denoted by 
+
+v∗ = ρ(M(y), v c), (15) satisfies 
+
+|ρ(M(y), v c)| ≤ kα[Ds − d(y)] + + |vc|, (16) for all (y, v c) ∈ ∁O × Rny ; moreover, for any constant 
+
+¯vc > 0, there exists a constant Lρ > 0 such that 
+
+|ρ(M(y1), v c1) − ρ(M(y2), v c2)|≤ Lρ(|y1 − y2| + |vc1 − vc2|), (17) for all (y1, v c1) and (y2, v c2) in 
+
+{(y, v c) : d(y) ≥ D, |vc| ≤ ¯vc}. (18) (c) Robust safety with respect to the velocity-regulation er-ror: For each i = 1 , . . . , n o, if di(y(0)) ≥ Ds, then 
+
+Ds − di(y(t)) ≤ e−kαt/c A (Ds − di(y(0))) + ( e−kα(·) ∗ | ˜v(·)|)( t) (19) holds on any time interval [0 , T ) over which d(y(t)) ≥ D.Proposition 2 is proved in Appendix I-B. With our design, the Lipschitz continuity property (17) holds despite changes in the active constraints of the QP (13) due to the evolution of (y, v c), thereby facilitating the velocity-regulation design in Section III-C and the robust safety synthesis in Section III-D. 
+
+Remark 5: Even when safety-critical distances and their gradients are available to define finitely many constraints, con-structing a Lipschitz continuous controller remains nontrivial. Suppose that di(y) and ∇di(y), i = 1 , . . . , n o, can be obtained from M(y). A QP-based controller could be defined with the cost function (13b) and constraints 
+
+−∇ di(y)T ν ≤ kα(di(y) − Ds), i = 1 , . . . , n o. (20) However, the resulting map from (y, v c) to v∗ may not be Lipschitz: the active constraints vary with y and may violate constraint qualification conditions, particularly when multiple constraints are simultaneously active; see [11], [12], [19] for related discussions and [19] for numerical examples. 
+
+C. Output-Feedback Velocity Regulation in the η-Space 
+
+Rewrite the η-subsystem composed of (10b) and (10c) as 
+
+˙η = Aη η + Bη u, v = Cη η + Dη u (21a) by defining 
+
+Aη = N T AN, B η = N T B, C η = CAN, D η = CB. (21b) With u as the control input and v as the controlled output, we seek to design a controller that regulates the velocity v to track the velocity-reference input v∗ generated by the safety-critical controller (13), equivalently denoted in (15). 6 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+The velocity-regulation controller may use only y and v∗
+
+according to the system setup in Section II. Moreover, because 
+
+v∗ = ρ(M(y), v c) depends on the robot’s position y and the external velocity command vc, its time derivative, even if it exists, cannot be used in the controller design. Our design builds on classical results in linear-system regulation [44] and decoupling control [45] under specific structural conditions [46]. For robust safety of our overall closed-loop system, we introduce a new design parameter 
+
+γ > 0 to quantify the effect of ˙v∗ on tracking error ˜v.By Proposition 1, the pair (Aη , B η ) is controllable, and the pair (Aη , C η ) is observable. We consider a standard reduced-order observer and a regulation controller: 
+
+˙z = ( Aη − LC η )( z + Ly ) + ( Bη − LD η )u, (22a) 
+
+ˆη = z + Ly, (22b) 
+
+u = K ˆη + T v ∗, (22c) where z ∈ Rnx−ny is the observer state, ˆη ∈ Rnx−ny is an estimate of η, and L ∈ R(nx−ny )×ny , K ∈ Rnu×(nx−ny ) and 
+
+T ∈ Rnu×ny are appropriately chosen constant matrices: 
+
+H ∋ Aη − LC η , (23a) 
+
+K = −E† 
+
+> η
+
+Fη + ( Inu − E† 
+
+> η
+
+Eη )K0, (23b) 
+
+T = E† 
+
+> η
+
+diag( λσ1 , . . . , λ σny ), (23c) with Eη , Fη , K0 and σ1, . . . , σ ny satisfying 
+
+[Eη ]i, : = [ C]i, :Aσi B, (23d) 
+
+[Fη ]i, : = [ Cη ]i, : (Aη + λI )σi , (23e) 
+
+H ∋ Aη + Bη (−E† 
+
+> η
+
+Fη + ( Inu − E† 
+
+> η
+
+Eη )K0), (23f) 
+
+σi = min {k ∈ { 0, . . . , n x} : [ C]i, :AkB̸ = 0 } (23g) for i = 1, . . . , n y , and with λ = ¯σ/γ , ¯σ =max {1, σ 1, . . . , σ ny } and γ > 0. Here, γ, to be determined later, is used to characterize the tracking performance. One may first choose Eη , Fη and σ1, . . . , σ ny , and then determine 
+
+K0 according to (23f). Combining the designs in Sections III-B and III-C yields the closed-loop system shown in Figure 3. 
+
+> Fig. 3. Block diagram of the closed-loop system.
+
+Proposition 3: Under Assumption 2, consider the η-subsystem given by (10b) and (10c), the velocity-regulation controller (22) and the velocity-regulation error ˜v defined in (12). Suppose that the velocity-reference input v∗(t) is locally Lipschitz in t on R+. Also suppose that the matrices A, B, C 
+
+in the robot model (3) satisfy: 
+
+• Minimum-phase and right-invertibility, i.e., 
+
+rank 
+
+sI − A BC 0
+
+
+
+= nx + ny , ∀s ∈ ¯C+, (24) where ¯C+ = {s ∈ C : Re( s) ≥ 0};
+
+• Full-row-rank decoupling matrix, i.e., 
+
+rank( Eη ) = ny . (25) Then, given any constant γ > 0, one can find L satisfying (23a) and K0 satisfying (23f). Moreover, there exist positive constants c1 and c2 such that, for any initial states η(0) , y(0) 
+
+and z(0) ,
+
+|˜v(t)| ≤ c1e−c2t (|η(0) | + |v∗(0) | + |η(0) − ˆη(0) |)+ ( h(·) ∗ | ˙v∗(·)|)( t) (26a) holds for all t ≥ 0, where ˆη is defined in (22b), and 
+
+h(t) = e−¯σt/γ 
+
+> ¯σ−1
+
+X
+
+> q=0
+
+¯σq tq
+
+q!γq . (26b) The proof of Proposition 3 is given in Appendix I-C. 
+
+Remark 6: The velocity-regulation controller (22) allows arbitrary attenuation of the influence of ˙v∗ on ˜v, as quantified by γ in (26). For example, consider the η-subsystem (21a) modeled as an (nx − ny )-th order integrator. In this case, 
+
+σ1 = ¯ σ = nx − ny , Eη = 1 , and 
+
+[Fη ]1,q = ¯σ!(q − 1)!(¯ σ − q + 1)! λ¯σ−q+1 , q = 1 , . . . , ¯σ. (27) Given any γ > 0, according to (23), choose K = −Fη and 
+
+T = λ¯σ with λ = ¯ σ/γ . Then, det( sI −Aη −Bη K) = ( s+λ)¯σ ,which ensures that Aη +Bη K is Hurwitz. Moreover, h in (26b) satisfies R ∞ 
+
+> 0
+
+h(t)d t = γ, indicating that the influence of ˙v∗ on 
+
+˜v can be reduced by choosing a smaller γ.
+
+D. Convolution-Based Small-Gain Synthesis for Closed-Loop Safety 
+
+Properties (15), (19) and (26) characterize the interaction between the controlled y-subsystem and the η-subsystem, which form the overall closed-loop system. We propose a refined small-gain synthesis to ensure robust safety of the overall system. The designs in the preceding subsections rely on several conditions, recalled here for the subsequent synthesis: (a) For the safety-critical controller (13), AL ∈ RnL×ny is a normalized independent positive-spanning matrix, Ds ∈
+
+(D, min {Do/2, D B }], and kL, k α > 0.(b) For the velocity-regulation controller (22), L, K and T
+
+satisfy (23) for any given γ > 0.To ensure safety of the closed-loop system, we also choose the controller parameters to satisfy an additional condition: (c) With the constants ¯vc, ¯vdc ≥ 0 specified in Assumption 3, for any Ds and kα selected according to condition (a), the constant γ is chosen to satisfy 
+
+0 < γ < kα(Ds − D)
+
+Lρ (¯ vc + ¯ vdc + 2 kα(Ds − D)) , (28) where Lρ is the Lipschitz constant in (17) for the map from (y, v c) to v∗ of the QP (13). In the proof of the main result, condition (28) ensures the small-gain condition. Our first main result is given by Theorem 1. 
+
+Theorem 1: Consider the obstacles O1, . . . , Ono satisfying Assumption 1, the mobile robot (3) satisfying Assumption 2 WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 7
+
+and conditions (24) and (25), any velocity-command signal vc
+
+satisfying Assumption 3, the obstacle measurement (5a) with 
+
+DB > D , and the controller defined by (13) and (22). Then, there exist controller parameters Ds, kL, AL, kα, L, K, and 
+
+T satisfying conditions (a)–(c) with a suitably chosen γ > 0.Moreover, there exist positive constants c0 and cD such that, under initial conditions 
+
+d(Cx (0)) ≥ Ds + cD , (29a) 
+
+|N T x(0) | + |N T x(0) − z(0) − LCx (0) | ≤ c0, (29b) the safety property (4) holds for all t ≥ 0.
+
+Proof: The controller parameters can be selected by first choosing Ds, kL, AL, and kα according to condition (a), then choosing γ > 0 sufficiently small to satisfy condition (c), and finally choosing L, K, and T to satisfy condition (b). 
+
+1) Existence and uniqueness of (x(t), z (t)) over a possibly infinite time interval. With x = [ C; N T ]−1[y; η] in (8), z =ˆη − Ly in (22b) and v∗ = ρ(M(y), v c) in (15), we represent the vector field of the closed-loop system composed of (3), (13) and (22) as 
+
+f (t, x, z ) = 
+
+ AN η + B(K ˆη + T v ∗)(Aη − LC η )ˆ η + ( Bη − LD η )( K ˆη + T v ∗)
+
+
+
+,
+
+(30) for which vc is considered as a function of time t.Under Assumption 3, the Lipschitz continuity property (17) of the safety-critical controller, together with the linearity of robot model (3) and velocity-regulation controller (22), implies that f (t, x, z ) is continuous in t and Lipschitz in (x, z ) on 
+
+D = {(x, z ) : d(Cx ) > D, z ∈ Rnx−ny }. (31) Moreover, by [47, Theorem 3.1], the closed-loop system admits a unique solution for any x(0) and z(0) satisfying (29), which places the initial states in the domain D. Let 
+
+[0 , T m), with 0 < Tm ≤ ∞, denote the right maximal interval on which (x(t), z (t)) is defined and remains in D.The continuity property of f (t, x, z ) established above ensures that the solution is continuously differentiable on [0 , T m).
+
+2) Safety over the right maximal interval [0 , T m).2.1) Convolution-based gain interconnections The key for safety analysis of the closed-loop system lies in addressing the interaction between two variables: the distance deficit [Ds −
+
+d(y)] + and the velocity-regulation error |˜v|.We first assess how ˜v affects [Ds −d(y)] +. Under the initial condition (29a), with property (19) describing the influence of 
+
+˜v on di(y), using the definition of d(y) in (14b), we have 
+
+[Ds − d(y(t))] + = max 
+
+> i=1 ,...,n o
+
+[Ds − di(y(t))] +
+
+≤ max 
+
+> i=1 ,...,n o
+
+[e−kαt/c A (Ds − di(y(0))) + ( e−kα(·) ∗ | ˜v(·)|)( t)] +
+
+≤ (e−kα(·) ∗ | ˜v(·)|)( t) (32) for all t ∈ [0 , T m).Now we analyze the influence of [Ds − d(y)] + on ˜v. Note that property (26) shows the influence of | ˙v∗| on |˜v|. We check the differentiability of v∗, generated by the safety-critical con-troller (15). Since x(t) is continuously differentiable and vc(t)
+
+is Lipschitz under Assumption 3, we have that y(t) = Cx (t)
+
+and vc(t) are locally Lipschitz on [0 , T m). With (15) satisfying (17), by [48, Proposition 2.3.1], we have v∗(t) is locally Lipschitz on [0 , T m). Also recall the Lipschitz continuity of 
+
+vc in Assumption 3. By [48, Remark 3.4.2], we have v∗(t)
+
+and vc(t) are differentiable for almost every t ∈ [0 , T m).Then, taking the time derivative of v∗ defined in (15) and using the Lipschitz continuity property (17), we obtain 
+
+| ˙v∗(t)| = lim  
+
+> τ→t
+
+|ρ(M(y(τ )) , v c(τ )) − ρ(M(y(t)) , v c(t)) ||τ − t|≤ lim  
+
+> τ→t
+
+Lρ(|y(τ ) − y(t)| + |vc(τ ) − vc(t)|)
+
+|τ − t|
+
+= Lρ(| ˙y(t)| + | ˙vc(t)|) (33) for almost every t ∈ [0 , T m). Substituting the right-hand side of (11) for ˙y in (33), applying the triangle inequality [49, Theorem 3.3], and then replacing |v∗(t)| by its upper bound in (16), we have 
+
+| ˙v∗(t)| ≤ Lρ(|v∗(t)| + |˜v(t)| + | ˙vc(t)|)
+
+≤ Lρ(kα[Ds − d(y(t))] + + |˜v(t)| + |vc(t)| + | ˙vc(t)|) (34) for almost every t ∈ [0 , T m). Since h is nonnegative by (26b), substituting the upper bound on | ˙v∗| in (34) into the convolution term in (26a) and expanding the resulting convolution, we obtain 
+
+|˜v(t)| ≤ c1e−c2t (|η(0) | + |v∗(0) | + |η(0) − ˆη(0) |)+ ( kαLρh(·) ∗ [Ds − d(y(·))] +)( t) + ( Lρh(·) ∗ | ˜v(·)|)( t)+ ( Lρh(·) ∗ (|vc(·)| + | ˙vc(·)|))( t), (35) for all t ∈ [0 , T m). Property (35) provides a convolution-based upper bound on |˜v| that captures the influence of both the distance deficit [Ds − d(y)] + and |˜v| itself. To simplify the subsequent analysis, we further estimate the terms involving vc, ˙vc, v∗(0) , η(0) , and ˆη(0) in (35). In particular, to estimate the convolution term involving vc and 
+
+˙vc, we integrate h in (26b) and obtain 
+
+Z t
+
+> 0
+
+h(τ )d τ ≤
+
+Z ∞
+
+> 0
+
+h(τ )d τ =
+
+> ¯σ−1
+
+X
+
+> q=0
+
+¯σq
+
+γq q!
+
+Z ∞
+
+> 0
+
+e−¯στ /γ τ q dτ
+
+=
+
+> ¯σ−1
+
+X
+
+> q=0
+
+(¯ σ/γ )q
+
+q! q!
+
+ γ
+
+¯σ
+
+q+1 
+
+=
+
+> ¯σ−1
+
+X
+
+> q=0
+
+γ
+
+¯σ = γ (36) for all t ∈ R+. This, together with the upper bounds of |vc|
+
+and | ˙vc| in (7), gives 
+
+(h(·) ∗ (|vc(·)| + | ˙vc(·)|))( t) ≤ γ(¯ vc + ¯ vdc ), ∀t ∈ R+. (37) To estimate |v∗(0) |, evaluating the safety-critical controller (15) at t = 0 with its upper bound given by (16), eliminating the term [Ds − d(y(0))] + by the initial condition (29a), and replacing |vc(0) | by its upper bound ¯vc in (7), we have 
+
+|v∗(0) | = |ρ(M(y(0)) , v c(0)) | ≤ kα[Ds − d(y(0))] + + |vc(0) |
+
+= |vc(0) | ≤ ¯vc. (38) We use the definitions of η(0) and ˆη(0) in (8) and (22b) and the initial condition (29) to estimate the terms involving η(0) 
+
+and ˆη(0) in (35) and obtain |η(0) | + |η(0) − ˆη(0) | ≤ c0. This, 8 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+together with (37) and (38), substituted into (35), yields 
+
+|˜v(t)| ≤ c1e−c2t(¯ vc + c0) + ( kαLρh(·) ∗ [Ds − d(y(·))] +)( t)+ ( Lρh(·) ∗ | ˜v(·)|)( t) + γL ρ(¯ vc + ¯ vdc ) (39) for all t ∈ [0 , T m). With properties (32) and (39), we establish a convolution-based gain interconnection: the gains from |˜v|
+
+to [Ds − d(y)] +, from [Ds − d(y)] + to |˜v|, and from |˜v| to itself are represented as e−kα(·)∗, kαLρh(·)∗, and Lρh(·)∗,respectively, as shown in Figure 4.      
+
+> Fig. 4. The interconnection between [Ds−d(y)] +and ˜v.
+
+2.2) Convolution-based small-gain synthesis. We first derive a small-gain condition. Taking sup-norms of (32) and (39) yields 
+
+[Ds − d(y(t))] + ≤ 1
+
+kα
+
+∥˜v∥Tm , (40a) 
+
+|˜v(t)| ≤ c1e−c2t(¯ vc + c0) + Lργ∥˜v∥Tm
+
++ kαLργ∥[Ds − d(y(·))] +∥Tm + γL ρ(¯ vc + ¯ vdc ), (40b) which gives the conventional interconnection gains, where the gains from |˜v| to [Ds − d(y)] +, from [Ds − d(y)] + to |˜v|,and from |˜v| to itself are 1/k α, kαLργ, and Lργ, respectively. Thus, the boundedness and convergence of [Ds − d(y)] + and 
+
+|˜v| can be ensured by the small-gain condition: the spectral radius of [0 , 1/k α; kαLργ, L ργ] is less than 1, that is, (Lργ +q
+
+L2
+
+> ρ
+
+γ2 + 4 Lργ)/2 < 1 [50]. Equivalently, we require 
+
+0 < γ < 12Lρ
+
+, (41) which, as stated at the beginning of the proof of Theorem 1, is guaranteed by condition (28) through choosing γ > 0
+
+sufficiently small to satisfy condition (c), since kα(Ds −
+
+D)/(¯ vc + ¯ vdc + 2 kα(Ds − D)) ≤ 1/2.We apply Lemma 1 in Appendix II to estimate an upper bound of |˜v| that is independent of [Ds − d(y)] +. Define 
+
+Θ( s) = 
+
+Z ∞
+
+> 0
+
+e−st 
+
+ 0 e−kαt
+
+kαLρh(t) Lρh(t)
+
+
+
+dt (42) for real s > − min {kα, ¯σ/γ }. Here, h defined in (26b) ensures that Θ( s) is well defined. Clearly, under (41), Θ(0) satisfies the condition (141) in Lemma 1. Recall properties (32) and (39) on the trajectories of [Ds −
+
+d(y)] + and |˜v|, respectively. By Lemma 1, there exists a constant μ satisfying max {− kα/c A, −c2} < μ < 0 such that 
+
+|˜v(t)| ≤ c′
+
+> 1
+
+(¯ vc + c0)eμt + c3 (43) for t ∈ [0 , T m), with 
+
+c′ 
+
+> 1
+
+= c1[( I2 − Θ( μ)) −1]2,2, c3 = γL ρ(¯ vc + ¯ vdc )1 − 2γL ρ
+
+. (44) 
+
+2.3) Establishing d(y(t)) ≥ D + ϵ with some ϵ > 0 on 
+
+[0 , T m). Substituting property (43) into property (19) for i =1, . . . , n o, and using the initial condition (29a), we have 
+
+Ds − di(y(t)) ≤ − cD e−kαt/c A
+
++ c′
+
+> 1
+
+(¯ vc + c0)( e−kα(·) ∗ eμ(·))( t) + c3
+
+kα
+
+(45) for t ∈ [0 , T m), where 
+
+(e−kα(·) ∗ eμ(·))( t) = 
+
+( eμt −e−kαt  
+
+> kα+μ
+
+, kα̸ = −μ, te −kαt, kα = −μ. (46) Under condition (28), choose ϵ > 0 such that 
+
+2ϵ < D s − D − c3
+
+kα
+
+. (47) Given ϵ, with (46), choose cD > 0 such that 
+
+− cD e−kαt/c A + c′
+
+> 1
+
+(¯ vc + c0)( e−kα(·) ∗ eμ(·))( t) ≤ ϵ (48) for all t ≥ 0.Substituting (48) and (47) into (45), and eliminating the convolution term and the c3/k α term, we obtain 
+
+Ds − di(y(t)) ≤ Ds − D − ϵ, ∀t ∈ [0 , T m), (49) and thus, 
+
+d(y(t)) ≥ D + ϵ, ∀t ∈ [0 , T m). (50) We finally prove forward completeness by contradiction. Suppose Tm < ∞. By [51, Chapter I, Theorem 2.1], the solution (x(t), z (t)) approaches the boundary of D as t →
+
+Tm. Together with (50), this implies |[x(t); z(t)] | → ∞ as 
+
+t → Tm. Since the vector field f is continuous in time t and Lipschitz in (x, z ) on set D, Gronwall-Bellman inequality [47, Lemma A.1] implies |[x(t); z(t)] | remains bounded on [0 , T m),a contradiction. Hence, Tm = ∞.
+
+Remark 7: The proposed design allows the initial distance to obstacles to be arbitrarily close to the prescribed safety distance while maintaining safety. In particular, for any Ds ∈
+
+(D, min {Do/2, D B }], consider the initial condition (29) with 
+
+cD = 0 and c0 > 0. By (44) and (45), we have 
+
+Ds − di(y(t)) ≤ c′
+
+> 1
+
+(¯ vc + c0)
+
+kα
+
++ γL ρ(¯ vc + ¯ vdc )
+
+kα(1 − 2γL ρ) , (51) where we used (e−kα(·) ∗eμ(·))( t) ≤ 1/k α. If γ, ¯vc, and c0 are sufficiently small, then the right-hand side of (51) is smaller than Ds − D. Consequently, di(y(t)) > D for all t ≥ 0.
+
+IV. R OBUSTNESS UNDER EXTERNAL DISTURBANCES ,MEASUREMENT ERRORS , AND MOVING OBSTACLES 
+
+This section evaluates the compatibility of the proposed design with perturbations caused by moving obstacles, external disturbances, and measurement errors. The primary challenge stems from obstacle measurement errors, which introduce set-valued disturbances into the constraints of the QP-based con-troller and render the velocity-reference input discontinuous. Consequently, the preceding analysis based on the Lipschitz continuity of the velocity-reference input requires nontrivial modifications, both in establishing the gain relationships (19) WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 9
+
+and (26) for the y- and η-subsystems, respectively, and in the subsequent convolution-based small-gain synthesis of closed-loop safety. The problem formulation is modified as follows. 
+
+Moving obstacles: There are no moving obstacles, denoted by Od,i (t) for i = 1 , . . . , n o, with obstacle i modeled by 
+
+Od,i (t) = {o + δo,i (t) : o ∈ O i}, (52) where δo,i : R+ → Rny denotes the time-varying displacement of the obstacle i, and Oi ⊂ Rny is the reference obstacle set. The set of all the moving obstacles is 
+
+Od(t) = 
+
+> no
+
+[
+
+> i=1
+
+Od,i (t). (53) Corresponding to (14), define di(y, t ) = inf o∈O d,i (t) |y−o| and 
+
+d(y, t ) = min i=1 ,...,n o di(y, t ) for all y ∈ Rny and t ∈ R+.
+
+Mobile robot model: We modify the robot model (3) as 
+
+˙x = Ax + Bu + δx, y = Cx, ¯y = y + δy , (54) where δx : R+ → Rnx represents external disturbances, δy :
+
+R+ → Rny represents the output-measurement error, and ¯y is the measured output available for feedback. 
+
+Control objective: The control objective is similar to that in Section II, except that the stationary obstacle sets Oi in (4) are replaced by the moving obstacle sets Od,i (t). That is, under suitable initial conditions, the closed-loop trajectories are defined for all t ≥ 0, and 
+
+|y(t) − o| ≥ D, ∀o ∈ O d,i (t), i = 1 , . . . , n o (55) holds for all t ≥ 0.
+
+Control system setup: For the moving obstacle set Od(t),we consider disturbed obstacle measurement: 
+
+Mm(y, t ) = {[l; rm(y, l, t )] : |l| = 1 }, ∀t ∈ R+, (56a) where 
+
+rm(y, l, t ) = min {[ra(y, l, t ) + δm(l, t )] +, D B }, (56b) 
+
+ra(y, l, t ) = min( {s ≥ 0 : y + sl ∈ O d(t)} ∪ { DB }) (56c) for y, l ∈ Rny , |l| = 1 , and t ≥ 0, with δm : Rny × R+ → R
+
+representing the obstacle-measurement error. Let 
+
+Ma(y, t ) = {[l; ra(y, l, t )] : |l| = 1 }, ∀t ∈ R+. (57) If δo,i (t) ≡ 0 and δm(l, t ) ≡ 0, then Mm(y, t ), rm(y, l, t ) and 
+
+ra(y, l, t ) defined above reduce to M(y), r(y, l ) and r(y, l )
+
+defined in Section II, respectively. Assumption 1' extends Assumption 1 to moving obstacles. 
+
+Assumption 1': The obstacle sets O1, . . . , Ono are nonempty, closed, and convex; the displacements 
+
+δo,i : R+ → Rny for i = 1 , . . . , n o are Lipschitz continuous; there exist an obstacle-separation distance Do > 2D and a constant ¯δdo ≥ 0 such that 
+
+∥ ˙δo,i ∥∞ ≤ ¯δdo , (58) 
+
+|oi − oj | ≥ Do, ∀oi ∈ O d,i (t), o j ∈ O d,j (t), t ≥ 0, (59) for all i, j = 1 , . . . , n o with i̸ = j.Assumptions 2 and 3 are still made on the matrices A, B, C 
+
+of model (54) and the velocity-command signal vc, respec-tively. Assumption 4 is made on the boundedness of the disturbances and measurement errors. 
+
+Assumption 4: The functions δx : R+ → Rnx and δy :
+
+R+ → Rny are measurable, and δm : Rny × R+ → R is Borel measurable. The function δm(·, t ) is lower semicontinuous on 
+
+{l ∈ Rny : |l| = 1 } for every t ∈ R+. Moreover, there exist positive constants ¯δx, ¯δy , and ¯δm such that 
+
+|δx(t)| ≤ ¯δx, |δy (t)| ≤ ¯δy , |δm(l, t )| ≤ ¯δm (60) for all l ∈ Rny satisfying |l| = 1 and t ∈ R+.Figure 5 illustrates the measurement errors. 
+
+> Fig. 5. An illustration of measurement errors.
+
+For the disturbed robot model (54), we still consider the controller composed of (13) and (22), but with F replaced by 
+
+F = Mm(y, t ), (61) and y replaced by ¯y. Parameter conditions (a)–(c) listed in Section III-D remain required, with Lρ > 0 being a Lipschitz constant for the function (y, v c) 7 → ρ(Ma(y, t ), v c)
+
+on {(y, v c) : d(y, t ) ≥ D, |vc| ≤ ¯vc} for all fixed t ≥ 0.Proposition 4 enables us to express the perturbed closed-loop dynamics as the sum of a nominal vector field and a bounded set-valued disturbance. Based on this representation, Theorem 2 extends Theorem 1 to the robust safety setting. 
+
+Proposition 4: Under Assumptions 1', 3 and 4, for any 
+
+¯vc > 0, there exists a continuous nondecreasing function 
+
+κm : R+ → R+ satisfying κm(0) = 0 such that 
+
+|ρ(Mm(y, t ), v c) − ρ(Ma(y, t ), v c)| ≤ κm(¯δm) (62) holds for any (y, t ) satisfying d(y, t ) > D .The proof of Proposition 4 is given in Appendix I-D. 
+
+Theorem 2: Consider the moving obstacles (52) satisfying Assumption 1', the mobile robot (54) satisfying Assumption 2 and conditions (24) and (25), any velocity-command signal 
+
+vc satisfying Assumption 3 for arbitrary constants ¯vc, ¯vdc ≥
+
+0, and the controller composed of (13) and (22), with M
+
+and y replaced by Mm and ¯y, respectively. Then, there exist controller parameters Ds, kL, AL, kα, L, K, and T satisfying the conditions specified before Proposition 4 with a suitably chosen γ > 0. Moreover, there exist sufficiently large cD > 0
+
+and sufficiently small c0, ¯δx, ¯δy , ¯δm, ¯δdo > 0 such that, for any 10 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+δo, 1, . . . , δ o,n o satisfying (58) and any δx, δy , and δm satisfying Assumption 4, under initial conditions 
+
+|y(0) − o| ≥ Ds + cD , ∀o ∈ O d(0) , (63a) 
+
+|N T x(0) | + |N T x(0) − z(0) − LCx (0) | ≤ c0, (63b) the safety property (55) holds for all t ≥ 0.
+
+Proof: Let fe(t, x, z ) denote the vector field of the per-turbed closed-loop system composed of the robot model (54) and the controllers (13) and (22), with M and y replaced by 
+
+Mm and ¯y, respectively. Let fn(t, x, z ) denote the vector field of the corresponding nominal closed-loop system obtained by setting δx(t) ≡ 0, δy (t) ≡ 0, and δm(l, t ) ≡ 0, while retaining the displacement of the obstacles. It can be verified that fe −fn is a sum of terms linear in δx,
+
+δy and ρ(Mm, v c)−ρ(Ma, v c). Therefore, under Assumptions 1', 3, and 4, the disturbance bounds (60) and property (62) ensure the existence of ¯δ > 0 such that 
+
+|fe(t, x, z ) − fn(t, x, z )| ≤ ¯δ (64) for all (t, x, z ) ∈ D r , where 
+
+Dr = {(t, x, z ) : t ≥ 0, d (Cx, t ) > D }. (65) Under the stated assumptions, one can verify that fe(t, x, z )
+
+is measurable and locally bounded on Dr . Therefore, for any (x(0) , z (0)) satisfying the initial condition (63a), there exists a local absolutely continuous solution (x(t), z (t)) of the perturbed closed-loop system in the sense of Filippov [52, Theorem 8 in Section 2.7], and every such solution satisfies 
+
+[ ˙ x; ˙ z] = fn(t, x, z ) + w, |w(t)| ≤ ¯δ (66) for almost every t on any time interval over which d(Cx, t ) >D, for some measurable function w = [ wx; wz ].Following the proof of Theorem 1, we characterize the interaction between [Ds −d(y, t )] + and |Cη η+Dη K(z+Ly )+ (Dη T −I)ρ(Ma(y, t ), v c)| with convolution-based gains. With 
+
+¯δx, ¯δy , ¯δm, and ¯δdo describing the perturbations sufficiently small, a similar small-gain synthesis, with a sufficiently large initial safety distance, therefore yields d(y(t), t ) ≥ D + ϵ for some ϵ > 0 on the right maximal interval of each solution. The Gronwall-Bellman inequality [47, Lemma A.1] and the continuation property [52, Theorem 9 in Section 2.7] then establish forward completeness and property (55). Choose Ds, kL, AL, and kα according to condition (a), then choose γ > 0 to satisfy condition (c) with the time-uniform constant Lρ specified before Proposition 4, and finally choose 
+
+L, K, and T according to condition (b). 
+
+1) Existence of a solution over a possibly infinite time interval. 1.1) Lipschitz continuity of fn(t, x, z ) and local bounded-ness of fe(t, x, z ). We first establish the Lipschitz continuity of fn(t, x, z ) on Dr . By the linearity of the robot model (3) and velocity-regulation controller (22), it suffices to show that (t, x, z ) 7 → ρ(Ma(Cx, t ), v c(t)) is Lipschitz on Dr . The proof of Proposition 2 establishes the Lipschitz dependence of the QP solution defining ρ on ρs, bL, and vc. Since vc
+
+is Lipschitz by Assumption 3, it remains to establish the Lipschitz continuity of ρs and bL. The Lipschitz continu-ity of ρs(Ma(Cx, t )) follows directly from the argument for ρs(M(y)) in the proof of Proposition 2 by replacing 
+
+(di(y), ∇di(y)) by (di(y, t ), ∇y di(y, t )) , which are Lipschitz by (52) and Assumption 1'. Consequently, recalling (13e), the Lipschitz continuity of bL follows directly if rL is Lipschitz. Rewrite the definition (13h) as 
+
+rL(Ma(y, t ), l ) = min {DB , min 
+
+> i=1 ,...,n o
+
+inf 
+
+> o∈O i
+
+(|o + δo,i (t) − y|
+
++ kL[cA − lT o + δo,i (t) − y
+
+|o + δo,i (t) − y| ]+)}, (67) whose Lipschitz continuity on Dr follows from Assumption 1' and the Lipschitz properties of algebraic operations, infima, and minima given in [48, Section 2.3]. These properties establish the Lipschitz continuity of the reference map and hence of fn on Dr .We then prove the local boundedness of fe(t, x, z ). For every nonempty compact set K ⊂ D r , we have 
+
+|fe(t, x, z )| ≤ | fn(t, x, z )| + |fe(t, x, z ) − fn(t, x, z )|≤ max  
+
+> (s,ξ,ζ )∈K
+
+|fn(s, ξ, ζ )| + ¯δ < ∞, (68) for all (t, x, z ) ∈ K, where we used (64) for the second inequality, and used the Lipschitz continuity of fn and the compactness of K for the last inequality. Thus, fe(t, x, z ) is locally bounded on Dr .
+
+1.2) Measurability of fe(t, x, z ). By the robot model (54) and velocity-regulation controller (22), together with the mea-surability of δx and δy in Assumption 4, it suffices to show that 
+
+(t, x, z ) 7 → ρ(Mm(Cx, t ), v c(t)) is measurable. The proof of Proposition 2 establishes the continuous dependence of the QP solution defining ρ on ρs, bL, and vc. Since vc is continuous, it remains to establish the measurability of ρs(Mm(Cx, t )) 
+
+and bL(Mm(Cx, t )) .By the definition of ρs in (13d), it suffices to prove the measurability of ¯
+
+r(Mm(Cx, t )) and ¯
+
+l(Mm(Cx, t )) . For the former, write 
+
+¯
+
+r(Mm(Cx, t )) = min  
+
+> l∈S
+
+rm(Cx, l, t ), S = {l : |l| = 1 }. (69) The closedness of the obstacle sets and the continuity of their displacements imply that ra(y, l, t ) is lower semicontinuous in 
+
+(y, l, t ). Together with Assumption 4 and (56b), this implies that rm(Cx, l, t ) is Borel measurable in (t, x, z, l ) and lower semicontinuous in l. Since S is compact, the minimum is attained, and [53, Corollary 14.34 and Theorem 14.37] imply that the function ¯
+
+r(Mm(Cx, t )) and the set-valued map 
+
+Q(t, x, z ) = argmin 
+
+> l∈S
+
+rm(Cx, l, t ) (70) are Lebesgue measurable in (t, x, z ). To prove the measura-bility of ¯
+
+l(Mm(Cx, t )) , recall that 
+
+¯
+
+l(Mm(Cx, t )) = argmin  
+
+> q∈co Q(t,x,z )
+
+|q|2. (71) The lower semicontinuity of rm(Cx, l, t ) in l and the com-pactness of S ensure that Q(t, x, z ) is nonempty and compact. Its convex hull is therefore nonempty, compact, and convex. Moreover, the map co Q is measurable by [53, Exercise WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 11 
+
+14.12(a)]. The projection theorem [54, Proposition B.11] en-sures that the minimization problem in (71) has a unique solution, while [53, Example 14.32 and Theorem 14.37] establish its measurability in (t, x, z ). This, together with the measurability of ¯
+
+r(Mm(Cx, t )) proved above, establishes the measurability of ρs(Mm(Cx, t )) .We next prove the measurability of bL(Mm(Cx, t )) . For each j = 1 , . . . , n L, write 
+
+rL(Mm(Cx, t ), [AL]Tj, :)= min  
+
+> l′∈S
+
+{rm(Cx, l ′, t ) + kL[cA − [AL]j, :l′]+}. (72) The objective function in (72) is Borel measurable in 
+
+(t, x, z, l ′) and lower semicontinuous in l′, since rm has these properties, as proved above, and the term kL[cA − [AL]j, :l′]+
+
+is continuous in l′. The compactness of S ensures that the minimum is attained. Thus, [53, Corollary 14.34 and Theorem 14.37] establish the measurability of rL(Mm(Cx, t ), [AL]Tj, :)
+
+in (t, x, z ) for every j = 1 , . . . , n L. Together with the measur-ability of ρs(Mm(Cx, t )) proved above, this establishes the measurability of bL(Mm(Cx, t )) by (13e). 
+
+1.3) Existence of (x(t), z (t)) over a possibly infinite time interval. By [52, Theorems 8 and 9 in Section 2.7], the local boundedness and measurability of fe established above ensure that the perturbed closed-loop system composed of (54), (13), and (22) admits a maximal absolutely continuous Filippov solution for any x(0) and z(0) satisfying (63a), which places the initial point (0 , x (0) , z (0)) in Dr in (65). Fix an arbitrary such solution, and let [0 , T m), with 0 < T m ≤ ∞ , denote the right maximal interval on which (x(t), z (t)) is defined and 
+
+(t, x (t), z (t)) remains in Dr .
+
+2) Safety over the right maximal interval [0 , T m).
+
+We employ a convolution-based small-gain synthesis to establish d(y(t), t ) ≥ D + ϵ with some ϵ > 0 on [0 , T m).As in the proof of Theorem 1, the key is to characterize the interaction between the distance deficit [Ds − d(y(t), t )] + and the magnitude |˜vr (t)| of the auxiliary velocity error defined below. For this purpose, define 
+
+vr = ρ(Ma(y, t ), v c), ˜ηr = η − z − Ly, (73a) 
+
+˜vr = Cη η + Dη (K(z + Ly ) + T v r ) − vr . (73b) Here, ˜vr is referred to as the auxiliary velocity error, while 
+
+η = N T x retains its definition in (8). Using (8), (21b), and the expression (30) for the nominal vector field in (66), we obtain 
+
+˙y = vr + ˜ vr + Cw x, (74) and 
+
+˙η = ( Aη + Bη K)η − Bη K ˜ηr + Bη T v r + N T wx, (75a) 
+
+˙˜ηr = ( Aη − LC η )˜ ηr + ( N T − LC )wx − wz . (75b) These relations hold for almost every t ∈ [0 , T m).
+
+2.1) Influence of |˜vr | on [Ds − d(y, t )] +. We first evaluate the influence of the auxiliary velocity error ˜vr on the dis-tance deficit [Ds − d(y, t )] +. By the translation model (52), 
+
+di(y, t ) = inf o∈O i |y − δo,i (t) − o|. Since y(t) is absolutely continuous and δo,i (t) is Lipschitz, we have 
+
+ddt di(y(t), t ) = ∇y di(y(t), t )T ( ˙ y(t) − ˙δo,i (t)) (76) for almost every t ∈ [0 , T m). Following the proof of property (c) in Proposition 2, and using (76), (74), (66), and (58), we obtain 
+
+ddt (Ds − di(y(t), t )) ≤ − αp(Ds − di(y(t), t )) + |˜vr (t)| + |C|¯δ + ¯δdo (77) for almost every t ∈ [0 , T m), where αp is defined in (119). Integrating (77) from 0 to t as in the proof of (19), and using the initial condition (63a), we obtain 
+
+Ds − di(y(t), t ) ≤ e−kαt/c A (Ds − di(y(0) , 0)) + ( e−kα(·) ∗ (|˜vr (·)| + |C|¯δ + ¯δdo ))( t)
+
+≤ e−kαt/c A (Ds − di(y(0) , 0)) + ( e−kα(·) ∗ | ˜vr (·)|)( t) + |C|¯δ + ¯δdo
+
+kα
+
+(78) for all t ∈ [0 , T m) and i = 1 , . . . , n o. Since the initial-distance term is nonpositive, taking positive parts and the maximum over i yields 
+
+[Ds − d(y(t), t )] + = max 
+
+> i=1 ,...,n o
+
+[Ds − di(y(t), t )] +
+
+≤ (e−kα(·) ∗ | ˜vr (·)|)( t) + |C|¯δ + ¯δdo
+
+kα
+
+(79) for all t ∈ [0 , T m).
+
+2.2) Influences of [Ds − d(y, t )] + on |˜vr | and of |˜vr | on itself. 2.2.1) An upper bound on | ˙vr |. We first check the differ-entiability of vr . In particular, since (x(t), z (t)) is absolutely continuous, the local boundedness of fn and (66) imply that 
+
+(x(t), z (t)) is locally Lipschitz on [0 , T m); see [48, Example 8.1.8]. Then, under Assumption 3, y(t) = Cx (t) and vc(t)
+
+are locally Lipschitz on [0 , T m). From the expression of vr in (73) and the Lipschitz continuity established in Step 1.1, by [48, Proposition 2.3.1], vr (t) is locally Lipschitz on [0 , T m).By [48, Remark 3.4.2], vr (t) and vc(t) are differentiable for almost every t ∈ [0 , T m).Using the Lipschitz estimates established in Step 1.1 and (58), with Lρ specified before Proposition 4, there exists a constant Lo > 0, independent of the initial states and ¯δdo , such that 
+
+|ρ(Ma(y1, t 1), v c1) − ρ(Ma(y2, t 2), v c2)|≤ Lρ(|y1 − y2| + |vc1 − vc2|) + Lo ¯δdo |t1 − t2| (80) for all (tj , x j , z j ) ∈ D r , with yj = Cx j and |vcj | ≤ ¯vc,
+
+j = 1 , 2. Then, taking the time derivative of vr defined in (73) and using (80) as in (33), we obtain 
+
+| ˙vr (t)| ≤ Lρ(| ˙y(t)| + | ˙vc(t)|) + Lo ¯δdo (81) for almost every t ∈ [0 , T m). Substituting (74) into (81), and 12 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+then using (16), (7), and (66), yields 
+
+| ˙vr (t)| ≤ Lρ(|vr (t)| + |˜vr (t)| + |C|¯δ + | ˙vc(t)|) + Lo ¯δdo
+
+≤ Lρ(kα[Ds − d(y(t), t )] + + |˜vr (t)|
+
++ ¯ vc + ¯ vdc + |C|¯δ) + Lo ¯δdo (82) for almost every t ∈ [0 , T m).
+
+2.2.2) Convolution-based gains from [Ds − d(y, t )] + to |˜vr |
+
+and from |˜vr | to itself. Following the proof of Proposition 3, we evaluate the influence of | ˙vr | and |w| on |˜vr |. When 
+
+w = 0 , (26a) applies with v∗ and ˜v replaced by vr and ˜vr ,respectively. In (75), w enters linearly, and the state matrix is block triangular with Hurwitz diagonal blocks Aη + Bη K and 
+
+Aη − LC η by (23f) and (23a). Thus, by the solution formula [41, Theorem 5.2], there exist constants ar , b r > 0 such that 
+
+|˜vr (t)| ≤ c1e−c2t(|η(0) | + |vr (0) | + |˜ηr (0) |)+ ( h(·) ∗ | ˙vr (·)|)( t) + ar (e−br (·) ∗ | w(·)|)( t)
+
+≤ c1e−c2t(|η(0) | + |vr (0) | + |˜ηr (0) |)+ ( h(·) ∗ | ˙vr (·)|)( t) + ar
+
+br
+
+¯δ, (83) for all t ∈ [0 , T m), where we used (66) for the last inequality. We estimate the initial terms in (83). The initial conditions (63a) and (63b), together with (16), (7), and the definitions in (73), give 
+
+|vr (0) | ≤ kα[Ds − d(y(0) , 0)] + + |vc(0) | ≤ ¯vc, (84a) 
+
+|η(0) | + |˜ηr (0) | = |N T x(0) | + |N T x(0) − z(0) − LCx (0) |≤ c0. (84b) Since h is nonnegative by (26b), substituting (82) and (84) into (83), and expanding the convolution, gives 
+
+|˜vr (t)| ≤ c1e−c2t(¯ vc + c0) + ( Lρh(·) ∗ | ˜vr (·)|)( t)+ ( kαLρh(·) ∗ [Ds − d(y(·), ·)] +)( t)+ ( Lρ(¯ vc + ¯ vdc + |C|¯δ) + Lo ¯δdo )
+
+Z t
+
+> 0
+
+h(τ )d τ
+
++ ar
+
+br
+
+¯δ. (85) By (36), the integral is no greater than γ. Hence, 
+
+|˜vr (t)| ≤ c1e−c2t(¯ vc + c0) + ( Lρh(·) ∗ | ˜vr (·)|)( t)+ ( kαLρh(·) ∗ [Ds − d(y(·), ·)] +)( t)+ γL ρ(¯ vc + ¯ vdc )+
+
+ ar
+
+br
+
++ γL ρ|C|
+
+
+
+¯δ + γL o ¯δdo (86) for all t ∈ [0 , T m).Properties (79) and (86) characterize the convolution-based gain interconnection between [Ds − d(y(t), t )] + and |˜vr (t)|.The gains from |˜vr | to [Ds − d(y, t )] +, from [Ds − d(y, t )] +
+
+to |˜vr |, and from |˜vr | to itself are respectively e−kα(·)∗,
+
+kαLρh(·)∗, and Lρh(·)∗. These are the same gains as in (32) and (39), with additional constant terms caused by the disturbances and obstacle motion. 
+
+2.3) Convolution-based small-gain synthesis. The inter-connection characterized by (79) and (86) has the same convolution-based gains as that in the proof of Theorem 1. Thus, we use the same matrix Θ( s) in (42). In particular, 
+
+Θ(0) = 
+
+ 0 1/k α
+
+kαLργ Lργ
+
+
+
+. (87) Under (41), which is guaranteed by (28), the spectral radius of 
+
+Θ(0) is less than 1. Moreover, Θ( s) is defined on a left-hand neighborhood of 0 and is continuous from the left at s = 0 ,as verified in the proof of Theorem 1. We apply Lemma 1 to (79) and (86), with y1(t) = [ Ds −
+
+d(y(t), t )] + and y2(t) = |˜vr (t)|. Both signals y1(t) and y2(t)
+
+are nonnegative and continuous on [0 , T m), and hence locally bounded and measurable. The convolution-based gains in (79) and (86) are the same as those in the proof of Theorem 1. Therefore, the same constants μ and c′ 
+
+> 1
+
+in (43) can be used to obtain 
+
+|˜vr (t)| ≤ c′
+
+> 1
+
+(¯ vc + c0)eμt + c′ 
+
+> 3
+
+(88) for all t ∈ [0 , T m), where 
+
+c′ 
+
+> 3
+
+= 11 − 2γL ρ
+
+(γL ρ(¯ vc + ¯ vdc )+
+
+ ar
+
+br
+
++ 2 γL ρ|C|
+
+
+
+¯δ + γ(Lo + Lρ)¯δdo ). (89) To verify (89), note that 
+
+[I2 − Θ(0)] −1 = 11 − 2γL ρ
+
+1 − γL ρ 1/k α
+
+kαγL ρ 1
+
+
+
+. (90) The constant terms in (79) and (86) are respectively (|C|¯δ +¯δdo )/k α and γL ρ(¯ vc + ¯ vdc ) + ( ar /b r + γL ρ|C|)¯δ + γL o ¯δdo . By (142), multiplying these terms by the second row of (90) gives (89). 
+
+2.4) Establishing d(y(t), t ) ≥ D+ϵ on [0 , T m). Substituting (88) into (78), and using the initial condition (63a), we obtain 
+
+Ds − di(y(t), t ) ≤ − cD e−kαt/c A
+
++ c′
+
+> 1
+
+(¯ vc + c0)( e−kα(·) ∗ eμ(·))( t) + c4 (91) for all t ∈ [0 , T m) and i = 1 , . . . , n o, where 
+
+c4 = c′ 
+
+> 3
+
++ |C|¯δ + ¯δdo
+
+kα
+
+. (92) As in the proof of Theorem 1, we handle the constant term c4
+
+and the initial-state response separately. By (64), (62), (89), and (92), c4 can be made arbitrarily close to c3/k α by choosing ¯δx, ¯δy , ¯δm, and ¯δdo sufficiently small, where c3 is defined in (44). Since condition (28) ensures that c3/k α < D s − D, we can choose ϵ > 0 satisfying (47), and then choose ¯δx, ¯δy , ¯δm, and ¯δdo sufficiently small that 
+
+2ϵ + c4 < D s − D. (93) These choices do not depend on the initial states. We next choose cD to account for the initial-state response in (91). Given any c0 > 0, by (46), choose cD > 0 sufficiently large that 
+
+− cD e−kαt/c A + c′
+
+> 1
+
+(¯ vc + c0)( e−kα(·) ∗ eμ(·))( t) ≤ ϵ (94) for all t ≥ 0.WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 13 
+
+Substituting (94) and (93) into (91), we obtain 
+
+Ds − di(y(t), t ) ≤ ϵ + c4 < D s − D − ϵ (95) for all t ∈ [0 , T m) and i = 1 , . . . , n o. Taking the minimum distance over the obstacles yields 
+
+d(Cx (t), t ) ≥ D + ϵ, t ∈ [0 , T m). (96) 
+
+3) Forward completeness of the perturbed closed-loop sys-tem. We finally prove that Tm = ∞ by contradiction. Suppose that Tm < ∞. By [52, Theorem 9 in Section 2.7], together with (96), the solution (x(t), z (t)) cannot remain bounded on [0 , T m). Since fn(t, x, z ) is Lipschitz on Dr by Step 1.1 and Tm < ∞, there exist constants a, b > 0 such that 
+
+|fn(t, x, z )| ≤ a|[x; z]| + b for all (t, x, z ) ∈ D r with t < T m.Together with (66), this gives 
+
+|[ ˙ x(t); ˙ z(t)] | ≤ a|[x(t); z(t)] | + b + ¯δ (97) for almost every t ∈ [0 , T m). Applying the Gronwall-Bellman inequality [47, Lemma A.1], we obtain the boundedness of 
+
+(x(t), z (t)) on [0 , T m), contradicting the preceding continua-tion property. Thus, Tm = ∞. Since the preceding arguments apply to every maximal Filippov solution satisfying (63), all such solutions are defined for all t ≥ 0 and satisfy (55). 
+
+V. N UMERICAL SIMULATION AND EXPERIMENT 
+
+Numerical simulations and hardware experiments are used to validate the proposed methods. The code is available at https://github.com/EXPSIN/ set-valued-and-output-feedback .
+
+A. Numerical Simulation 
+
+We consider a quadrotor navigating among three obstacles above a moving freighter’s deck, focusing on safety in the horizontal plane R2. The moving obstacles, one disc-shaped and two triangular, are modeled as in (52) with 
+
+O1 = {o ∈ R2 : |o − [5 .9; 2 .5] | ≤ 0.4}, (98a) 
+
+O2 = co {[2 .2; 4 .0] , [3 .0; 4 .0] , [3 .0; 3 .2] }, (98b) 
+
+O3 = co {[1 .1; 1 .0] , [1 .1; 0 .2] , [0 .3; 0 .2] }, (98c) 
+
+δo,i (t) = [ t − 0.3 sin( πt/ 10 + 2 πi/ 3); 0] , i = 1 , 2, 3. (98d) The moving obstacles satisfy Assumption 1' with Do = 2 .0
+
+and ¯δdo = 1 + 3 π/ 100 .Suppose that the quadrotor can be modeled by (3) with 
+
+A = [0 , I 2; 0 , 0] , B = [0; I2], C = [ I2, 0] , (99) which satisfies Assumption 2. In the simulation, we consider two setups of disturbances: Setup 1: δx ≡ 0, δy ≡ 0, δm ≡ 0, (100a) Setup 2: ∥δx∥∞ ≤ 1, ∥δy ∥∞ ≤ 1, |δm(l, t )| ≤ 1 (100b) for every unit vector l ∈ Rny and t ∈ R+. We design a controller to achieve the control objective (55) with D = 0 .7
+
+m. Also, it is desired that the velocity ˙y deviates as little as possible from a velocity-command signal vc = [2; 0] .For coordinate transformation (8), choose N =[0 , 0; 0 , 0; −1, 0; 0 , 1] , which satisfies (9). The definitions in (21b) give Aη = 02, Bη = Cη = diag {− 1, 1} and 
+
+Dη = 0 2. Thus, σ1 = σ2 = 1 and Eη = CAB = I2,verifying (25). Condition (24) can be directly verified. For controller (13) with measurement (56a), choose 
+
+Ds = 1 .0, D B = 3 .0, k α = 1 .0, k L = 2 .0, n L = 15 ,
+
+(101a) 
+
+[AL]q+1 ,: =
+
+
+
+cos 2πq nL
+
+, sin 2πq nL
+
+
+
+, c A = cos 2πnL
+
+(101b) for q = 0 , . . . , n L − 1. The parameters fulfill the requirement that D < D s ≤ min {Do/2, D B }, and AL is a normalized independent positive-spanning matrix with spanning coeffi-cient cA. Using the method in [55] gives a numerical estimate 
+
+Lρ = 3 .2 of the Lipschitz constant. For output-feedback velocity-regulation controller (22), we choose L = [−1, −0.5; −0.5, 1] . The eigenvalues of the resulting Aη − LC η are −1 ± 0.5i , verifying (23a). For ¯vc = 2 
+
+and ¯vdc = 0 , choose γ = 1 /32 , which satisfies (28) with 
+
+Lρ = 3 .2. The definitions in (23) give K = diag(32 , −32) 
+
+and T = 32 I2. Then, Aη + Bη K = −32 I2, verifying (23f). The initial conditions are x(0) = [0; 2; 0; 0] and z(0) = [0; −2] , and the simulation step size is 0.05s .For Setup 1, Figure 6 shows that the output trajectory 
+
+y(t) satisfies condition (55) defining the control objective, despite the presence of moving obstacles. Figure 7 visualizes the sets of velocity-reference inputs defined by the proposed constraints (13c) and the standard constraints (20), showing that the shape of our constructed set changes “more gradually” across the displayed time instants. Figure 8 shows the mini-mum distance d(y, t ), control input u, and observation error 
+
+η − ˆη for Setups 1 and 2. In Setup 2, the minimum distance may drop below the enlarged safety distance Ds, but it remains above the prescribed safety distance D, thereby ensuring the safety property in (55). The control input and observation error remain bounded in both setups. 
+
+B. Experiment 
+
+An indoor quadrotor experiment was conducted to study safety in a horizontal plane with several obstacles. The plat-form is a DJI Matrice 4T. Measured obstacle distances are obtained via the DJI Mobile SDK, while velocity control is provided through the DJI Payload SDK (PSDK). The onboard estimator and built-in velocity controller realize the inner-loop mapping from v∗ to v = ˙ y; thus, the reduced-order observer (22a)–(22b) and velocity-regulation controller (22c) are not implemented. Using MATLAB System Identification Toolbox, we identify a dynamical model from v∗ to v:
+
+˙η′ = A′η′ + B′v∗, v = C′η′, (102) where η′ ∈ R3 is the state of the identified model, and                                         
+
+> A′=
+> −1.569 0.624 0.548
+> −0.586 −0.977 −0.221 0.124 0.957 0.304
+> ,(103a)
+> B′=
+> 1.533 −1.863
+> −2.113 −0.544 2.117 0.020
+> ,C′T=
+> −0.091 −0.828
+> −0.404 −0.104 0.073 −0.129
+> .(103b) 14 IEEE TRANSACTIONS ON AUTOMATIC CONTROL
+> Fig. 6. Quadrotor navigation among moving obstacles. The blue curve shows the position trajectory y(t). The cyan regions represent the areas scanned by the sensor. The orange regions represent the regularized obstacle measurements, with boundaries given by {y+rL(F, l )l:|l|= 1 }.
+> Fig. 7. Comparison of sets of velocity-reference inputs at t∈ { 0,9,18 ,27 ,36 }s. The cyan regions with dashed boundaries and the orange regions with solid boundaries are defined by the standard constraints and the proposed constraints (13c) , respectively.
+> Fig. 8. Minimum distance between quadrotor and obstacles, control input, and observation error.
+
+We design a controller to achieve the control objective (55) with D = 0 .6 m. Additionally, it is desired that the velocity ˙y
+
+deviates as little as possible from the velocity-command signal 
+
+vc, which guides the quadrotor along a square path with a side length of 3 m. For the safety-critical controller (13), choose 
+
+Ds = 0 .9, D B = 60 , k α = 0 .75 , k L = 4 .5, n L = 37 
+
+(104) with AL and cA defined in (101b). Figure 9 shows the position trajectory y(t) when the quadrotor follows the prescribed path while maintaining the safety distance D from the obstacles. The circles around the quadrotor indicate D and the enlarged safety distance 
+
+Ds. As shown in Figure 10, the minimum distance to all obstacles remains larger than D throughout the experiment. These results verify that the control objective (55) is achieved. 
+
+> Fig. 9. Indoor quadrotor navigation among obstacles.
+
+VI. C ONCLUSIONS 
+
+This paper has addressed the problem of safety-critical output-feedback control of mobile robots with finite-range, set-valued obstacle measurements. The fundamental challenges arise from the potential violation of constraint qualification conditions for the safety constraints constructed directly from set-valued obstacle measurements, as well as the interaction between the safety-critical output and unmeasured internal dynamics. To address the challenges, we have developed a new qualification-enforcing constraint-construction technique that ensures the feasibility and Lipschitz continuity of the resulting QP-based safety-critical controller. We have developed a new safety-oriented, convolution-based small-gain synthesis that preserves the fading-memory effects of subsystem inputs. Our WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 15 
+
+> Fig. 10. Minimum distance between quadrotor and obstacles.
+
+main result establishes the safety of the closed-loop system under suitable initial conditions, while providing robustness guarantees against moving obstacles, external disturbances, and measurement errors. This result would provide a foun-dation for further investigating safety-critical control of more general dynamical systems with set-valued output feedback. 
+
+APPENDIX IPROOF OF THE PROPOSITIONS 
+
+A. Proof of Proposition 1 
+
+The controllability and observability can be proved by contradiction. Suppose that (N T AN, N T B) is not control-lable. Then, by the Popov-Belevitch-Hautus (PBH) test for controllability [41, Theorem 12.3], there exist a nonzero vector 
+
+ξ ∈ Cnx−ny and a scalar λ ∈ C such that 
+
+ξT [N T AN − λI, N T B] = 0 . (105) Let p = N ξ . Since N T N = I, we have p̸ = 0 . Moreover, 
+
+pT [A − λI, B ] = ξT N T [( A − λI )  C†C + N N T  , B ]= ξT N T [( A − λI )N N T , B ] = 0 , (106) where we used C†C + N N T = I (due to the full-row-rank property of C and (9)) for the first equality, used AC T = 0 
+
+in Assumption 2 and CN = 0 in (9) for the second equality, and used N T N = I and (105) for the last equality. Note that (106) contradicts the controllability of (A, B ). There-fore, (N T AN, N T B) is controllable. The observability of 
+
+(N T AN, CAN ) can be verified similarly by the PBH test for observability [41, Theorem 15.9]. 
+
+B. Proof of Proposition 2 
+
+(a) Feasibility. From (13d), ρs(F) = ρs(M(y)) is defined for all y ∈ Rny . Moreover, (13e) gives bL(M(y)) ≥ 0 for all 
+
+y ∈ Rny . Hence, ν = ρs(M(y)) is a feasible point of the QP (13) for all y ∈ Rny . Uniqueness follows from the projection theorem [54, Proposition B.11]. 
+
+(b) Boundedness and Lipschitz continuity. For any i̸ = j,the definition (14) implies 
+
+di(y) + dj (y) = |y − o∗ 
+
+> i
+
+(y)| + |y − o∗ 
+
+> j
+
+(y)|≥ | o∗ 
+
+> i
+
+(y) − o∗ 
+
+> j
+
+(y)| ≥ Do ≥ 2Ds, (107) where o∗ 
+
+> i
+
+(y) denotes the closest point in Oi to y, condition (6) is used for the second inequality, and condition Ds ≤
+
+Do/2 given below (13h) is used for the last inequality. For 
+
+y ∈ ∁O, property (107) ensures that at most one of di(y),with i = 1, . . . , n o, is less than Ds. If such an obstacle exists, with its index denoted by ¯
+
+i, the definition of ρs in (13d) gives ρs(M(y)) = kα∇d¯
+
+> i
+
+(y)[ Ds − d¯
+
+> i
+
+(y)] +. Otherwise, 
+
+ρs(M(y)) = 0 . Hence, we have 
+
+ρs(M(y)) = kαnoX
+
+> i=1
+
+∇di(y)[ Ds − di(y)] + (108) for y ∈ ∁O. Based on the discussion above (108), using the definition of d(y) in (14), we have 
+
+|ρs(M(y)) | ≤ kα[Ds − d(y)] + (109) for y ∈ ∁O. For any y ∈ ∁O and vc ∈ Rny , the projection theorem [54, Proposition B.11] gives 
+
+|ρ(M(y), v c) − ρ(M(y), 0) | ≤ | vc|, (110a) 
+
+|ρ(M(y), 0) | ≤ | ρs(M(y)) |. (110b) Applying the triangle inequality [49, Theorem 3.3] to (110a), and using (109) and (110b), we obtain (16). We next prove the Lipschitz continuity property (17). Let 
+
+¯v = argmin 
+
+> ν′∈Rny
+
+|ν′ − (vc − ρs(M(y))) |2, (111a) s.t. ALν′ ≤ bL(M(y)) . (111b) Clearly, ν′ = 0 is a feasible point of the QP (111), as bL(·) ≥
+
+0. The solution to the QP (13) takes the form ρ(M(y), v c) = 
+
+ρs(M(y)) + ¯ v, where ¯v is the solution of (111). For the QP (111), let ˘AL ¯v ≤ ˘bL(y) represent the constraints that directly affect the optimal solution. Condition (ii) defining a normalized independent positive-spanning matrix in Notations implies the existence of cAL > 0 such that | ˘ATL ξ| ≥ cAL |ξ|
+
+for all ξ. Then, one can verify that all the conditions required by [43, Theorem 3.1] are satisfied and thus ¯v is Lipschitz with respect to vc − ρs(M(y)) and bL(M(y)) .It remains to show that ρs(M(y)) and bL(M(y)) are Lipschitz in y on {y ∈ Rny : d(y) ≥ D}. On this domain, di(y), ∇di(y), and [Ds − di(y)] + are Lipschitz, and [Ds − di(y)] + ≤ Ds − D. Property (108) then implies that ρs(M(y)) is Lipschitz in y, while property (109) gives 
+
+|ρs(M(y)) | ≤ kα(Ds − D). Moreover, for each fixed unit vector l ∈ Rny , rL(M(y), l ) is Lipschitz in y [6]. Hence, the definition of bL in (13e) and the algebraic properties of Lipschitz functions [48] imply that bL(M(y)) is Lipschitz in 
+
+y. Combining these properties with the Lipschitz continuity established above for the solution of the QP (111) yields property (17). 
+
+(c) Robust safety with respect to the velocity-regulation er-ror. We first establish some properties before proving (19). For any i ∈ { 1, . . . , n o} and any y ∈ Rny satisfying d(y) ≥ D,condition (iii) for a normalized independent positive-spanning matrix in Notations ensures the existence of λj ≥ 0 such that 
+
+−∇ di(y) = X
+
+> j∈J i
+
+λj [AL]Tj, :, X
+
+> j∈J i
+
+λj ≤ c−1 
+
+> A
+
+, (112) where Ji = {j : −[AL]j, :∇di(y) ≥ cA}. Using the definition 16 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+of rL in (13h), we obtain 
+
+rL(M(y), [AL]Tj, :) ≤ r(y, −∇ di(y)) + kL[cA + [ AL]j, :∇di(y)] +
+
+= r(y, −∇ di(y)) ≤ di(y), j ∈ J i, (113) where the first inequality follows by choosing l′ = −∇ di(y)
+
+in (13h) and using the definition of Ji to make the term [cA +[AL]j, :∇di(y)] + zero, while the second follows from (5b). When di(y) ≤ Ds, direct calculation yields 
+
+kα(rL(M(y), [AL]Tj, :) − Ds) − [AL]j, :ρs(M(y)) 
+
+≤ kα(1 + [ AL]j, :∇di(y))( di(y) − Ds) ≤ 0, j ∈ J i, (114) where we used (107), (108), and (113) for the first inequal-ity, and used condition (i) for a normalized independent positive-spanning matrix in Notations for the last inequality. This, together with the definition of bL in (13e), ensures 
+
+[bL(M(y))] j = 0 for all j ∈ J i.Let v∗ be any vector satisfying the constraints (13c). If 
+
+di(y) ≤ Ds, we have 
+
+∇di(y)T v∗ ≥ − X
+
+> j∈J i
+
+λj ([ AL]j, :ρs(M(y)) + [ bL(M(y))] j )= ∇di(y)T ρs(M(y)) = −kα(di(y) − Ds),
+
+(115) by using (112) and (13c) for the first inequality, using 
+
+[bL(M(y))] j = 0 and (112) for the first equality, and using (107) and (108) for the last equality. If di(y) > D s, we have 
+
+∇di(y)T v∗ ≥ − X
+
+> j∈J i
+
+λj ([ AL]j, :ρs(M(y)) + [ bL(M(y))] j )
+
+≥ − kα(di(y) − Ds) X
+
+> j∈J i
+
+λj ≥ − kα
+
+cA
+
+(di(y) − Ds), (116) where the first inequality follows from (112) and (13c), and the last from (112). Recall the definition of bL in (13e). The second inequality in (116) follows from 
+
+[AL]j, :ρs(M(y)) + [ bL(M(y))] j
+
+≤ max {| ρs(M(y)) |, k α(di(y) − Ds)}≤ kα(di(y) − Ds), j ∈ J i, (117) where the first inequality follows from (113) and |[AL]j, :| = 1 ,and the last from (107) and (109). To establish robust safety with respect to the velocity-regulation error ˜v, we combine inequalities (115) and (116) and use the fact |∇ di(y)| = 1 for y ∈ ∁O. We obtain 
+
+∇di(y)T (v∗ + ˜ v) ≥ − kα(di(y) − Ds) − | ˜v|, (118a) 
+
+∇di(y)T (v∗ + ˜ v) ≥ − kα
+
+cA
+
+(di(y) − Ds) − | ˜v| (118b) for di(y) ≤ Ds and di(y) > D s, respectively. Let pi = Ds −
+
+di(y) for i = 1 , . . . , n o. Property (118), together with the y-subsystem (10a), gives 
+
+˙pi(t) ≤ − αp(pi(t)) + |˜v(t)|, α p(s) = 
+
+(
+
+kαs, s ≥ 0, 
+
+> kα
+> cA
+
+s, s < 0,
+
+(119) for all t on any time interval over which pj (t) ≤ Ds − D
+
+for all j = 1 , . . . , n o. Then, integrating (119) from 0 to t and substituting pi(t) = Ds − di(y(t)) into the resulting estimate, we obtain (19) whenever di(y(0)) ≥ Ds.
+
+C. Proof of Proposition 3 
+
+1) Minimum phase and right invertibility. We first show that 
+
+(Aη , B η , C η , D η ) defined in (21b) satisfies a minimum-phase and right-invertibility condition analogous to (24), namely, 
+
+rank 
+
+sI − Aη Bη
+
+Cη −Dη
+
+
+
+= nx, ∀s ∈ ¯C+. (120) Under Assumption 2, applying the coordinate transforma-tion (8) with a nonsingular [C; N T ], and performing elemen-tary row operations, we have 
+
+rank 
+
+sI − A BC 0
+
+
+
+= rank 
+
+
+
+C 0
+
+N T 00 Iny
+
+sI − A BC 0
+
+  C† N 00 0 Inu
+
+
+
+= rank 
+
+
+
+sI −CAN CB 
+
+0 sI − N T AN N T BI 0 0
+
+
+
+= rank 
+
+
+
+0 −CAN CB 
+
+0 sI − N T AN N T BI 0 0
+
+
+
+= ny + rank 
+
+sI − N T AN N T BCAN −CB 
+
+
+
+= ny + rank 
+
+sI − Aη Bη
+
+Cη −Dη
+
+
+
+, (121) for all s ∈ ¯C+, where the third equality follows by subtracting 
+
+s times the last block row from the first block row, and the last equality uses (21b). Therefore, under condition (24), property (121) gives (120), which establishes the minimum-phase property of the η-subsystem (21) and guarantees the right invertibility of the matrix [sI − Aη , B η ; Cη , −Dη ] for all 
+
+s ∈ ¯C+.
+
+2) Existence of L, K, and T satisfying condition (23) . The existence of L satisfying (23a) is guaranteed by [41, Theorem 16.9], as Proposition 1 ensures the observability of (Aη , C η )
+
+under Assumption 2. Moreover, since Eη has full row rank, 
+
+K and T in (23b) and (23c) are defined for any K0 satisfying (23f). Let Pη = Inu − E† 
+
+> η
+
+Eη and A0 = Aη − Bη E† 
+
+> η
+
+Fη .Condition (23f) can be satisfied if A0 +Bη Pη K0 ∈ H. By [41, Theorem 14.5], it therefore suffices to prove the stabilizability of (A0, B η Pη ).Before proving the stabilizability of (A0, B η Pη ), we es-tablish the following facts. Under Assumption 2, with N
+
+satisfying condition (9), we have A = AN N T . Using this identity and the definitions of Aη , Bη , and Cη in (21b), we obtain 
+
+Cη Akη Bη = CAN (N T AN )kN T B
+
+= C(AN N T )k+1 B
+
+= CA k+1 B (122a) WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 17 
+
+for any nonnegative integer k. Recall the definition of σi in (23g). Using the property (122a), we obtain 
+
+[Cη ]i, :Arη Bη = 0 , (122b) for all i = 1 , . . . , n y and all nonnegative integers r < σ i − 1.The definitions of σi and Dη in (23g) and (21b) give [Dη ]i, : =0 for σi ≥ 1, while (s + λ)σi = 1 for σi = 0 . Hence, 
+
+(s + λ)σi [Dη ]i, : = [ Dη ]i, :, (122c) for all i = 1 , . . . , n y and all s ∈ ¯C+.We establish the stabilizability of (A0, B η Pη ) by contradic-tion. In particular, if (A0, B η Pη ) is not stabilizable, then the PBH test [41, Theorem 14.3] gives some s ∈ ¯C+ and a row vector p̸ = 0 such that 
+
+p[sI − A0, B η Pη ] = 0 . (123) We use p to construct a row vector ℓ, which is used to show 
+
+p = 0 under the conditions of this proposition, contradicting 
+
+p̸ = 0 :
+
+ℓ = p −
+
+> ny
+
+X
+
+> i=1
+
+Si(s), (124) where 
+
+Si(s) = 
+
+
+
+0, σi = 0 ,
+
+[q]i[Cη ]i, :
+
+> σi−1
+
+X
+
+> j=0
+
+(Aη + λI )σi−1−j (s + λ)j , σi ≥ 1
+
+(125) for i = 1 , . . . , n y with q = pB η E† 
+
+> η
+
+.We establish the following two properties: (a) ℓB η = pB η Pη + qD η . For i = 1 , . . . , n y satisfying σi ≥
+
+1, direct calculation yields 
+
+Si(s)Bη = [ q]i[Cη ]i, :(Aη + λI )σi−1Bη
+
+= [ q]i[Cη ]i, :Aσi−1 
+
+> η
+
+Bη
+
+= [ q]i[C]i, :Aσi B
+
+= [ q]i[Eη ]i, :
+
+= [ q]i
+
+ [Eη ]i, : − [Dη ]i, :
+
+, (126) where we have used the definition of Si(s) in (125) and the property (122b) for the first equality, the binomial formula [56, Section 3.2.5] and the property (122b) for the second equality, property (122a) with k = σi − 1
+
+for the third equality, the definition of Eη in (23d) for the fourth equality, and the fact that [Dη ]i, : = 0 , which follows from σi ≥ 1 and the definitions in (23g) and (21b), for the last equality. In addition, for i = 1 , . . . , n y satisfying σi = 0 , the definitions of Si(s), Eη , and Dη in (125), (23d), and (21b), respectively, give Si(s) = 0 and [Eη ]i, : = [ Dη ]i, :.Thus, 
+
+Si(s)Bη = 0 = [ q]i
+
+ [Eη ]i, : − [Dη ]i, :
+
+. (127) Recall the definition of ℓ in (124). Combining the prop-erties (126) and (127) and using q = pB η E† 
+
+> η
+
+and Pη =
+
+Inu − E† 
+
+> η
+
+Eη , we have 
+
+ℓB η = pB η −
+
+> ny
+
+X
+
+> i=1
+
+Si(s)Bη = pB η − q(Eη − Dη )= pB η (Inu − E† 
+
+> η
+
+Eη ) + qD η
+
+= pB η Pη + qD η . (128) (b) ℓ(sI − Aη ) + Σ ny
+
+> i=1
+
+[q]i(s + λ)σi [Cη ]i, : = p(sI − A0).Specifically, (23e) gives 
+
+[Fη ]i, : = [ Cη ]i, :(Aη + λI )σi . (129) Since sI − Aη = ( s + λ)I − (Aη + λI ), the definition of 
+
+Si(s) in (125) gives 
+
+Si(s)( sI − Aη ) = [ q]i[Cη ]i, :(s + λ)σi
+
+− [q]i[Cη ]i, :(Aη + λI )σi , (130) for all i = 1 , . . . , n y . Using the expression for [Fη ]i, : in (129), we obtain 
+
+Si(s)( sI − Aη ) = [ q]i
+
+ [Cη ]i, :(s + λ)σi − [Fη ]i, :
+
+,
+
+(131) which, together with the definition of ℓ in (124), implies 
+
+ℓ(sI − Aη ) = p(sI − Aη ) −
+
+> ny
+
+X
+
+> i=1
+
+[q]i(( s + λ)σi [Cη ]i, :
+
+− [Fη ]i, :)= p(sI − Aη ) −
+
+> ny
+
+X
+
+> i=1
+
+[q]i(s + λ)σi [Cη ]i, : + qF η . (132) Then, using q = pB η E† 
+
+> η
+
+and A0 = Aη − Bη E† 
+
+> η
+
+Fη , we obtain 
+
+ℓ(sI − Aη ) + 
+
+> ny
+
+X
+
+> i=1
+
+[q]i(s + λ)σi [Cη ]i, :
+
+= p(sI − Aη ) + qF η
+
+= p(sI − Aη + Bη E† 
+
+> η
+
+Fη ) = p(sI − A0). (133) Based on properties (128) and (133), we have 
+
+[ℓ, [q]1(s + λ)σ1 , . . . , [q]ny (s + λ)σny ][ sI − Aη , B η ; Cη , −Dη ]= [ ℓ(sI − Aη ) + 
+
+> ny
+
+X
+
+> i=1
+
+[q]i(s + λ)σi [Cη ]i, :, ℓB η − qD η ]= [ p(sI − A0), pB η Pη ] = 0 , (134) where the first equality uses (122c), the second equality follows from properties (128) and (133), and the last equality holds by (123). By the full-row-rank condition (120), the matrix [sI −
+
+Aη , B η ; Cη , −Dη ] has full row rank. Hence, the row vector 
+
+[ℓ, [q]1(s + λ)σ1 , . . . , [q]ny (s + λ)σny ] in (134) must be zero, giving ℓ = 0 and [q]i(s + λ)σi = 0 for all i = 1 , . . . , n y . Since 
+
+λ > 0 and s ∈ ¯C+, we have s+ λ̸ = 0 , which implies [q]i = 0 
+
+for every i and thus q = 0 . The definition of Si(s) in (125) then gives Si(s) = 0 for all s ∈ ¯C+ and all i = 1 , . . . , n y .Substituting these equalities into (124) gives p = ℓ = 0 ,contradicting p̸ = 0 . Therefore, (A0, B η Pη ) is stabilizable. 18 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+3) Velocity-regulation property (26) . We establish the prop-erty (26) by deriving upper bounds on |[˜ v(t)] i| in the two cases σi ≥ 1 and σi = 0 and combining the resulting upper bounds. To this end, let ˜η = η − ˆη and, for each i = 1 , . . . , n y ,define ei = [ei, 1; . . . ; ei, max {1,σ i}] with ei, 1 = [˜ v]i and 
+
+ei,q = [ Cη ]i, :Aq−1 
+
+> η
+
+η for q = 2 , . . . , σ i.Consider the case σi ≥ 1. Recall the dynamics (10) and the velocity-regulation controller (22). Taking the time derivatives of ei and ˜η and using the definition of σi in (23g), the property 
+
+Cη Akη Bη = CA k+1 B for any nonnegative integer k, the full-row-rank condition (25), the binomial formula [56, Section 3.2.5], and the definitions in (23), we obtain 
+
+ ˙ei
+
+˙˜η
+
+
+
+=
+
+Ai −Ji[Eη K]i, :
+
+0 Aη − LC η
+
+  ei
+
+˜η
+
+
+
++
+
+Bi
+
+0
+
+
+
+[ ˙ v∗]i, (135a) 
+
+[˜ v]i = Ciei (135b) for almost every t ≥ 0, where Ai is the companion matrix whose last-row entries are [Ai]σi,q = −σi!λσi−q+1 /(( q −
+
+1)!( σi − q + 1)!) for q = 1 , . . . , σ i, Bi = [ −1, 0, . . . , 0] T ,
+
+Ci = [1 , 0, . . . , 0] , and Ji = [0 , . . . , 0, 1] T . Here, Eη is defined in (23d), and L is chosen to satisfy (23a). Since λ = ¯σ/γ , defined below (23g), is positive, Ai is Hurwitz. This, together with (23a) and the block triangular structure of the state matrix in (135), ensures that the zero-input response of the joint system decays exponentially. Since neither [ ˙ v∗]i nor ei enters the observation-error dynamics, the zero-state response of [˜ v]i to [ ˙ v∗]i is (CieAi(·)Bi ∗
+
+[ ˙ v∗(·)] i)( t). By the repeated-root solution formula [57, Section 4.2, Eq. (18)], σi ≤ ¯σ, and (26b), we have |CieAitBi| =
+
+e−¯σt/γ Σσi−1 
+
+> q=0
+
+(¯ σt/γ )q /q ! ≤ h(t). Applying the solution for-mula [41, Theorem 5.2], we therefore obtain positive constants 
+
+ai, b i such that 
+
+|[˜ v(t)] i| ≤ aie−bit(|ei(0) | + |˜η(0) |) + ( h(·) ∗ | [ ˙ v∗(·)] i|)( t)
+
+(136) for all t ≥ 0 and all i ∈ { 1, . . . , n y } with σi ≥ 1.Consider the case σi = 0 . The definitions of Eη , Fη , K and 
+
+T in (23), under condition (25), reduce the velocity equation in (21) with the control law (22c) to ei = [˜ v]i = [ Cη ]i, : ˜η.The exponential stability of the ˜η-subsystem in (135) under condition (23a) then yields (136) for suitable ai, b i > 0.Therefore, using the definitions of ei and ˜η to estimate their initial values, stacking (136) over all channels, and applying Minkowski’s integral inequality [58, Theorem 201], we obtain (26) for suitable positive constants c1, c 2.
+
+D. Proof of Proposition 4 
+
+For any (y, t ) satisfying d(y, t ) > D , we show 
+
+|ρs(Mm(y, t )) − ρs(Ma(y, t )) | ≤ max {5kα ¯δm,kα ¯δm + 2 kα(Ds − D)
+
+q¯δm/D } =: κs(¯δm). (137) By (13d), (56b), and (60), we obtain the upper bound 5kα ¯δm
+
+for d(y, t ) ≥ Ds − 2¯δm. For d(y, t ) < D s − 2¯δm, additionally using the convexity and separation of the obstacles in Assump-tion 1' and the projection theorem [54, Proposition B.11(a)], we obtain the upper bound kα ¯δm + 2 kα(Ds − D)p¯δm/D .Moreover, the definition of rL in (13h), the measure-ment model (56b), and the error bound (60) imply that 
+
+|rL(Mm(y, t ), l ) − rL(Ma(y, t ), l )| ≤ ¯δm for any unit vector 
+
+l. Combining this estimate with the definition of bL in (13e), the unit-row condition (i) on AL, and the bound (137) gives 
+
+|bL(Mm(y, t )) − bL(Ma(y, t )) | ≤ √nL(kα ¯δm + κs(¯δm)) .
+
+(138) The Lipschitz continuity of the solution to the QP (13) with respect to ρs and bL, established in the proof of Proposition 2, together with (137) and (138), yields (62). 
+
+APPENDIX II A C ONVOLUTION -B ASED SMALL -G AIN LEMMA 
+
+Consider measurable and locally bounded signals yi :[0 , T ) → R+, i = 1 , 2, with 0 < T ≤ ∞ , satisfying 
+
+yi(t) ≤ Eieλit +
+
+> 2
+
+X
+
+> j=1
+
+(ai,j (·) ∗ yj (·))( t) + ci (139) for all t ∈ [0 , T ), where Ei, c i ≥ 0 and λi < 0 are constants. With the symbol “ ∗” defined in the Notations section, ai,j :
+
+R+ → R+ represents the convolution-based gain from yj to 
+
+yi for i, j = 1 , 2. We make the following assumption. 
+
+Assumption 5: For i, j = 1, 2, the functions ai,j are measurable, and there exists a constant ¯λ < 0 such that R ∞ 
+
+> 0
+
+e−¯λt ai,j (t)d t < ∞.Assumption 5 ensures that the Laplace transform 
+
+Θ( s) = 
+
+Z ∞
+
+> 0
+
+e−st 
+
+a1,1(t) a1,2(t)
+
+a2,1(t) a2,2(t)
+
+
+
+dt (140) is well defined for all s ≥ ¯λ. Note that Θ(0) is the standard gain matrix defined with the interconnection variables taking supremum norms. The following lemma gives an upper bound estimation on [y1(t); y2(t)] .
+
+Lemma 1: Under Assumption 5, if the spectral radius of 
+
+Θ(0) is less than one, i.e., the small-gain condition holds as 
+
+[Θ(0)] 1,1 < 1, [Θ(0)] 2,2 < 1, (141a) 
+
+[Θ(0)] 1,2[Θ(0)] 2,1
+
+(1 − [Θ(0)] 1,1)(1 − [Θ(0)] 2,2) < 1, (141b) then there exists a constant μ satisfying max {λ1, λ 2, ¯λ} <μ < 0 such that 
+
+y1(t)
+
+y2(t)
+
+
+
+≤ [I2 − Θ( μ)] −1
+
+E1
+
+E2
+
+
+
+eμt + [ I2 − Θ(0)] −1
+
+c1
+
+c2
+
+
+
+(142) for t ∈ [0 , T ).
+
+Proof: From the definition of Θ( s) in (140) and As-sumption 5, by [49, Theorem 10.38], we have that Θ( s) is continuous at s = 0 . Thus, there exists a negative constant 
+
+μ > max {λ1, λ 2, ¯λ} such that the spectral radius of Θ( μ) is less than one. Consequently, I2 − Θ( μ) and I2 − Θ(0) are nonsingular, with nonnegative inverses. WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 19 
+
+Let 
+
+Wi(t) = sup  
+
+> 0≤τ≤t
+
+e−μτ [yi(τ ) − [¯ c]i]+, i = 1 , 2, (143a) 
+
+¯c = [ I2 − Θ(0)] −1[c1; c2]. (143b) The local boundedness of yi ensures that Wi(t) is well-defined for t < T . Using (139) and the fact yj ≤ [yj − [¯ c]j ]+ + [¯ c]j ,we obtain 
+
+[yi(τ ) − [¯ c]i]+ ≤ [Eieλiτ +
+
+> 2
+
+X
+
+> j=1
+
+(ai,j (·) ∗ [yj (·) − [¯ c]j ]+)( τ )+
+
+> 2
+
+X
+
+> j=1
+
+[¯ c]j
+
+Z τ
+
+> 0
+
+ai,j (s)d s + ci − [¯ c]i]+
+
+≤ Eieλiτ +
+
+> 2
+
+X
+
+> j=1
+
+(ai,j (·) ∗ [yj (·) − [¯ c]j ]+)( τ ) (144) for 0 ≤ τ < T , where the last inequality is obtained by using R τ 
+
+> 0
+
+ai,j (s)d s ≤ [Θ(0)] i,j obtained from the definition of Θ( s)
+
+in (140) and ¯c = Θ(0)¯ c + [ c1; c2]. Multiplying both sides of (144) by e−μτ , we obtain 
+
+e−μτ [yi(τ ) − [¯ c]i]+
+
+≤ Eie(λi−μ)τ +
+
+> 2
+
+X
+
+> j=1
+
+Wj (t)
+
+Z τ
+
+> 0
+
+e−μs ai,j (s)d s
+
+≤ Ei +
+
+> 2
+
+X
+
+> j=1
+
+[Θ( μ)] i,j Wj (t) (145) for 0 ≤ τ ≤ t < T , where we used the definition of Wi in (143a) for the first inequality, and used λi < μ and (140) for the last inequality. Taking the supremum of both sides of (145) over τ ∈ [0 , t ] gives 
+
+[W1(t); W2(t)] ≤ [E1; E2] + Θ( μ)[ W1(t); W2(t)] 
+
+⇒ [W1(t); W2(t)] ≤ [I2 − Θ( μ)] −1[E1; E2]. (146) This, together with yi(t) ≤ [¯ c]i + eμt Wi(t) and the definition of ¯c, gives (142). The convolution-based small-gain analysis preserves the fading-memory effects of subsystem inputs, and helps evaluate the influence of initial states. 
+
+REFERENCES 
+
+[1] R. Siegwart, I. R. Nourbakhsh, and D. Scaramuzza, Introduction to Autonomous Mobile Robots , 2nd ed. MIT Press, 2011. [2] S. G. Loizou, “The navigation transformation,” IEEE Transactions on Robotics , vol. 33, no. 6, pp. 1516–1523, 2017. [3] I. Cheniouni, S. Berkane, and A. Tayebi, “Safe and quasi-optimal autonomous navigation in environments with convex obstacles,” IEEE Transactions on Automatic Control , vol. 70, no. 3, pp. 1761–1776, 2025. [4] O. Arslan and D. E. Koditschek, “Sensor-based reactive navigation in unknown convex sphere worlds,” The International Journal of Robotics Research , vol. 38, no. 2–3, pp. 196–223, 2019. [5] M. Chen, S. L. Herbert, H. Hu, Y. Pu, J. F. Fisac, S. Bansal, S. Han, and C. J. Tomlin, “FaSTrack: A modular framework for real-time motion planning and guaranteed safe tracking,” IEEE Transactions on Automatic Control , vol. 66, no. 12, pp. 5861–5876, 2021. [6] S. Wu, T. Liu, W. Zhang, J. Ding, Z.-P. Jiang, and T. Chai, “Continuous safety-critical control of mobile robots with set-valued feedback in body-fixed coordinate frame,” IEEE Transactions on Automatic Control ,vol. 71, no. 2, pp. 1405–1412, 2026. [7] P. Fiorini and Z. Shiller, “Motion planning in dynamic environments using velocity obstacles,” International Journal of Robotics Research ,vol. 17, pp. 760–772, 1998. [8] A. D. Ames, X. Xu, J. W. Grizzle, and P. Tabuada, “Control barrier function based quadratic programs for safety critical systems,” IEEE Transactions on Automatic Control , vol. 62, pp. 3861–3876, 2017. [9] R. J. Martins, E. Marinov, M. A. B. Youssef, C. Kyrou, M. Jou-bert, C. Colmagro, V. Gˆ at´ e, C. Turbil, P.-M. Coulon, D. Turover, S. Khadir, M. Giudici, C. Klitis, M. Sorel, and P. Genevet, “Metasurface-enhanced light detection and ranging technology,” Nature Communica-tions , vol. 13, p. 5724, 2022. [10] S. P. Boyd and L. Vandenberghe, Convex Optimization . Cambridge University Press, 2004. [11] P. Mestres, A. Allibhoy, and J. Cort´ es, “Regularity properties of optimization-based controllers,” European Journal of Control , vol. 81, p. 101098, 2025. [12] S. Wu, T. Liu, M. Egerstedt, and Z. P. Jiang, “Quadratic programming for continuous control of safety-critical multiagent systems under un-certainty,” IEEE Transactions on Automatic Control , vol. 68, no. 11, pp. 6664–6679, 2023. [13] M. Maghenem and D. Karaki, “On a strong robust-safety notion for dif-ferential inclusions,” IEEE Transactions on Automatic Control , vol. 69, no. 4, pp. 2237–2248, 2024. [14] A. Ames, S. Coogan, M. Egerstedt, G. Notomista, K. Sreenath, and P. Tabuada, “Control barrier functions: Theory and applications,” in 
+
+Proceedings of the 18th European Control Conference , 2019, pp. 3420– 3431. [15] K. P. Wabersich, A. J. Taylor, J. J. Choi, K. Sreenath, C. J. Tomlin, A. D. Ames, and M. N. Zeilinger, “Data-driven safety filters: Hamilton– Jacobi reachability, control barrier functions, and predictive methods for uncertain systems,” IEEE Control Systems Magazine , vol. 43, no. 5, pp. 137–177, 2023. [16] M. Krstic, “Inverse optimal safety filters,” IEEE Transactions on Auto-matic Control , vol. 69, no. 1, pp. 16–31, 2024. [17] A. D. Ames, J. W. Grizzle, and P. Tabuada, “Control barrier function based quadratic programs with application to adaptive cruise control,” in Proceedings of the 53rd IEEE Conference on Decision and Control .IEEE, 2014, pp. 6271–6278. [18] M. Jankovic, “Robust control barrier functions for constrained stabiliza-tion of nonlinear systems,” Automatica , vol. 96, pp. 359–367, 2018. [19] T. Liu, S. Wu, Z. Liu, and Z.-P. Jiang, Robust Safety-Critical Control: Theory, Application and Experiments . Piscataway, NJ: Wiley-IEEE Press, 2026. [20] S. Paternain, D. E. Koditschek, and A. Ribeiro, “Navigation functions for convex potentials in a space with convex obstacles,” IEEE Transactions on Automatic Control , vol. 63, no. 9, pp. 2944–2959, 2018. [21] H. Farivarnejad, A. S. Lafmejani, and S. Berman, “Local navigation-like functions for safe robot navigation in bounded domains with unknown convex obstacles,” Automatica , vol. 161, p. 111452, 2024. [22] L. Smaili and S. Berkane, “A smooth penalty-based feedback law for reactive obstacle avoidance with convergence guarantees,” Automatica ,vol. 194, p. 113281, 2026. [23] S. G. Loizou and E. D. Rimon, “Mobile robot navigation functions tuned by sensor readings in partially known environments,” IEEE Robotics and Automation Letters , vol. 7, no. 2, pp. 3803–3810, 2022. [24] A. Lin, S. Peng, and S. Bansal, “One filter to deploy them all: Robust safety for quadrupedal navigation in unknown environments,” IEEE Transactions on Robotics , vol. 42, pp. 545–560, 2026. [25] K. Long, Y. Yi, Z. Dai, S. Herbert, J. Cort´ es, and N. Atanasov, “Sensor-based distributionally robust control for safe robot navigation in dynamic environments,” The International Journal of Robotics Research , vol. 45, no. 2, pp. 328–351, 2026. [26] Y. Wang and X. Xu, “Observer-based control barrier functions for safety critical systems,” in Proceedings of 2022 American Control Conference .IEEE, 2022, pp. 709–714. [27] D. R. Agrawal and D. Panagou, “Safe and robust observer-controller synthesis using control barrier functions,” IEEE Control Systems Letters ,vol. 7, pp. 127–132, 2023. [28] T. E. Ogri, M. Qureshi, Z. I. Bell, and R. Kamalapurkar, “Safe output-feedback adaptive optimal control of input-constrained control-affine nonlinear systems,” Automatica , vol. 193, p. 113209, 2026. 20 IEEE TRANSACTIONS ON AUTOMATIC CONTROL 
+
+[29] L. Furieri, B. Guo, A. Martin, and G. Ferrari-Trecate, “Near-optimal design of safe output-feedback controllers from noisy data,” IEEE Transactions on Automatic Control , vol. 68, no. 5, pp. 2699–2714, 2023. [30] B. He and T. Tanaka, “Safety control of uncertain MIMO systems using dynamic output feedback barrier pairs,” IEEE Transactions on Automatic Control , vol. 70, no. 3, pp. 1440–1454, 2025. [31] C. Davis, “Theory of positive linear dependence,” American Journal of Mathematics , vol. 76, pp. 733–746, 1954. [32] S. Wu, T. Liu, J. Ding, Y. Li, T. Chai, and Z.-P. Jiang, “Safe output-feedback control for a class of linear systems with multiple output constraints,” in Proceedings of the 64th IEEE Conference on Decision and Control , 2025, pp. 2138–2145. [33] P. Corke, Robotics, Vision and Control: Fundamental Algorithms in MATLAB , 2nd ed. Springer, 2017, vol. 118. [34] S. Wu, T. Liu, Q. Niu, and Z.-P. Jiang, “Continuous safety control of mobile robots in cluttered environments,” IEEE Robotics and Automa-tion Letters , vol. 7, no. 3, pp. 8012–8019, 2022. [35] C. Li and H. G. Tanner, “Navigation functions with time-varying destination manifolds in star worlds,” IEEE Transactions on Robotics ,vol. 35, no. 1, pp. 35–48, 2019. [36] J. E. Marsden and T. S. Ratiu, Introduction to mechanics and symmetry: a basic exposition of classical mechanical systems . New York: Springer, 1999. [37] S. Wilson, P. Glotfelter, L. Wang, S. Mayya, G. Notomista, M. Mote, and M. Egerstedt, “The robotarium: Globally impactful opportunities, challenges, and lessons learned in remote-access, distributed control of multirobot systems,” IEEE Control Systems Magazine , vol. 40, pp. 26– 44, 2020. [38] Q. Quan, Introduction to Multicopter Design and Control . Springer, 2017. [39] I. Fantoni and R. Lozano, “Control of nonlinear mechanical systems,” 
+
+European Journal of Control , vol. 7, no. 2-3, pp. 328–348, 2001. [40] C.-T. Chen, Linear System Theory and Design , 3rd ed. Oxford University Press, 1999. [41] J. P. Hespanha, Linear Systems Theory , 2nd ed. Princeton University Press, 2018. [42] A. Isidori, Nonlinear Control Systems . Springer, 1995. [43] W. W. Hager, “Lipschitz continuity for constrained processes,” SIAM Journal on Control and Optimization , vol. 17, pp. 321–338, 1979. [44] J. Huang, Nonlinear Output Regulation: Theory and Applications .Philadelphia, PA: SIAM, 2004. [45] P. L. Falb and W. A. Wolovich, “Decoupling in the design and synthesis of multivariable control systems,” IEEE Transactions on Automatic Control , vol. 12, no. 6, pp. 651–659, 1967. [46] A. Ilchmann and E. P. Ryan, “Universal λ-tracking for nonlinearly-perturbed systems in the presence of noise,” Automatica , vol. 30, no. 2, pp. 337–346, 1994. [47] H. K. Khalil, Nonlinear Systems , 3rd ed. NJ: Prentice-Hall, 2002. [48] S¸ . Cobzas ¸, R. Miculescu, and A. Nicolae, Lipschitz Functions . Springer, 2019. [49] T. M. Apostol, Mathematical Analysis , 2nd ed. Addison-Wesley, 1974. [50] Z.-P. Jiang, A. R. Teel, and L. Praly, “Small-gain theorem for ISS sys-tems and applications,” Mathematics of Control, Signals, and Systems ,vol. 7, pp. 95–120, 1994. [51] J. K. Hale, Ordinary Differential Equations , 2nd ed. Malabar, FL: Krieger, 1980. [52] A. F. Filippov, Differential Equations with Discontinuous Righthand Sides , F. M. Arscott, Ed. Kluwer Academic Publishers, 1988. [53] R. T. Rockafellar and R. J.-B. Wets, Variational Analysis . Springer, 1998. [54] D. P. Bertsekas, Nonlinear Programming , 2nd ed. Athena Scientific, 1999. [55] G. R. Wood and B. P. Zhang, “Estimation of the Lipschitz constant of a function,” Journal of Global Optimization , vol. 8, pp. 91–103, 1996. [56] R. A. Horn and C. R. Johnson, Matrix Analysis , 2nd ed. Cambridge University Press, 2012. [57] W. E. Boyce and R. C. DiPrima, Elementary Differential Equations and Boundary Value Problems , 10th ed. John Wiley & Sons, 2012. [58] G. H. Hardy, J. E. Littlewood, and G. P´ olya, Inequalities . Cambridge University Press, 1934. 
+
+Si Wu received his Ph.D. from Northeastern University, Shenyang, China, in 2025, where he currently serves as a Postdoctoral Fellow and an Associate Research Fellow. His research in-terest focuses on nonlinear control theory and applications to vehicles and robotic systems. He was a leading team member winning the IMAV 2019 outdoor competition. 
+
+Tengfei Liu received his Ph.D. from the Aus-tralian National University, Canberra, Australia, in 2011. From 2011 to 2013, he was a Postdoc-toral Fellow with a faculty fellowship at the Poly-technic Institute of New York University. Since 2014, he has been a faculty member at North-eastern University, China, where he is currently a full professor. His research interests focus on the stability and control of interconnected nonlin-ear systems. He serves as an Associate Editor for IEEE Transactions on Automatic Control. 
+
+Jinliang Ding received the bachelor’s, master’s, and Ph.D. degrees in control theory and con-trol engineering from Northeastern University, Shenyang, China, in 2001, 2004, and 2012, re-spectively. He is currently a professor with the State Key Laboratory of Synthetical Automation for Process Industries, Northeastern University. He has authored or co-authored more than 300 refereed journal papers and refereed papers at international conferences. He has also invented or co-invented more than 50 patents. His re-search interests include modeling, plant-wide control and optimization for complex industrial systems, machine learning, industrial artificial intelligence, and computational intelligence and applications. Dr. Ding was a recipient of the Young Scholars Science and Technol-ogy Award of China in 2016, the National Science Fund for Distinguished Young Scholars in 2015, and the National Technological Invention Award in 2013. One of his articles published in Control Engineering Practice was selected for the Best Paper Award from 2011 to 2013. He has served as an Associate Editor of IEEE Transactions on Evolutionary Computation, IEEE Transactions on Emerging Topics in Computational Intelligence, and IEEE Transactions on Circuits and Systems II: Express Briefs. 
+
+Yuzhe Li received the B.S. degree in mechanics from Peking University, Beijing, China, in 2011, and the Ph.D. degree in electronic and computer engineering from the Hong Kong University of Science and Technology, Hong Kong, in 2015. He is currently a Professor with the State Key Laboratory of Synthetical Automation for Process Industries, Northeastern University, Shenyang, China. From June 2013 to August 2013, he was a Visiting Scholar with the Uni-versity of Newcastle, Callaghan, NSW, Australia. From September 2015 to September 2017, he was a Postdoctoral Fellow with the Department of Electrical and Computer Engineering, University of Alberta, Edmonton, AB, Canada. His research interests include networked control systems, cyber-physical systems security, and state estimation. WU et al. : SAFETY-CRITICAL OUTPUT-FEEDBACK CONTROL OF MOBILE ROBOTS WITH FINITE-RANGE, SET-VALUED OBSTACLE MEASUREMENTS 21 
+
+Tianyou Chai received the Ph.D. degree in con-trol theory and engineering from Northeastern University in 1985, where he became a Pro-fessor in 1988. He is the Founder and Director of the Center of Automation, which became a National Engineering and Technology Research Center and a State Key Laboratory. He has served as Director of Department of Information Science of National Natural Science Foundation of China from 2010 to 2018. His current research interests include modeling, control, optimization and integrated automation and intelligence of complex industrial pro-cesses. His paper titled Hybrid intelligent control for optimal operation of shaft furnace roasting process was selected as one of three best papers for the Control Engineering Practice Paper Prize for 2011-2013. For his con-tributions, he has won 5 prestigious awards of National Natural Science, National Science and Technology Progress and National Technological Innovation, the 2007 Industry Award for Excellence in Transitional Con-trol Research from IEEE Multiple-Conference on Systems and Control, and the 2017 Wook Hyun Kwon Education Award from Asian Control Association. He is a Member of Chinese Academy of Engineering, IFAC Fellow and IEEE Fellow. 
+
+Zhong-Ping Jiang received the M.Sc. degree in statistics from the University of Paris XI, France, in 1989, and the Ph.D. degree in auto-matic control and mathematics from the Ecole des Mines de Paris, France, in 1993. Cur-rently, he is an Institute Professor at the Tan-don School of Engineering, New York Univer-sity. His main research interests include stabil-ity theory, robust/adaptive/distributed nonlinear control, learning-based control and their applica-tions to information, mechanical, transportation and biological systems. He has served as Deputy Editor-in-Chief, Senior Editor and Associate Editor for numerous journals. Prof. Jiang is a Fellow of IEEE, IFAC, CAA, AAIA and AAAS and is among the Clarivate Analytics Highly Cited Researchers and World’s Top 2% Highly Cited Scientists by Stanford. He is elected to the Academia Europaea (Academy of Europe) in 2021 and to the European Academy of Sciences and Arts in 2023 and, in 2022, he received the Excellence in Research Award from NYU Tandon School of Engineering.

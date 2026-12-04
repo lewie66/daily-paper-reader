@@ -1,0 +1,330 @@
+Title: Guidance and Navigation Control of Unmanned Surface Vehicle
+
+URL Source: https://arxiv.org/pdf/2611.37072v1
+
+Published Time: Mon, 30 Nov 2026 04:36:08 GMT
+
+Number of Pages: 7
+
+Markdown Content:
+> Proceedings of the ASME 2026 International Mechanical Engineering Congress and Exposition IMECE2026 September 03–05, 2026, Chennai, India
+
+# IMECE2026-188997 
+
+GUIDANCE AND NAVIGATION CONTROL OF UNMANNED SURFACE VEHICLE 
+
+> Ninad D. Joshi 1, Ashisranjan Pradhan 1, Chandrakiran Nakka 1, Himabindu Allaka 1, Ashok Kumar Pandey 1
+> 1Department of Mechanical and Aerospace Engineering, IIT Hyderabad
+> ABSTRACT
+
+This study presents the modeling, control design, and simula-tion of a simplified 3-DOF Unmanned Surface Vehicle (USV) for guided autonomous waypoint-based navigation in the horizontal plane. A maneuvering model consisting of surge, sway, and yaw dynamics with linear damping and simplified disturbance repre-sentation is developed. A complete control framework is imple-mented in Python, including PID surge and heading control with Line of Sight (LOS) guidance for trajectory tracking. In addition, a Neural Network (NN)-based control approximation trained on PID-generated data and a Hybrid Fuzzy–PID controller are im-plemented. Thruster allocation with actuator constraints is con-sidered for realistic operation. Simulation results demonstrate satisfactory waypoint tracking with low steady-state error and limited cross-track deviation under the given conditions. A com-parative analysis shows that the NN-based and Fuzzy–PID ap-proaches show smoother control response within the simulation framework, indicating their potential for preliminary evaluation in autonomous marine navigation.     
+
+> Keywords: Autonomous Operations, Machine Learning, Modeling, Robotics, Vessel Design NOMENCLATURE
+
+Roman letters 
+
+𝑢 , 𝑣 , 𝑟 Surge, Sway [m s −1]
+
+𝑥 ,𝑦 , 𝑧 Global Positions [Meters ] 
+
+𝜓 Heading Angle [Degrees] 
+
+𝑀 Mass+Added Mass Matrix[6 ×6] 
+
+𝐶 (𝜈 ) Coriolis Matrix[6 ×6] 
+
+𝐷 (𝜈 ) Hydrodynamic Damping Matrix[6 ×6] 
+
+𝜏 Control Forces and Moments Vector 
+
+𝜏 𝑑 Disturbances Vector 
+
+𝜙, 𝜃 Roll and Pitch Angles [rad] 
+
+𝜓 𝑑 Desired Heading Angle [rad] 
+
+𝑤 Heave Velocity [m s −1]
+
+𝑝, 𝑞 Roll, Yaw Rate and Pitch Rates [rad s −1]
+
+𝜂 Position and Orientation Vector 
+
+𝜈 Velocity Vector 
+
+𝑒 𝜓 Heading Error [rad] 
+
+𝑒 𝑐𝑡 Cross-Track Error [m] 
+
+𝑑 𝑤 𝑝 , 𝑑 𝑥 , 𝑑 𝑦 Distance and Relative Position to Waypoint [m] 
+
+𝑃 𝑖 Waypoint Coordinates (i to n) 
+
+𝜏 𝑠𝑢𝑟 𝑔𝑒 Surge Force [N] 
+
+𝜏 𝑦𝑎𝑤 Yaw Moment [Nm] 
+
+𝑋, 𝑌 , ˆ𝑌 Input, Output, and Predicted Vectors 
+
+𝑊 (𝑙 ) , 𝑏 (𝑙 ) Weights and Biases of Layer 𝑙 𝐿, 𝑁 Loss Function and Number of Samples 
+
+𝑒, ̇ 𝑒 error, change error 
+
+𝐾 𝑝 , 𝐾 𝑖 , 𝐾 𝑑 PID Gains 
+
+𝐾 𝜓 , 𝐾 𝑟 Heading and Yaw Damping Gains 
+
+𝜏 𝑁 𝑁 Neural Network Control Output 
+
+𝑑 Gaussian Disturbance 
+
+𝑡 Simulation Time [s] 
+
+> 1. INTRODUCTION
+
+Autonomous marine vehicles have gained significant atten-tion in recent years due to their wide range of applications, in-cluding environmental monitoring, weather observation, seabed surveys, and various defense applications. Among these, accurate trajectory tracking is essential for ensuring the safe and efficient operation of unmanned surface vehicles (USVs). In this con-text, the present study proposes a comprehensive framework for the design and implementation of multiple control strategies, in-cluding Proportional-Integral-Derivative (PID), Neural Network (NN, and Hybrid Fuzzy–PID controllers. For USVs, when the Froude number exceeds approximately 0.4, wave-making effects introduce significant nonlinearities in the hydrodynamic response. This necessitates the design of ro-bust and reliable feedback control systems. However, due to the inherent underactuation of USVs, which are not equipped to con-trol all six DOF, reduced-order models are commonly adopted. In this work, the system is therefore modeled using longitudinal three-DOF dynamics, and the control algorithm is formulated based on a maneuvering model [1], [2]. Fan et al. [3]. proposed a fuzzy self-adaptive PID controller for USV course control to improve heading regulation under non-1 Copyright ©2026 by ASME linear and disturbance-prone marine conditions. The study first developed a 3-DOF planar motion model of the USV and vali-dated it using turning test data. A fuzzy inference mechanism was then used to tune the PID gains online based on the heading error and its rate of change. Their simulation results showed that the proposed controller achieved faster settling, lower over-shoot, and better disturbance rejection than a conventional PID controller, particularly in the presence of wind, wave, and current disturbances. This work highlights the practical advantage of combining the simplicity of PID with the adaptability of fuzzy logic for marine vehicle heading control. Li et al [4] proposed a BP neural network–based self-tuning PID controller for multi-USV leader–follower formation control. The method uses a dual-channel structure to adapt the PID gains online for speed and heading regulation, allowing follower vessels to maintain the desired relative distance and angle with respect to the leader. Simulation results showed that the proposed con-troller could successfully achieve and maintain the desired forma-tion without manual retuning of PID gains. However, the study also noted that although the BPNN-PID approach reduces tun-ing effort, it requires longer training time and may show weaker formation stability compared to a well-tuned conventional PID controller. Overall, the work demonstrates the potential of in-telligent adaptive tuning for cooperative USV control, while also highlighting the need for further robustness improvement. Zhan et al.[5] (2025) proposed a robust heading control framework for unmanned surface vessels based on a Variable-Universe Fuzzy PID controller integrated with an improved Smith Predictor. The variable-universe mechanism dynamically adjusts the fuzzy domain according to the tracking error and error rate, improving adaptability and control precision under nonlinear and time varying conditions. A hybrid BAS-HSA-GA optimization algorithm was employed to tune controller parameters automat-ically. Simulation and experimental results demonstrated en-hanced disturbance rejection, reduced steady-state error, and im-proved tracking performance compared with conventional PID and existing fuzzy control methods. Kianejad et al. [6] (2019) investigated the prediction of ship roll added-mass moment of inertia using Computational Fluid Dynamics (CFD) simulations based on a Harmonic Excited Roll Motion (HERM) technique. The study examined the influence of excitation frequency, forward speed, roll angle, appendages, and scale effects on hydrodynamic coefficients. Results showed that the non-dimensional added-mass moment of inertia varied sig-nificantly with operating conditions and could range between 10 and 32 percent of the ship’s roll mass moment of inertia. The au-thors demonstrated that accurate estimation of hydrodynamic pa-rameters improves the reliability of ship motion prediction com-pared with conventional constant-coefficient assumptions. Their work highlights the importance of incorporating realistic hydro-dynamic effects into marine vehicle dynamic models for improved simulation fidelity and future control-system development. We design the control system progressively, starting with classical controllers and then advancing toward more optimal strategies such as Neural Networks and Hybrid Fuzzy-PID con-trol. First, PID controllers are implemented as the baseline approach. A surge-speed PID controller regulates the forward velocity of the USV, ensuring stable propulsion under varying disturbances. Similarly, a heading PID controller regulates the yaw angle 𝜓 , with appropriate wrapping of the heading angle to ensure smooth directional transitions between −𝜋 and 𝜋 .In this study, a simplified USV model is considered to establish the control framework and evaluate the preliminary trajectory-tracking behavior. The present formulation serves as an initial validation step before incorporating more realistic phys-ical and hydrodynamic parameters. Building upon this, a Neural Network (NN) model is trained on error data obtained from the PID controller, and an NN-based control system is developed using this model. Simultaneously, the PID gains ( 𝐾 𝑝 , 𝐾 𝑖 , 𝐾 𝑑 ) are adjusted according to fuzzy rules, and using this approach a hybrid control model is implemented. To evaluate and compare the performance and reliability of the various control algorithms, the time histories of the surge, sway and yaw responses were analyzed. These responses provide insights into tracking accuracy, transient behavior, and stability characteristics under different control strategies. 
+
+> 2. MATHEMATICAL MODEL
+
+The mathematical model used in this study is based on the formulation proposed by Thor I. Fossen [1], and is described as follows: 
+
+> 2.1. Kinematic Model
+
+The position and orientation of the USV in the earth-fixed frame are represented by the vector 
+
+𝜼 =[︁ 𝑥 𝑦 𝜓 ]︁ ⊤ (1) where 𝑥 and 𝑦 denote the position of the vessel and 𝜓 repre-sents the yaw angle. The body-fixed velocity vector is defined as 
+
+𝝂 =[︁ 𝑢 𝑣 𝑟 ]︁ ⊤ (2) where 𝑢 , 𝑣 , and 𝑟 denote surge velocity, sway velocity, and yaw rate respectively. The kinematic relationship between the earth-fixed and body-fixed frames is given by ̇
+
+𝜼 = 𝑅 (𝜓 ) 𝝂 (3) where 𝑅 (𝜓 ) is the rotation matrix defined as 
+
+𝑅 (𝜓 ) =
+
+⎡⎢⎢⎢⎢⎣
+
+cos 𝜓 − sin 𝜓 0sin 𝜓 cos 𝜓 00 0 1
+
+⎤⎥⎥⎥⎥⎦
+
+(4) The rotation matrix converts the body-fixed velocities (𝑢, 𝑣 )
+
+into global-frame velocities (̇𝑥, ̇ 𝑦 ).
+
+> 2.2. Dynamic Model
+
+The dynamic behavior of the USV in the body-fixed frame can be expressed as 
+
+𝑀 ̇ 𝝂 + 𝐶 (𝝂 ) 𝝂 + 𝐷 (𝝂 ) 𝝂 + 𝑔 (𝜼 ) = 𝝉 + 𝝉 𝑑 (5) 2 Copyright ©2026 by ASME For the present study, a simplified dynamic model of the USV is considered for preliminary evaluation and comparison of controller performance under basic motion conditions. The for-mulation is limited to three degrees of freedom, including surge, sway, and yaw, while higher-order motions are neglected. Only the rigid-body mass and inertia terms are retained in the system model, and added mass effects are neglected. The Coriolis and centripetal matrix 𝐶 (𝝂 ), the restoring force vector 𝑔 (𝜼 ) are not included for computational simplicity. A linear hydrodynamic damping term is retained to represent basic dissipative effects, while higher-order nonlinear hydrodynamic effects and actuator dynamics are not considered.Environmental disturbances are rep-resented as additive stochastic inputs to emulate uncertainty in a simplified manner. Therefore, the adopted model is intended for initial controller validation rather than high-fidelity dynamic representation. Below are the principal characteristics of the USV used in the study:             
+
+> TABLE 1: Principal characteristics of the USV
+> Parameter Symbol Value
+> Mass 𝑚 300 kg Yaw moment of inertia 𝐼 𝑧 200 kg ·m2
+> Linear damping matrix 𝐷 diag (50 ,80 ,100 )
+> 2.3. State-Space Representation
+
+For control design, the nonlinear system is linearized around a constant cruising speed 𝑢 0. The resulting reduced-order model can be expressed in state-space form as ̇
+
+𝑥 = 𝐴𝑥 + 𝐵𝑢 (6) 
+
+𝑦 = 𝐶𝑥 (7) The system state vector is defined as 
+
+𝑥 = [ 𝑢, 𝑣, 𝑟, 𝑥, 𝑦, 𝜓 ]⊤ (8) This state-space representation provides a convenient frame-work for controller design and system analysis. 
+
+> 3. CONTROLLER DESIGNS
+
+The objective of the control system is to ensure accurate trajectory tracking of the unmanned surface vehicle (USV). The controller regulates both the surge velocity and the heading angle of the vehicle to follow a predefined trajectory. Two control loops are considered: 
+
+• Surge speed control 
+
+• Heading control Three control strategies are investigated in this work: a classical PID controller, and a Hybrid Fuzzy–PID controller, a Neural Network based controller. 
+
+> 3.1. PID
+
+A proportional–integral–derivative (PID) controller is used as the baseline control strategy. The control input is computed based on the tracking error between the desired reference signal and the measured output. The tracking error is defined as 
+
+𝑒 (𝑡 ) = 𝑟 (𝑡 ) − 𝑦 (𝑡 ) (9) where 𝑟 (𝑡 ) is the desired reference trajectory and 𝑦 (𝑡 ) is the measured output of the system. The PID control law is given by 
+
+𝑢 (𝑡 ) = 𝐾 𝑝 𝑒 (𝑡 ) + 𝐾 𝑖 
+
+∫
+
+𝑒 (𝑡 )𝑑𝑡 + 𝐾 𝑑 
+
+𝑑𝑒 (𝑡 )
+
+𝑑𝑡 (10) Two PID controllers are implemented in the system. The first PID controller regulates the surge velocity of the USV, while the second controller regulates the heading angle. The appropriate tuning of the gains 𝐾 𝑝 , 𝐾 𝑖 , and 𝐾 𝑑 is performed to achieve stable and accurate trajectory tracking. 
+
+> 3.2. Hybrid Fuzzy-PID
+
+In order to improve the robustness of the control system under disturbances and nonlinear dynamics, a hybrid Fuzzy–PID controller is implemented. In this approach, fuzzy logic is used to adaptively adjust the PID gains based on the system error and the rate of change in error. The classical PID controller computes control input as (10) where 𝑒 (𝑡 ) represents the tracking error. In the proposed hybrid controller, the PID gains (𝐾 𝑝 , 𝐾 𝑖 , 𝐾 𝑑 ) are not fixed but are dynamically adjusted using a fuzzy inference system. The fuzzy controller uses two inputs: 𝑒 ,̇ 𝑒 
+
+Both inputs are represented using five linguistic variables: Negative Big (NB), Negative Small (NS), Zero (ZO), Positive Small (PS), and Positive Big (PB). These membership functions allow the fuzzy system to interpret the magnitude and direction of the tracking error. The fuzzy inference system produces three outputs corre-sponding to the PID gains i.e. 𝐾 𝑝 , 𝐾 𝑖 , 𝐾 𝑑 
+
+A rule-based system is used to adjust the gains depending on the operating condition of the vehicle. For example, when the magnitude of error is large, the fuzzy controller increases the proportional gain to improve the response speed. When the error is small, the controller increases the integral gain to reduce steady-state error. Similarly, the derivative gain is adjusted on the basis of the rate of change of error to improve the system damping. The tuned PID gains are then used to compute the control forces applied to the USV. In the implemented control structure, the controller generates two control inputs: the surge force and the yaw moment. These control inputs are then distributed to the individual thrusters through a simple thruster allocation scheme. By adaptively adjusting the PID gains using fuzzy logic, the hybrid controller provides improved trajectory tracking perfor-mance compared to a fixed-gain PID controller. 
+
+> 3.3. Neural Network Controller
+
+A neural network based controller is developed to learn the nonlinear control law of the unmanned surface vehicle (USV). The neural network maps the system state and path-following errors directly to the required control forces for surge and yaw. 3 Copyright ©2026 by ASME FIGURE 1: Flowchart for Fuzzy-PID Control 
+
+Dataset Generation. To train the neural network controller, a dataset was generated using simulations of the USV dynamic model combined with a PID control strategy. The purpose of this dataset is to capture the relationship between the vehicle state, path-following errors, and the corresponding control actions required to maintain trajectory tracking. The dataset was obtained by running multiple simulations of the USV navigating through a sequence of predefined waypoints. During each simulation step, the system state and corresponding control commands were recorded. 
+
+State Variables Used in the Dataset. At each simulation step, a feature vector representing the state of the system was constructed. The input feature vector consists of 18 variables describing both the vehicle motion and the path-following error. 
+
+Vehicle Pose and Orientation. 
+
+[𝑥, 𝑦, 𝑧, 𝜙, 𝜃, 𝜓 ] (11) 
+
+Vehicle Velocity. 
+
+[𝑢, 𝑣, 𝑤, 𝑝, 𝑞, 𝑟 ] (12) 
+
+Path Following Information. 
+
+[𝜓 𝑑 , 𝑒 𝜓 , 𝑒 𝑐𝑡 , 𝑑 𝑤 𝑝 , 𝑑𝑥 𝑤 𝑝 , 𝑑𝑦 𝑤 𝑝 ] (13) 
+
+3.3.1. Guidance Parameters Desired Heading. Let the coordinates of two consecutive waypoints be 
+
+𝑃 1 = (𝑥 1, 𝑦 1), 𝑃 2 = (𝑥 2, 𝑦 2) (14) 
+
+𝜓 𝑑 = tan −1(︃ 𝑦 2 − 𝑦 1
+
+𝑥 2 − 𝑥 1)︃ (15) 
+
+Heading Error. 
+
+𝑒 𝜓 = 𝜓 𝑑 − 𝜓 (16) To maintain numerical stability the error is normalized as 
+
+−𝜋 ≤ 𝑒 𝜓 ≤ 𝜋 (17) 
+
+Cross-Track Error. 
+
+𝑒 𝑐𝑡 = (𝑥 − 𝑥 1)( 𝑦 2 − 𝑦 1) − ( 𝑦 − 𝑦 1)( 𝑥 2 − 𝑥 1)√︁ 
+
+(𝑥 2 − 𝑥 1)2 + ( 𝑦 2 − 𝑦 1)2 (18) 
+
+Distance to Waypoint. 
+
+𝑑 𝑤 𝑝 =√︂ (𝑥 − 𝑥 𝑤 𝑝 )2 + ( 𝑦 − 𝑦 𝑤 𝑝 )2 (19) 
+
+Relative Waypoint Distances. 
+
+𝑑 𝑥 = 𝑥 𝑤 𝑝 − 𝑥, 𝑑 𝑦 = 𝑦 𝑤 𝑝 − 𝑦 (20) 
+
+3.3.2. Training Process The neural network was trained using supervised learning where the objective is to minimize the difference between predicted control outputs and recorded control actions. 
+
+Loss Function. 
+
+𝐿 = 1
+
+𝑁 
+
+> 𝑁
+
+∑︂ 
+
+> 𝑖 =1
+
+(𝑦 𝑖 − ˆ𝑦 𝑖 )2 (21) 
+
+Optimization Algorithm. The Adam optimizer was used to update network weights because of its adaptive learning rate prop-erties. 
+
+Network Architecture. The neural controller consists of fully connected layers: 
+
+> FIGURE 2: NN Architecture
+
+Neuron Computation. 
+
+𝑦 = 𝑤 1𝑥 1 + 𝑤 2𝑥 2 + · · · + 𝑤 18 𝑥 18 + 𝑏 (22) 
+
+Activation Function. 
+
+ReLU (𝑥 ) = max (0, 𝑥 )
+
+Input Features. 
+
+𝑋 = [𝑥, 𝑦, 𝑧, 𝜙, 𝜃, 𝜓, 𝑢, 𝑣, 𝑤, 𝑝, 𝑞, 𝑟, 𝜓 𝑑 , 𝑒 𝜓 , 𝑒 𝑐𝑡 , 𝑑 𝑤 𝑝 , 𝑑𝑥 𝑤 𝑝 , 𝑑𝑦 𝑤 𝑝 ]
+
+(23) 
+
+𝑋 ∈ R18 (24) 
+
+Neural Network Outputs. 
+
+𝑌 =[︃ 𝜏 𝑠𝑢𝑟 𝑔𝑒 
+
+𝜏 𝑦𝑎𝑤 ]︃ (25) 
+
+3.3.3. Hybrid Control Strategy To improve stability, the neural network output is combined with a feedback controller. 
+
+Surge Adjustment. 
+
+𝜏 𝑠𝑢𝑟 𝑔𝑒 = 𝜏 𝑁 𝑁 cos (𝑒 𝜓 ) (26) 
+
+Yaw Control Law. 
+
+𝜏 𝑦𝑎𝑤 = 𝜏 𝑁 𝑁 + 𝐾 𝜓 𝑒 𝜓 − 𝐾 𝑟 𝑟 (27) 
+
+3.3.4. Control Signal Limits 
+
+4 Copyright ©2026 by ASME Surge Force. 
+
+20 ≤ 𝜏 𝑠𝑢𝑟 𝑔𝑒 ≤ 200 (28) 
+
+> Yaw Moment.
+
+−60 ≤ 𝜏 𝑦𝑎𝑤 ≤ 60 (29)  
+
+> 3.3.5. Simulation Environment
+
+Disturbances are modeled as 
+
+𝑑 ∼ N ( 0, 0.2) (30) 
+
+> 3.3.6. Simulation Parameters
+
+Simulation steps = 2000 
+
+Δ𝑡 = 0.1 s 
+
+𝑑 ∼ N ( 0, 0.2)
+
+> 4. SIMULATION RESULTS AND DISCUSSION
+
+The performance of the proposed control strategies was eval-uated through numerical simulations of the 3-DOF USV model. Three controllers were implemented and compared: a classical PID controller, a Hybrid Fuzzy–PID controller, and a Neural Network based controller. The objective of the controllers was to ensure accurate waypoint tracking of the USV while maintaining stable surge velocity and heading. 
+
+> FIGURE 3: Surge speed control
+
+Figure 3 shows the surge speed generated by the three con-trollers during the simulation. The classical PID controller pro-duces a large initial control spike, indicating aggressive transient behavior and higher actuator demand. Although the response sta-bilizes, such peaks may reduce actuator efficiency. The Hybrid Fuzzy–PID controller moderates the control effort by adapting gains online, but exhibits mild oscillations due to continuous gain adjustment and speed given by the hybrid fuzzy is not good as other two which consists somewhat larger error margin. The Neu-ral Network controller generates the smoothest control response, with reduced peak magnitude and fewer oscillations. This indi-cates improved control smoothness and potentially lower actuator stress. 
+
+> FIGURE 4: Yaw moment control
+
+Figure 4 illustrates the yaw control moment produced by the three controllers. The classical PID controller shows sig-nificant oscillations, reflecting aggressive heading corrections. The Hybrid Fuzzy–PID controller reduces the oscillation am-plitude through adaptive gain tuning, resulting in a more stable response. The Neural Network controller exhibits the smoothest yaw moment profile with minimal oscillatory behavior, indicat-ing improved heading stability and smoother actuation. The yaw moment is expressed in Newton-meters (Nm). 
+
+> FIGURE 5: Comparison of trajectory path for various controllers
+
+Figure 5 presents the trajectory tracking performance of the USV for the three controllers. However, the classical PID controller exhibits noticeable deviations, particularly near way-point transitions due to delayed heading correction. The Hybrid Fuzzy–PID controller improves tracking accuracy by adaptively tuning the gains, resulting in smoother path following. The Neu-5 Copyright ©2026 by ASME ral Network controller demonstrates the smoothest trajectory with reduced deviation from the reference path, primarily due to its ability to approximate the control behavior learned from PID-generated data. This results in improved path smoothness within the simulation framework. 
+
+> FIGURE 6: Cross-track error comparison
+
+Figure 6 shows the cross-track error during waypoint track-ing for the three controllers. The classical PID controller exhibits larger deviations from the desired path, especially during tran-sitions between waypoints. The Hybrid Fuzzy–PID controller reduces the magnitude of these deviations by adapting control gains based on the tracking error. The Neural Network controller achieves the lowest cross-track error with smoother variation, in-dicating improved lateral tracking performance. Peak errors are observed near waypoint transitions due to discontinuities in the desired heading. 
+
+> FIGURE 7: Heading error
+
+Figure 7 presents the heading error evolution during the sim-ulation. The classical PID controller shows noticeable oscilla-tions, corresponding to aggressive yaw corrections. The Hybrid Fuzzy–PID controller reduces these oscillations through adaptive gain tuning, resulting in improved damping characteristics. The Neural Network controller achieves the smallest heading error with smoother transitions, indicating better orientation control. The oscillatory behavior observed in the PID response corre-sponds to the variations in yaw moment shown in Figure 4. 
+
+> 5. CONCLUSION
+
+This paper presented a comparative study of different control strategies for trajectory tracking of a 3-DOF unmanned surface vehicle (USV). A classical PID controller, a Hybrid Fuzzy–PID controller, and a Neural Network based controller were imple-mented and evaluated through numerical simulations. The con-trollers were tested for waypoint tracking, and their performance was analyzed using control force and moment, trajectory tracking, cross-track error and heading error under environmental distur-bances are modeled as stochastic perturbations for preliminary robustness analysis. Simulation results show that the Hybrid Fuzzy–PID con-troller and NN controller shows smoother response characteristics within the trained operating conditions compared to the conven-tional PID controller by adaptively tuning the control gains. NN controller demonstrates smoother response characteristics. These results highlight the potential of learning-based controllers for improving the robustness and accuracy of autonomous marine vehicle navigation. The results in this study are limited to a simplified dynamic model and serve as a preliminary validation of the proposed control strategies. 
+
+> 6. FUTURE WORK
+
+The present study is based on a simplified USV model in-tended for preliminary validation of the proposed control strategy. As part of future work, the model will be refined by incorporat-ing realistic physical dimensions, mass–inertia properties, hydro-dynamic coefficients, and actuator characteristics of the actual USV platform. This higher-fidelity representation is expected to provide more realistic simulation behavior and enable a more rigorous assessment of trajectory-tracking performance. However, since the neural network is trained on PID-generated data and evaluated under similar conditions, the ob-served improvements are limited to the scope of the current sim-ulation framework. Future work will focus on incorporating more diverse training scenarios and exploring physics-informed learn-ing approaches to improve generalization. 
+
+> ACKNOWLEDGMENT
+
+The authors would like to express their sincere gratitude to their faculty for valuable guidance and suggestions throughout the course of this work. The support provided by the Department of Mechanical and Aerospace Engineering, IIT Hyderabad, is also greatly appreciated. 
+
+> REFERENCES
+
+[1] Fossen, Thor I.. Handbook of marine craft hydrodynamics and motion control . Wiley (2011). [2] Fossen, Thor I.. Guidance and control of ocean vehicles .Wiley (1998). 6 Copyright ©2026 by ASME [3] Yunsheng, Fan, Xiaojie, Sun, Guofeng, Wang and Chen, Guo. “On fuzzy self-adaptive PID control for USV course.” 2015 34th Chinese Control Conference (CCC) : pp. 8472–8478. 2015. IEEE. DOI 10.1109/ChiCC.2015.7260979. [4] Li, Ke, Xie, Songbo, Zhang, Xianxia and Zhou, Gang. “A multi-USV Formation Control Method Based on BP Neural Network PID Controller.” 2024 4th International Conference on Computer, Control and Robotics (ICCCR) : pp. 191–195. 2024. IEEE. DOI 10.1109/ICCCR61138.2024.10585449. [5] Zhan, Siyu, Liu, Qiang, Zhao, Zhao, Zhang, Shen’ao and Xu, Yaning. “Advanced Robust Heading Control for Unmanned Surface Vessels Using Hybrid Metaheuristic-Optimized Variable Universe Fuzzy PID with Enhanced Smith Predictor.” Biomimetics Vol. 10 (2025): p. 611. DOI 10.3390/biomimetics10090611. [6] Kianejad, S. S., Enshaei, Hossein, Duffy, Jonathan and Ansarifard, Nazanin. “Prediction of a ship roll added mass moment of inertia using numerical simulation.” 
+
+Ocean Engineering Vol. 173 (2019): pp. 77–89. DOI 10.1016/j.oceaneng.2018.12.049. 7 Copyright ©2026 by ASME

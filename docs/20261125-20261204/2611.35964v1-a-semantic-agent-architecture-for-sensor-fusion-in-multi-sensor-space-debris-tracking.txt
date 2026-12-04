@@ -1,0 +1,390 @@
+Title: A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking
+
+URL Source: https://arxiv.org/pdf/2611.35964v1
+
+Published Time: Mon, 30 Nov 2026 02:46:10 GMT
+
+Number of Pages: 16
+
+Markdown Content:
+# A S EMANTIC AGENT ARCHITECTURE FOR SENSOR FUSION IN 
+
+# MULTI -S ENSOR SPACE DEBRIS TRACKING 
+
+A P REPRINT 
+
+Sergio Ramírez-Gallego 
+
+Thales Alenia Space Spain Tres Cantos Spain 
+
+sergio.ramirez@thalesaleniaspace.com 
+
+November 30, 2026 
+
+# ABSTRACT 
+
+Space debris tracking requires robust sensor fusion and data association methods capable of handling sensor degradation, uncertainty, and ambiguous object interactions. This paper presents a semantic multi-agent architecture that combines Large Language Model (LLM) reasoning with classical tracking algorithms for optical-event sensor fusion and adaptive data association. Specialized Optical and Event Agents independently assess observations, estimating reliability, spatial consistency, appearance agreement, and temporal coherence. A Fusion Agent integrates these assessments to generate context-aware observations, association costs, and candidate-selection criteria, while a conventional Hungarian algorithm performs the final deterministic assignment. To evaluate the approach, a text-driven scenario generation methodology is introduced to create challenging multi-sensor tracking situations. Experiments involving optical degradation and ambiguous object crossings show that semantic reasoning reduces association ambiguity, improves cost discrimination, decreases the candidate search space, and preserves object identities when geometric information alone is insufficient. The results demonstrate the feasibility and potential of Agentic AI for explainable and reliability-aware sensor fusion in future autonomous space surveillance systems. 
+
+# 1 Introduction 
+
+Space Situational Awareness (SSA) relies on the accurate detection and tracking of resident space objects to support collision avoidance and ensure the long-term sustainability of space operations Kessler and Cour-Palais [1978], Hou et al. [2023]. Modern tracking systems typically combine object detection, sensor fusion, state estimation, and data association to maintain object identities over time Rakai et al. [2022]. In this context, optical and event cameras provide complementary information: optical sensors capture appearance and object extent, whereas event cameras offer high temporal resolution and robustness to rapid motion and challenging illumination conditions Gallego et al. [2022], Devulapally et al. [2026]. However, fusing observations from both modalities remains challenging Ralph et al. [2022] under harsh space conditions, such as: sensor degradation, synchronization errors, false detections, sensor disagreement, and ambiguous object interactions. Classical sensor-fusion and data-association approaches rely primarily on numerical measurements such as positions, confidence scores, and motion estimates Wei et al. [2025], Rakai et al. [2022]. While effective and common in well-defined scenarios, they have limited ability to reason about contextual factors explaining why observations disagree or why a particular sensor should be trusted under specific conditions. Successful tracking in complex environments therefore requires not only numerical information but also contextual understanding of sensor conditions, object appearance, motion patterns, and potential failure modes. A further limitation in this topic is the lack of realistic multi-sensor datasets combining optical and event-camera observations representing complex and uncertain scenarios (sensor failures, degradations and multiple occlusions). Consequently, many operational situations of interest for autonomous spacecraft remain difficult to evaluate systematically. arXiv:2611.35964v1 [cs.AI] 26 Nov 2026 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+This scarcity problem could have been resolved by modern LLMs, which have demonstrated a remarkable ability to generate detailed and coherent content from natural-language descriptions Sengar et al. [2025], enabling the creation of rich hypothetical scenarios that capture complex interactions, failure modes, and environmental conditions. LLMs have also demonstrated their ability to perform contextual reasoning, multi-modal information integration, and decision support in uncertain environments Hou et al. [2025], Rodriguez-Fernandez et al. [2024]. Finally, they provide a natural interface between heterogeneous sensors and onboard subsystems by representing observations, quality indicators, and operational constraints using a common language-based abstraction Karagounis [2024]. Together, these capabilities make LLMs attractive candidates for the generation of representative evaluation scenarios, the support of optical-event sensor fusion and tracking applications, and much more in the space ecosystem. To exploit these capabilities, this work proposes a semantic multi-agent architecture for optical-event sensor fusion and adaptive data association in space debris tracking. In this architecture, specialized Optical and Event Agents independently interpret modality-specific observations for detection, while a Fusion Agent evaluates sensor agreement and generates adaptive association costs and gating thresholds for tracking. These semantic assessments are then consumed by a conventional Hungarian assignment algorithm Kuhn [1955], preserving the robustness and interpretability of classical tracking while introducing a contextual reasoning layer. The main contributions of this work are summarized as follows: • A semantic multi-agent architecture for optical-event sensor fusion and track-observation association in space debris tracking, enabling contextual interpretation of heterogeneous observations under sensor degradation, ambiguity, and uncertainty. • A hybrid semantic-classical framework in which LLM agents generate fusion assessments, candidate sets, and association costs, while a conventional Hungarian algorithm performs the final assignment, preserving the robustness, interpretability, and mathematical guarantees of classical tracking methods. • A text-driven scenario-generation methodology for creating controlled multi-sensor tracking situations involv-ing degradation, ambiguity, and sensor disagreement, providing a practical mechanism for evaluating complex and infrequent operational conditions in the absence of representative optical-event datasets. To the best of our knowledge, this is the first work exploring Agentic AI for optical-event sensor fusion and track-observation association in a space-domain context. Therefore, the main focus of this study is to establish feasibility and illustrate the potential of semantic reasoning in sensor fusion and tracking through representative and complex scenarios. 
+
+# 2 Related Work 
+
+Classical multi-object tracking relies on state estimation and data association methods based on distances and con-fidences Rakai et al. [2022]. Methods such as global nearest-neighbor assignment, the Hungarian algorithm, Joint Probabilistic Data Association, and Multiple Hypothesis Tracking provide rigorous solutions, but their effectiveness depends on the quality of the association costs, gates, and sensor models. Consequently, close object crossings, de-graded measurements, or unreliable confidence estimates can produce incorrect associations even when the underlying optimization is solved correctly. Space debris perception research has traditionally focused on optical detection and tracking under challenging back-grounds. Recent learning-based methods improve detection and temporal tracking through feature extraction and synthetic training data Zhuang et al. [2025]. Event cameras have also been investigated for SSA because their high temporal resolution and dynamic range are suitable for faint, fast-moving objects and difficult illumination conditions. Existing approaches demonstrate event-based localization, velocity estimation, and multi-object tracking using asyn-chronous processing, filtering, learned representations, and multi-stage association Ralph et al. [2022], Zhou and Bei [2024]. However, existing space datasets and methods generally address optical or event sensing separately Jawaid et al. [2026] (specially for debris tracking), leaving limited support for studying contextual fusion between both modalities under controlled sensor degradation, disagreement, and association ambiguity. Sensor fusion techniques are commonly categorized according to the stage at which information is combined Wei et al. [2025]. Data-level fusion merges raw measurements and retains detailed sensor information, but generally requires accurate calibration and synchronization. Feature-level fusion combines intermediate representations, such as contours, detections, descriptors, or learned embeddings, whereas decision-level fusion integrates independently generated predictions, hypotheses, or confidence assessments. The proposed architecture mainly follows a hybrid decision-level strategy, since the Fusion Agent combines the outputs of specialized sensor agents, while also exploiting feature-level cues such as appearance, motion, and observation geometry. 2A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+Finally, LLMs and language-based agents have recently been investigated as contextual reasoning and decision-support components in autonomous systems. Language Models are Spacecraft Operators demonstrated that an LLM agent can translate spacecraft-state descriptions into control actions in a simulated environment Rodriguez-Fernandez et al. [2024], overcoming current state-of-the-art in reinforcement learning. Also, LLM-based autonomous-perception research has recently explored contextual interpretation and heterogeneous sensor integration using text descriptions Karagounis [2024]. More recent work has considered agentic LLMs for multimodal information fusion and decision support in Space Domain Awareness Courey et al. [2025] at ground level. While prior studies have explored LLMs for autonomous operations and decision support, their application to sensor fusion and data association remains largely unexplored. This work investigates how specialized language-based agents can support these tasks while preserving the deterministic behavior of classical tracking algorithms. 
+
+# 3 Methods 
+
+Space debris tracking can be formulated as a tracking-by-detection problem in which observations acquired at a given time must be associated with previously estimated object tracks. Let 
+
+T = {T1, . . . , T N } (1) denote the set of predicted tracks and 
+
+O = {O1, . . . , O M } (2) the set of observations provided by one or more sensors. A track represents the estimated state of a physical object, typically including its position, velocity, and additional descriptive information propagated from previous measurements. An observation corresponds to a newly detected object and may contain quantities such as image coordinates, bounding boxes, timestamps, confidence scores, appearance descriptors, or motion signatures. The objective of data association is to determine the most likely correspondence between tracks and observations. This process is commonly represented by an association cost matrix 
+
+C =
+
+
+
+c11 · · · c1M
+
+... . . . ...
+
+cN 1 · · · cN M 
+
+ , (3) where each element cij quantifies the incompatibility between track Ti and observation Oj . Lower costs indicate more likely associations. Before assignment, candidate pairs are typically filtered through validation gates that eliminate physically implausible correspondences according to spatial, temporal, or statistical constraints. The remaining track-observation pairs are then evaluated by an assignment algorithm to obtain a one-to-one correspondence between tracks and measurements. The proposed framework introduces a semantic multi-agent architecture for space debris tracking with sensor fusion. Unlike conventional tracking systems, where all decisions are derived solely from geometric distances and sensor measurements, the proposed approach combines classical estimation algorithms with LLM-based reasoning agents. 
+
+3.1 Architecture 
+
+The agentic architecture follows a hierarchical decision process in which optical and event-camera observations are first interpreted independently by specialized sensor agents. The simulator provides synthetic debris-tracking scenarios together with predicted object tracks and sensor observations. Sensor-specific agents independently analyze optical and event-camera detections and enrich them with semantic information. The fusion agent reasons over the outputs of both sensors and generates unified observations. Finally, the evaluation module compares the semantically supported association with a classical baseline. The proposed architecture is composed of five principal modules, illustrated conceptually in Figure 1. 
+
+3.2 Scenario Generation Module 
+
+The Scenario Generation Module produces the structured input consumed by the Optical, Event, and Fusion Agents. The module receives a natural-language use-case description specifying the intended scene conditions and sources of 3A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+Figure 1: Multi-Agent Architecture for Sensor Fusion and Debris Detection/Tracking. Scenario generation and evaluation agent are sidecar components to be removed in a production environment. 4A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+Figure 2: Scenario generation interface. A natural-language use-case description defines the intended sensing conditions, and the generator returns the structured JSON scenario consumed by the multi-agent workflow. ambiguity, such as optical degradation, occlusion, asynchronous measurements, sensor disagreement, or closely spaced objects. Based on this description, the generator creates a single-frame synthetic tracking scenario represented as a JSON object. An example of the prompt and output structure is shown in Figure 2. Each generated scenario contains four main types of information: • Scene metadata: frame identifier, image dimensions, scenario description, and modality-specific descriptions of the optical and event observations. • Sensor observations: optical and event detections containing an observation identifier, timestamp, detector confidence, and bounding box in image coordinates. • Predicted tracks: the prior tracking information available before processing the current observations, including a track identifier, timestamp, predicted position, kinematic state, and semantic description of the tracked object. • Ground-truth associations: track-observation correspondences used exclusively by the Evaluation Agent to score the association results. The modality-specific descriptions provide scene-level and per-observation context that cannot be represented by bounding boxes and confidence values alone. For the optical channel, this may include visibility, blur, glare, saturation, illumination, occlusion, and boundary quality. For the event channel, the descriptions may represent event density, motion trails, temporal coherence, noise, and dropout. The numerical detections and predicted tracks provide the geometric information required to calculate observation-track distances and construct the association problem. In the current prototype, modality-specific textual descriptions replace the semantic information that would normally be extracted from real optical images and event streams (using vision-language models, for instance). In a production environment, real sensor data would instead be processed by conventional or learning-based detectors, incorporated into the Optical and Event Agents as callable tools, to obtain detections, features, confidence scores, and quality indicators. The agents would interpret these outputs and their context, while the Fusion Agent would combine the resulting assessments for data association. Thus, the Scenario Generation Module emulates the upstream sensing and perception pipeline without assuming a specific detector implementation. 5A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+3.3 Optical Reasoning Agent 
+
+The Optical Agent receives the optical scene description, detections, image dimensions, and predicted tracks. A geometric distance map is first computed between every detection and track pair. The agent then evaluates optical quality factors such as visibility, illumination, glare, saturation, motion blur, occlusion, trail integrity, and boundary clarity. For each observation-track pair, three semantic consistency metrics are estimated: • Spatial consistency : agreement between the observation and the predicted track position. • Appearance consistency : agreement between the observed visual characteristics and the track description. • Timestamp consistency : temporal coherence between the observation and the predicted track state. These metrics allow the agent to identify situations where geometric and semantic evidence disagree. For example, an observation may be spatially closest to one track while its morphology, appearance, or motion characteristics are more consistent with another. Based on this analysis, the agent estimates observation-level and scene-level reliability, identifies possible failure modes, and generates track-dependent association costs and validation gates. In addition, the agent produces natural-language explanations that justify the generated parameters and preserve potentially ambiguous alternatives for later fusion. A simplified representation of the Optical Agent output is shown at Listing 1. Listing 1: Optical Agent output format. It includes semantic assessment, parameter estimation and numerical informa-tion. Tracks are represented as Tj , and observations as Oi                       
+
+> 1{
+> 2"distance_map": "{Oi : {Tj : distance}"},
+> 3"observations": [
+> 4{
+> 5"id": "...",
+> 6"semantic_description": "...",
+> 7"semantic": {
+> 8"spatial_consistency": "{Tj : score}",
+> 9"appearance_consistency": "{Tj : score}",
+> 10 "timestamp_consistency": "{Tj : score}",
+> 11 "reliability": "score"
+> 12 },
+> 13 "parameters": {
+> 14 "association_cost": "{Tj : cost}",
+> 15 "association_gate": "{Tj : gate}"
+> 16 }
+> 17 }
+> 18 ],
+> 19 "scene_semantic": {
+> 20 "reliability": "score",
+> 21 "failure_mode": "..."
+> 22 }
+> 23 }
+
+3.4 Event-Based Reasoning Agent 
+
+The Event Agent follows the same observation-track evaluation process using event-camera detections and predicted tracks. In addition to spatial, appearance, and timestamp consistency, it evaluates event-specific indicators including event density, event support, noise level, trail integrity, temporal coherence, and sensor dropout. These indicators characterize the quality of the motion evidence and allow the agent to distinguish between reliable object signatures and incomplete or noisy event activity. The output structure mirrors that of the Optical Agent. As with the optical modality, the Event Agent generates natural-language explanations describing how the observed event patterns support or contradict candidate track associations. These outputs are subsequently consumed by the Fusion Agent, which combines the complementary evidence provided by both sensing modalities. A simplified example of the Event Agent semantic layer output for a single detection is shown at Listing 2. Listing 2: Event Agent semantic layer example. It includes consistency factors, explainable decisions, and other evaluated factors. Tracks are named as Tj .6A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT  
+
+> 1
+
+{ 
+
+> 2
+
+"semantic": {  
+
+> 3
+
+"spatial_consistency": {  
+
+> 4
+
+"T1": 0.24,  
+
+> 5
+
+"T2": 0.58,  
+
+> 6
+
+"T3": 0.42  
+
+> 7
+
+},  
+
+> 8
+
+"appearance_consistency": {  
+
+> 9
+
+"T1": 0.08,  
+
+> 10
+
+"T2": 0.91,  
+
+> 11
+
+"T3": 0.14  
+
+> 12
+
+},  
+
+> 13
+
+"timestamp_consistency": {  
+
+> 14
+
+"T1": 0.93,  
+
+> 15
+
+"T2": 0.93,  
+
+> 16
+
+"T3": 0.93  
+
+> 17
+
+},  
+
+> 18
+
+"trail_integrity": "fragmented",  
+
+> 19
+
+"boundary_clarity": "medium",  
+
+> 20
+
+"event_density": "low",  
+
+> 21
+
+"noise_level": "low",  
+
+> 22
+
+"dropout": "partial",  
+
+> 23
+
+"event_support": "medium",  
+
+> 24
+
+"reliability": 0.68,  
+
+> 25
+
+"explainability":  
+
+> 26
+
+"The elongated vertical structure and downward-left trail  
+
+> 27
+
+agree with T2, while overlap suppresses upper events and  
+
+> 28
+
+reduces support. The nearest position is T3, but its broad  
+
+> 29
+
+reflective upward-moving foil signature is inconsistent."  
+
+> 30
+
+} 
+
+> 31
+
+}
+
+3.5 Semantic Fusion Agent 
+
+The Fusion Agent constitutes the central reasoning component of the architecture. It receives observations and semantic assessments from both sensor agents and determines how information should be combined before association. Instead of performing purely numerical fusion, the agent evaluates the contextual agreement between sensors and generates a semantically enriched observation representation. The fusion process considers multiple factors, including: sensor reliability scores, spatial consistency, temporal consistency, appearance consistency, sensor agreement, detection confidence, observation freshness, and environmental conditions to assess the reliability of observations and generate adaptive association parameters. Based on this information, the fusion agent can: merge optical and event observations when both sensors provide mutually consistent evidence, retain only the most reliable sensor when observations are conflicting, reject detections considered unreliable or likely to be false positives. It also generates explanations describing the rationale behind decisions. Each fused observation contains both numerical and semantic attributes. Numerical attributes include processed object position, bounding box information, confidence values, and track-dependent association parameters. Semantic attributes describe fusion quality, sensor agreement, reliability, and contextual reasoning. Consequently, the fusion stage transforms raw sensor measurements into observations that encode both geometric evidence and contextual understanding. This information is key in complex scenarios where the fused detection will fail deeply, like occlusions or camera degradation. Fusion reasoning for a particular merging candidate (optical observation O2 and event E2) is illustrated at Listing 3. Listing 3: Fusion Agent partial output example (most relevant fields for fusion). Tracks are named as Tj , Optical observations as Oi, and Events as Ei 
+
+> 1
+
+{ 
+
+> 2
+
+"sensor_agreement": 0.91,  
+
+> 3
+
+"fusion_quality": 0.72,  
+
+> 4
+
+"fusion_explanation": "O2 and E2 agree on an elongated vertical strip and downward-left  
+
+> 5
+
+motion. Optical provides the more complete extent but has low boundary clarity from 
+
+7A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT       
+
+> 6upper-end overlap and haze; event contributes sharper motion direction but has low
+> 7density, fragmented trail support, and partial overlap-induced dropout. The fused
+> 8observation is spatially nearer T3, but both sensor semantics consistently favor T2
+> 9over broad upward-moving reflective foil.",
+> 10 "reliability": 0.7
+> 11 }
+
+3.6 Data Association 
+
+Given the set of predicted tracks T and observations O, the role of the data-association stage is to determine the most likely one-to-one correspondence between them. In conventional multi-object tracking systems, this problem is commonly formulated as a linear assignment problem and solved using the Hungarian algorithm. The proposed architecture preserves this classical formulation. The Optical, Event, and Fusion Agents do not perform the assignment directly; instead, they generate the input information required to construct the candidate set and the corresponding cost matrix. For each pair, the agents produce an association cost cij and a validation gate gij , which respectively represent the plausibility of the correspondence and the maximum admissible separation between a track and an observation. Let dij 
+
+denote the geometric distance (or agent-derived compatibility score) between track Ti and observation Oj . A pair is considered a valid candidate only if 
+
+dij ≤ gij . (4) The remaining candidate pairs define the association cost matrix 
+
+C =
+
+
+
+c11 · · · c1M
+
+... . . . ...
+
+cN 1 · · · cN M 
+
+ , (5) which is subsequently processed by the Hungarian algorithm to obtain the globally optimal one-to-one assignment. The optimization problem can be expressed as 
+
+min 
+
+> XN
+
+X
+
+> i=1
+> M
+
+X
+
+> j=1
+
+cij xij , (6) subject to 
+
+> M
+
+X
+
+> j=1
+
+xij ≤ 1,
+
+> N
+
+X
+
+> i=1
+
+xij ≤ 1, (7) where xij = 1 indicates that observation Oj is assigned to track Ti.The Hungarian algorithm remains responsible for the final deterministic decision, ensuring compatibility with conven-tional tracking systems and preserving the mathematical guarantees of classical assignment methods. 
+
+3.7 Evaluation Component 
+
+The final stage of the framework evaluates the effect of semantic reasoning on the track-observation association process. Given the ground-truth correspondences generated by the Scenario Generation Module, two association strategies are executed and compared: • Baseline association : candidate pairs are generated using a non-restrictive validation gate and association costs are computed from geometric distance and detector confidence .• Semantic association : candidate pairs are filtered using the adaptive gates generated by the agents, while association costs are produced by the Fusion agent. 8A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+For each strategy, the Hungarian algorithm computes the final assignment matrix X. The resulting correspondences are then compared against the ground-truth associations to compute performance indicators, such as association accuracy, precision, recall, candidate-space reduction, and cost discrimination. These metrics quantify the ability of the semantic layer to reduce ambiguity, improve association selectivity, and generate more informative optimization inputs. Within the architecture, the evaluation stage can be implemented either as a dedicated Evaluation Agent or as a conventional analysis tool. Unlike the reasoning agents, it does not participate in the association process itself; instead, it provides an objective comparison between classical and semantic-assisted association using the available ground truth. This component is only required for evaluation purposes, and will be removed in production environments. The following section applies this evaluation procedure to two representative debris-tracking scenarios. 
+
+# 4 Experiments 
+
+The objective of the experimental evaluation is to analyze the behavior of the proposed semantic multi-agent architecture during sensor fusion and data association. Since the scenarios are synthetically generated and designed to expose specific failure modes, the reported results should be interpreted as a proof-of-concept evaluation of the reasoning framework rather than as a benchmark against state-of-the-art. The objective is twofold: first, to investigate how contextual reasoning influences sensor fusion and data association under ambiguous multi-sensor conditions; and second, to evaluate whether semantic information can generate more selective candidate sets, more discriminative association costs, and more informative decision processes than a purely geometry-based baseline. 
+
+4.1 Experimental Design 
+
+The experimental framework was implemented in Python using LangGraph for multi-agent workflow orchestration and GPT-5.4 et al. [2026] for the semantic reasoning performed by the Optical, Event, Fusion, and Evaluation components. OpenCV was used for geometric calculations, visualization, and generation of the debugging views employed throughout the analysis. Two representative use cases are considered for study: • The first scenario evaluates severe optical degradation , where the optical sensor suffers from overexposure, glare, motion blur, and saturation while the event sensor remains largely unaffected. • The second scenario is designed to study crossing objects with ambiguous geometry , where heterogeneous sensor cues provide evidence regarding object identity and localization. For each scenario, two association modes are compared. The baseline uses a conventional Hungarian assignment with large gating thresholds and costs derived from geometric distance and detector confidence. The proposed approach uses the same Hungarian optimization algorithm but replaces the fixed association parameters with the adaptive gates and costs generated by the corresponding Agents. Fusion is performed by agents in the same manner for both approaches. No numerical evaluation is performed on fusion performance as reference detections are synthetic. 
+
+4.1.1 Use Case 1: Optical Degradation 
+
+The first experiment considers a situation in which three known debris objects are observed simultaneously by an optical camera and an event camera. The scene is affected by severe sunward illumination, producing glare, overexposure, bloom, motion blur, and saturation in the optical image. Although the optical detector reports high confidence values (over-optimistic), the resulting detections exhibit significant distortions in object position, and shape. In contrast, the event camera remains largely reliable and provides cleaner localization cues. An AI-generated illustration of this case is depicted at Figure 3. On the other hand, Appendix A shows a more detailed and accurate (but less realistic) representation of the scene. All figures were generated with OpenCV for qualitative analysis only. In this scenario, three detections correspond to three existing tracks, while two additional observations represent ambiguous measurements: an optical-only detection generated by glare near the image border and a weak event-only detection corresponding to a potential new object. The scenario is intentionally constructed such that geometric information alone is not sufficient to assess observation quality. In particular, the optical observations associated with tracks T2 and T3 present substantial localization errors despite having confidence values above 0.89. The Optical Agent correctly identifies the degradation affecting the image and assigns a low scene-level reliability score (0.33). Furthermore, it classifies the frame failure mode as glare and downweights the optical-only artifact despite its high detector confidence. Conversely, the Event Agent reports a scene reliability (0.83) and produces highly confident 9A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+> (a) Illustrative optical capture (AI-gen). Sun glare and motion-blurred debris are properly represented. Optical-camera frame depicting four orbital debris fragments (two hidden by light)
+> (b) Illustrative event capture (AI-gen). Event-camera frame de-picting four orbital debris fragments as sparse red/blue polarity event cluster.
+
+Figure 3: Visual interpretation of Use Case 1 generated from the scenario description. These renderings are provided for qualitative interpretation only and are not used by the association process. semantic assessments for the three genuine debris objects. These assessments are subsequently combined by the Fusion Agent, which prioritizes the spatial information provided by the event camera while smartly retaining complementary shape information from the optical sensor. As a result, the fused observations F1-F3 remain consistent with the three predicted tracks, whereas the optical artifact F5 and the weak event cue F4 are assigned low reliability values and treated conservatively. The main benefit of the proposed approach in this scenario is its ability to account for the different reliability levels of the sensing modalities. The Optical Agent identifies that the upper debris object is negatively affected, while the Event Agent provides cleaner motion and localization evidence. Rather than combining both measurements uniformly (standard fusion), the Fusion Agent gives greater importance to the event-based observation for localization while retaining the useful appearance information available from the optical sensor. As a result, the fused detections exhibit more accurate object positions, dimensions, and shape descriptions than those obtained from the sensors alone or from a simple fusion strategy. At the association level, the semantic agents generate more selective candidates and representative costs. 
+
+4.1.2 Use Case 2: Crossing Objects with Ambiguous Geometry 
+
+The second experiment evaluates a challenging crossing scenario in which three debris objects occupy nearly identical positions while maintaining distinct appearance and motion characteristics. The scenario is deliberately constructed such that each observation is geometrically closer to an incorrect track than to its true correspondence, creating a cyclic ambiguity that cannot be resolved reliably using spatial information alone. In this case, successful association requires exploiting semantic cues such as shape, brightness, contour, and motion patterns. An AI-generated illustration of this case is depicted at Figure 4. The Optical and Event Agents independently identify the characteristic signatures of the three objects, namely a bright triangular shard (T1), a dark elongated strip (T2), and an irregular reflective foil fragment (T3). During fusion, both modalities agree on these semantic identities despite the misleading geometric proximity. Consequently, the Fusion Agent generates association costs that strongly favor appearance-consistent matches while maintaining crossing-tolerant gating. The semantic agents exploit complementary appearance and motion information to distinguish between the objects despite their overlapping trajectories. In particular, the Optical Agent identifies shape- and morphology-based cues, while the Event Agent provides distinctive motion signatures that remain consistent throughout the crossing. The Fusion Agent combines both sources of evidence to preserve the identity of each object and generate fused detections with more coherent descriptions than those produced by geometric or simpler fusion approaches. From the association perspective, the system operates on a representation in which distinct objects remain distinguishable despite their proximity. The baseline assignment, which relies primarily on geometric proximity and detector confidence, produces incorrect identity swaps. In contrast, the semantic fusion approach preserves object identities and increases association accuracy, and cost/gates optimization. 10 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+> (a) Illustrative optical capture (AI-gen). Zoomed optical image of a debris-crossing scenario observed by a satellite camera. Three closely spaced debris objects exhibit partial occlusion.
+> (b) Illustrative event capture (AI-gen). Event accumulation im-age from a event camera showing three debris objects crossing. Motion-induced positive and negative polarity is depicted.
+
+Figure 4: Visual interpretation of Use Case 2 generated from the scenario description. This scene represents a challenging detection and tracking case. Both subfigures represents the same scene with different zoom levels. These renderings are provided for qualitative interpretation only and are not used by the association process. Table 1: Comparison of the baseline association and the proposed semantic fusion approach. 
+
+Metric Optical Degradation Crossing Objects Baseline Semantic Baseline Semantic 
+
+Valid Candidate Pairs 9 3 9 5Candidate Reduction (%) – 66.7 – 44.4 Association Accuracy 1.000 1.000 0.333 0.667 Association Precision 1.000 1.000 0.333 1.000 Mean Correct Match Cost 0.449 0.110 1.000 0.023 Cost Reduction (%) – 75.5 – 97.7 
+
+4.1.3 Multi-case association evaluation 
+
+Focusing on the numerical evaluation of data association, Table 1 compares both approaches using four complementary metrics. The number of valid candidate pairs and the candidate reduction quantify the ability of the semantic layer to prune unlikely associations before optimization. Association accuracy and precision evaluate correspondence correctness with respect to the ground truth, while the mean correct match cost measures how strongly the generated cost matrix favors correct assignments. Lower costs indicate more discriminative association hypotheses. The cost reduction metric compares the average cost assigned to ground-truth associations by the semantic and baseline approaches. The results show that the proposed semantic layer produces more informative and discriminative costs than the baseline approach. In the optical degradation scenario, both methods achieve perfect association accuracy, but semantic reasoning reduces the number of valid candidates by 66.7% and lowers the mean cost of correct matches by 75.5%. This indicates that the semantic agents successfully remove ambiguous alternatives while preserving all correct correspondences. In the crossing-objects scenario, where geometric proximity is intentionally misleading, the semantic agents exploit appearance and motion cues, increasing association accuracy from 33.3% to 66.7% while achieving perfect precision. At the same time, the semantic layer reduces the candidate search space by 44.4% and decreases the mean cost of correct associations by more than 97%. Notably, the semantic approach avoids the identity swaps produced by the baseline and generates a significantly cleaner optimization problem for the Hungarian assignment algorithm. Gates are set intentionally high for the baseline, and no gate comparison is performed as each method operates in different units. 
+
+# 5 Discussion 
+
+The experiments demonstrate that semantic agents can generate adaptive association costs and gates that incorporate valuable information about sensor reliability, observation quality, appearance, and motion consistency. Empirical 11 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+outcomes also show that the proposed architecture contributes not only to data association but also to the sensor-fusion process itself. Furthermore, the text-driven scenario generation module also proved valuable for constructing controlled multi-sensor tracking situations with specific sources of uncertainty, enabling systematic analysis of sensor degradation, ambiguity, and cross-sensor disagreement without requiring large-scale annotated datasets (now inexistent and hard to generate). Beyond the generated use cases, potential applications/scenarios of the proposed architecture include: sensor complementarity, sensor failure backup, asynchronous sensor fusion, conflicting sensor measurements, and ambiguous object interactions, among others. Concerning LLM experiments, the rapid evolution of foundation models implies that metrics such as inference speed or reasoning performance may quickly become outdated Sengar et al. [2025]. Consequently, the primary contribution of this work is the architectural concept rather than a specific onboard implementation. Similarly, although response time remains an important consideration for spacecraft applications, semantic reasoning does not necessarily need to operate continuously. Agent execution may be triggered only when specific conditions are detected, or integrated within hybrid online-offline frameworks as in GUIDE Carrasco et al. [2026]. Compared with rule-based approaches and task-specific machine learning models, Agentic AI offers greater flexibility, explainability, and adaptability to new situations Rodriguez-Fernandez et al. [2024]. More importantly, the same AI motor could potentially address multiple onboard functions, including sensor fusion, resource management, anomaly interpretation, and mission planning simultaneously. Although this vision remains a long-term objective, it highlights the potential of language-based systems as a common reasoning layer for future autonomous spacecraft, thus reducing subsystem development complexity and effort. In fact, a primary advantage of LLM-based systems is their use of natural language as a common representation layer, enabling heterogeneous sensors, algorithms, and spacecraft subsystems to exchange contextual information through an unified interface Karagounis [2024], Courey et al. [2025]. Such an approach could ultimately reduce the need for developing and maintaining independent decision logic for each subsystem, enabling a more unified and adaptive onboard software architecture. 
+
+# 6 Conclusions and Future Work 
+
+This paper presented a semantic multi-agent architecture for optical-event sensor fusion and adaptive data association in space debris tracking. The proposed approach combines the contextual reasoning capabilities of LLM agents with the robustness of classical tracking algorithms, allowing sensor reliability, observation quality, and scene context to influence both the fusion process and data association while preserving a deterministic assignment process. In addition, a text-driven scenario-generation methodology was introduced to create controlled multi-sensor tracking situations involving uncertainty, sensor degradation, and association ambiguity. The experimental results demonstrate the feasibility of using Agentic AI to support multi-sensor perception and tracking under uncertainty. The main contribution of the proposed architecture is the introduction of capabilities that are difficult to achieve using numerical representations alone, including explainable decision-making, adaptive association parameters, reliability-aware sensor fusion, and the integration of heterogeneous information such as geometry, appearance, motion, temporal consistency, and environmental context. In the scenarios evaluated, these capabilities generated more informative and discriminative outputs while preserving the mathematical guaranties of conventional optimization methods. Although this work should be regarded as an initial proof of concept, the results suggest that Agentic AI represents a promising direction for future space perception systems. Future work will focus on deeper validation: new uncer-tain/ambiguous image-based scenarios, multi-frame reasoning, asynchronous sensor fusion, and lightweight onboard deployment strategies. 
+
+# References 
+
+Donald J. Kessler and Burton G. Cour-Palais. Collision frequency of artificial satellites: The creation of a debris belt. 
+
+Journal of Geophysical Research , 83(A6):2637–2646, 1978. Pengrong Hou, Zhelong Wang, Yu Jiang, Jun Zhu, Qinghao Chu, and Jiaxi Li. Research advancements in artificial intelligence for space situational awareness. In 2023 13th International Conference on Information Science and Technology (ICIST) , pages 568–577. IEEE, 2023. Lionel Rakai, Huansheng Song, Shijie Sun, Wentao Zhang, and Yanni Yang. Data association in multiple object tracking: A survey of recent techniques. Expert Systems with Applications , 192:116300, 2022. doi:10.1016/j.eswa.2021.116300. Guillermo Gallego, Tobi Delbruck, Garrick Orchard, et al. Event-based vision: A survey. IEEE Transactions on Pattern Analysis and Machine Intelligence , 44(1):154–180, 2022. 12 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+Anusha Devulapally, Sadia Anjum Tumpa, and Vijaykrishnan Narayanan. A review of event-based vision sensor fusion: architectures, evaluation and robustness challenges. Neuromorphic Computing and Engineering , 6, 2026. Nicholas Ralph, Damien J. Joubert, Andrew Jolley, Saeed Afshar, Nicholas Tothill, André van Schaik, and Gregory Cohen. Real-time event-based unsupervised feature consolidation and tracking for space situational awareness. 
+
+Frontiers in Neuroscience , 16, 2022. doi:10.3389/fnins.2022.821157. Chuheng Wei, Ziye Qin, Ziyan Zhang, Guoyuan Wu, and Matthew J. Barth. Integrating multi-modal sensors: A review of fusion techniques for intelligent vehicles. In Proceedings of the IEEE Intelligent Vehicles Symposium , 2025. doi:10.1109/IV64158.2025.11097396. Sandeep Singh Sengar, Affan Bin Hasan, Sanjay Kumar, and Fiona Carroll. Generative artificial intelligence: a systematic review and applications. Multimedia tools and applications , 84(21):23661–23700, 2025. Xinmeng Hou, Wuqi Wang, Long Yang, Hao Lin, Jinglun Feng, Haigen Min, and Xiangmo Zhao. Driveagent: Multi-agent structured reasoning with llm and multimodal sensor fusion for autonomous driving. arXiv preprint arXiv:2505.02123 , 2025. doi:10.48550/arXiv.2505.02123. Victor Rodriguez-Fernandez, Alejandro Carrasco, Jason Cheng, Eli Scharf, Peng Mun Siew, and Richard Linares. Language models are spacecraft operators. arXiv preprint arXiv:2404.00413 , 2024. doi:10.48550/arXiv.2404.00413. Athanasios Karagounis. Leveraging large language models for enhancing autonomous vehicle perception. arXiv preprint arXiv:2412.20230 , 2024. doi:10.48550/arXiv.2412.20230. Harold W. Kuhn. The hungarian method for the assignment problem. Naval Research Logistics Quarterly , 2(1–2): 83–97, 1955. Guohang Zhuang, Weixi Song, Jinyang Huang, Chenwei Yang, Wanli OuYang, and Yan Lu. High performance space debris tracking in complex skylight backgrounds with a large-scale dataset. arXiv preprint , 2025. URL 
+
+https://arxiv.org/abs/2506.02614 .Xiaoli Zhou and Chao Bei. Ebstracker: Event-based space multi-object tracking with bidirectional self-attention and multi-stage data association. Signal, Image and Video Processing , 2024. doi:10.1007/s11760-024-03571-w. Mohsi Jawaid, Marcus Märtens, and Tat-Jun Chin. Event-rgb fusion for spacecraft pose estimation under harsh lighting. 
+
+Aerospace Science and Technology , 168:111039, 2026. doi:10.1016/j.ast.2025.111039. Karis Courey, Stephen Gerrells, Michael Moniger, Aubrey Shields, and Karen Phumisithikul. Agentic llms and multimodal data fusion for space domain awareness. In Advanced Maui Optical and Space Surveillance Technologies Conference (AMOS) , 2025. doi:10.64861/URSW2020. Aaditya Singh et al. Openai gpt-5 system card, 2026. URL https://arxiv.org/abs/2601.03267 .Alejandro Carrasco, Mariko Storey-Matsutani, Victor Rodriguez-Fernandez, and Richard Linares. Guide: Guided updates for in-context decision evolution in llm-driven spacecraft operations. In AI4Space Workshop at CVPR 2026 ,2026. doi:10.48550/arXiv.2603.27306. Accepted to AI4Space Workshop at CVPR 2026. 
+
+# A Multi-Agent Reasoning Outputs for Use Case 1 
+
+The following figures provide a detailed view of the information exchanged between the Optical, Event, and Fusion Agents during the processing of the optical-degradation scenario presented in Section 4. In addition to detections, track predictions, and confidence values, the visualizations expose the intermediate semantic representations generated by the architecture. The upper information panels summarize scene-level reasoning, while the lower panels provide observation-level assessments and generated association parameters. Some labels are too long to be displayed entirely. These views illustrate how semantic information propagates through the system before construction of the association cost matrix and execution of the Hungarian assignment algorithm. 13 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+> Figure 5: Optical Agent input/output for Use Case 1 (optical degradation). Same scene as Figure 3a. Optical detections with confidences, and semantic assessments are shown.
+
+14 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+> Figure 6: Event Agent input/output for Use Case 1. Same scene as Figure 3b. Event-camera detections with confidences, and semantic evaluations are displayed.
+
+15 A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking A P REPRINT 
+
+> Figure 7: Fusion Agent input/output for Use Case 1. Fusion decisions, fused observations, track positions, confidence values, and semantic explanations are shown.
+
+16
