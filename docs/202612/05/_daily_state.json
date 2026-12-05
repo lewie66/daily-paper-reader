@@ -1,0 +1,345 @@
+{
+  "date": "20261205",
+  "date_label": "",
+  "generated_at": "2026-12-05 01:22:14 UTC",
+  "recommend_exists": true,
+  "run_count": 1,
+  "papers": [
+    {
+      "paper_id": "2611.38564v1",
+      "route": "202612/05/2611.38564v1-memory-augmented-scene-understanding-and-exploration-for-open-world-aerial-object-goal-navigation",
+      "title": "Memory-Augmented Scene Understanding and Exploration for Open-World Aerial Object-Goal Navigation",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向户外场景的无人机自主目标导航与八叉树记忆",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.39376v1",
+      "route": "202612/05/2611.39376v1-alt-uav-altitude-aware-agent-for-uav-navigation",
+      "title": "Alt-UAV: Altitude-Aware Agent for UAV Navigation",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向语言引导无人机导航的高度感知智能体",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.39539v1",
+      "route": "202612/05/2611.39539v1-labelled-multi-object-fusion-for-distributed-tracking-in-partially-observable-heterogeneous-sensor-networks",
+      "title": "Labelled Multi-Object Fusion for Distributed Tracking in Partially Observable Heterogeneous Sensor Networks",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "异构传感器网络中的标记多目标信息融合跟踪",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.40986v1",
+      "route": "202612/05/2611.40986v1-cross-layer-reliability-assessment-of-learning-enabled-uav-navigation-through-adversarial-edge-case-discovery",
+      "title": "Cross-Layer Reliability Assessment of Learning-Enabled UAV Navigation through Adversarial Edge-Case Discovery",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "GNSS/IMU融合的无人机自主导航跨层可靠性评估",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.01021v1",
+      "route": "202612/05/2612.01021v1-uav-on-20-towards-realistic-aerial-object-goal-navigation",
+      "title": "UAV-ON 2.0: Towards Realistic Aerial Object-Goal Navigation",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向无人机的空中目标导航基准",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.01211v1",
+      "route": "202612/05/2612.01211v1-fab-fly-foresight-and-backtracking-for-aerial-vision-and-language-navigation",
+      "title": "FaB-Fly: Foresight and Backtracking for Aerial Vision-and-Language Navigation",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "无人机空中视觉语言导航中的前瞻与回溯",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.03001v1",
+      "route": "202612/05/2612.03001v1-aerovla-a-minimalist-end-to-end-vision-language-action-framework-for-uav-navigation-with-onboard-deployment",
+      "title": "AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向无人机自主导航的端到端视觉-语言-动作框架",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.03100v1",
+      "route": "202612/05/2612.03100v1-wave-nav-weather-aware-visual-forecasting-for-uav-object-navigation",
+      "title": "WAVE-Nav: Weather-Aware Visual Forecasting for UAV Object Navigation",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向无人机目标导航的天气感知视觉预测",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.05193v1",
+      "route": "202612/05/2612.05193v1-palmev-edge-ai-for-confined-space-navigation-on-a-palm-sized-drone-using-monocular-embedded-event-based-vision",
+      "title": "PalmEV: Edge AI for Confined-Space Navigation on a Palm-Sized Drone Using Monocular Embedded Event-Based Vision",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "掌上无人机的基于事件的自主导航",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.06255v1",
+      "route": "202612/05/2612.06255v1-cluster-robust-information-fusion-for-rgb-d-gaussian-splatting-slam-in-degenerate-scenes",
+      "title": "Cluster-Robust Information Fusion for RGB-D Gaussian Splatting SLAM in Degenerate Scenes",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向SLAM的RGB-D多模态鲁棒信息融合",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.35999v1",
+      "route": "202612/05/2611.35999v1-reinforcement-learning-for-spacecraft-and-space-mission-autonomy-architectures-applications-deployment-challenges-and-future-perspectives",
+      "title": "Reinforcement Learning for Spacecraft and Space-Mission Autonomy: Architectures, Applications, Deployment Challenges, and Future Perspectives",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "面向航天器制导导航与控制自主的强化学习综述",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.37462v1",
+      "route": "202612/05/2611.37462v1-scalable-multi-agent-gas-source-localization-via-continuous-discrete-stochastic-optimal-control",
+      "title": "Scalable Multi-Agent Gas Source Localization via Continuous-Discrete Stochastic Optimal Control",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "多无人机气源定位的随机最优控制",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.01268v1",
+      "route": "202612/05/2612.01268v1-software-defined-earth-sensor-for-precision-attitude-determination-in-cubesats-ai-driven-landmark-recognition-and-fpga-accelerated-visual-navigation",
+      "title": "Software-Defined Earth Sensor for Precision Attitude Determination in CubeSats: AI-Driven Landmark Recognition and FPGA-Accelerated Visual Navigation",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "软件定义地球敏感器用于精密姿态与视觉导航",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2612.01340v1",
+      "route": "202612/05/2612.01340v1-a-physics-informed-ekf-with-cross-covariance-awareness-for-underwater-navigation",
+      "title": "A Physics-Informed EKF with Cross-Covariance Awareness for Underwater Navigation",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "融合惯性与多普勒测量的物理信息EKF用于自主水下航行器导航",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.36555v1",
+      "route": "202612/05/2611.36555v1-entropy-based-coordination-for-maintenance-tasks-of-an-autonomous-mobile-robot-system",
+      "title": "Entropy-based coordination for maintenance tasks of an autonomous mobile robot system",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "自主移动机器人车队的协调与控制",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.38696v1",
+      "route": "202612/05/2611.38696v1-pawn-progress-aware-world-action-models-for-uav-vision-and-language-navigation",
+      "title": "PAWN: Progress-Aware World Action Models for UAV Vision-and-Language Navigation",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "面向无人机视觉语言自主导航的世界动作模型",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.39572v1",
+      "route": "202612/05/2611.39572v1-agentic-robotics-a-functional-perspective",
+      "title": "Agentic Robotics: A Functional Perspective",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "自主机器人感知规划与协调综述",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.40010v1",
+      "route": "202612/05/2611.40010v1-encoder-only-efficient-uav-control-and-obstacle-avoidance-through-environmental-dynamics-and-epistemic-surprisal",
+      "title": "Encoder-only Efficient UAV Control and Obstacle Avoidance through Environmental Dynamics and Epistemic Surprisal",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "无人机密集环境自主控制与避障",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.36748v1",
+      "route": "202612/05/2611.36748v1-mas-sky-on-sky-demonstration-of-the-mas-ccd-capabilities",
+      "title": "MAS SKY: On-sky demonstration of the MAS-CCD capabilities",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "低噪声CCD成像仪器及其读出噪声测量",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.36756v1",
+      "route": "202612/05/2611.36756v1-multi-agent-informative-sampling-using-distributed-gaussian-processes",
+      "title": "Multi-Agent Informative Sampling using Distributed Gaussian Processes",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "多智能体信息采样与协同轨迹规划",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    },
+    {
+      "paper_id": "2611.36975v1",
+      "route": "202612/05/2611.36975v1-aeroglider-hierarchical-graph-reinforcement-learning-for-joint-task-offloading-and-resource-allocation-in-haps-uav-iot-networks",
+      "title": "AeroGLIDER: Hierarchical Graph Reinforcement Learning for Joint Task Offloading and Resource Allocation in HAPS-UAV-IoT Networks",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "instrum-uav"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "无人机网络中基于分层图强化学习的任务卸载与资源分配",
+      "first_seen_at": "2026-12-05 01:22:14 UTC",
+      "updated_at": "2026-12-05 01:22:14 UTC"
+    }
+  ]
+}

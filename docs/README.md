@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-11-25 ~ 2026-12-04</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-05</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 17 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 21 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
     <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>6</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>10</dd></div>
     <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>11</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-04 00:39:50 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-05 01:22:14 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,7 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>本期日报覆盖 2026-11-25 至 12-04，共收录 17 篇文献，其中精读 6 篇、速读 11 篇，重点集中在定位与多传感器融合方向。</p>
-<p>最值得看的是两篇 9 分精读：《DALIO》用退化感知与自适应多分辨率建图提升 LiDAR-惯性里程计效率；《DUAL-Fusion》则以深度 UWB-IMU 自适应学习实现稳健室内定位。</p>
-<p>普通读者可先读这两篇精读；如果想拓宽视野，再看 8 分速读中的半导体高深宽比结构 AFM 计量、空间碎片多传感器语义融合与移动机器人有限测距安全控制。</p>
+<p>今日筛选21篇论文并精读10篇，重点聚焦空中与无人机自主导航。最值得关注的是两篇9.0分工作：面向开放世界的空中目标导航记忆增强场景理解与探索，以及高度感知的Alt-UAV导航智能体。普通读者可先读这两篇精读，再按兴趣浏览航天自主控制和多智能体气体源定位等速读方向。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +78,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">6 篇</strong>
+    <strong class="dpr-home-dashboard-count">10 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="DALIO: Degeneracy-Aware, Efficient LiDAR-Inertial Odometry with Adaptive Multi-Resolution Mapping">DALIO: Degeneracy-Aware, Efficient LiDAR-Inertial Odometry with Adaptive Multi-Resolution Mapping</span></li><li><span class="dpr-home-dashboard-paper-title" title="DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning">DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning</span></li><li><span class="dpr-home-dashboard-paper-title" title="PRIMEX-Based Labeled Random Finite Set Fusion for Distributed Multi-Target Tracking in UAV Networks">PRIMEX-Based Labeled Random Finite Set Fusion for Distributed Multi-Target Tracking in UAV Networks</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Memory-Augmented Scene Understanding and Exploration for Open-World Aerial Object-Goal Navigation">Memory-Augmented Scene Understanding and Exploration for Open-World Aerial Object-Goal Navigation</span></li><li><span class="dpr-home-dashboard-paper-title" title="Alt-UAV: Altitude-Aware Agent for UAV Navigation">Alt-UAV: Altitude-Aware Agent for UAV Navigation</span></li><li><span class="dpr-home-dashboard-paper-title" title="Labelled Multi-Object Fusion for Distributed Tracking in Partially Observable Heterogeneous Sensor Networks">Labelled Multi-Object Fusion for Distributed Tracking in Partially Observable Heterogeneous Sensor Networks</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">instrum-uav <strong>6</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">instrum-uav <strong>10</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -96,7 +94,7 @@
     <strong class="dpr-home-dashboard-count">11 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="AFM metrology for 3D high aspect ratio semiconductor structures">AFM metrology for 3D high aspect ratio semiconductor structures</span></li><li><span class="dpr-home-dashboard-paper-title" title="A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking">A Semantic Agent Architecture for Sensor Fusion in Multi-Sensor Space Debris Tracking</span></li><li><span class="dpr-home-dashboard-paper-title" title="Safety-Critical Output-Feedback Control of Mobile Robots with Finite-Range, Set-Valued Obstacle Measurements">Safety-Critical Output-Feedback Control of Mobile Robots with Finite-Range, Set-Valued Obstacle Measurements</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Reinforcement Learning for Spacecraft and Space-Mission Autonomy: Architectures, Applications, Deployment Challenges, and Future Perspectives">Reinforcement Learning for Spacecraft and Space-Mission Autonomy: Architectures, Applications, Deployment Challenges, and Future Perspectives</span></li><li><span class="dpr-home-dashboard-paper-title" title="Scalable Multi-Agent Gas Source Localization via Continuous-Discrete Stochastic Optimal Control">Scalable Multi-Agent Gas Source Localization via Continuous-Discrete Stochastic Optimal Control</span></li><li><span class="dpr-home-dashboard-paper-title" title="Software-Defined Earth Sensor for Precision Attitude Determination in CubeSats: AI-Driven Landmark Recognition and FPGA-Accelerated Visual Navigation">Software-Defined Earth Sensor for Precision Attitude Determination in CubeSats: AI-Driven Landmark Recognition and FPGA-Accelerated Visual Navigation</span></li></ul>
   </div>
   <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">instrum-uav <strong>11</strong></span></div>
 </section>

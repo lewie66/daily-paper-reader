@@ -1,0 +1,376 @@
+Title: Software-Defined Earth Sensor for Precision Attitude Determination in CubeSats: AI-Driven Landmark Recognition and FPGA-Accelerated Visual Navigation
+
+URL Source: https://arxiv.org/pdf/2612.01268v1
+
+Published Time: Wed, 02 Dec 2026 03:07:57 GMT
+
+Number of Pages: 13
+
+Markdown Content:
+# Software-Defined Earth Sensor for Precision Attitude Determination in CubeSats: AI-Driven Landmark Recognition and FPGA-Accelerated Visual Navigation 
+
+Kaan Göktürk a,* , Esra Cengiz a, Yakup Kaplan d, Omer Burak Iskender b,c , Alim Rüstem Aslan aa Istanbul Technical University, Türkiye. E-mail: gokturkk19@itu.edu.tr, aslanr@itu.edu.tr  
+
+> b
+
+Final Proximity Space Systems, Türkiye. E-mail: burak@finalproximity.com  
+
+> c
+
+Nanyang Technological University, Singapore. E-mail: iske0001@e.ntu.edu.sg  
+
+> d
+
+Türkiye.  
+
+> *
+
+Corresponding author 
+
+Preprint of a paper accepted for presentation at the 77th International Astronautical Congress (IAC 2026), Antalya, Türkiye, 5–9 October 2026. 
+
+Abstract 
+
+High-resolution Earth Observation (EO) from CubeSats demands precise pointing and stable attitude during imaging. Star trackers deliver that accuracy but are often unsuitable for CubeSats in size, power and cost, so most CubeSat attitude determination and control systems (ADCS) settle for 1+ degree knowledge, which limits usable resolution and introduces motion blur. This paper presents a software-defined Earth Sensor architecture that recovers pointing accuracy in software: the imaging payload acts as an attitude sensor, an embedded pipeline matches its imagery against a compact precompiled landmark database, and the coarse attitude estimate already available bounds the search space so the match runs in real time. We report an end-to-end testbed built entirely on open data: a georeferenced landmark database from a Sentinel-2 L2A mosaic (ESA Copernicus, 7.5–10.0 m/pixel) over Istanbul; a triplet-trained landmark-embedding encoder; and a drift-aware sequential lost-in-space/track-mode localizer whose search radius is propagated from nadir-projection geometry and a gyroscopic drift budget. Restricting training and evaluation to patches with at least 30% land cover, since open water carries almost no discriminative texture, was the largest accuracy gain measured: mean single-shot error fell from 2.81 km to 0.643 km and median from 1.86 km to 33 m over 100 held-out queries, with 84% of queries resolved to the correct ∼100 m cell. The sequential tracker, after three corrections that removed a divergence mode, achieved 0.654 km mean and 0.494 km median error over six independent simulated passes while searching about 35 × fewer database candidates than a full scan, demonstrating both architectural claims: a coarse attitude prior narrows the search space, and landmark recognition bounds gyro drift that would otherwise reach 8.73 km in ten minutes. Referred to a 500 km orbit, the median single-shot error corresponds to 0.004 degrees of equivalent pointing knowledge. Cross-sensor operation was then validated directly: five geo-registered crops from a real PAUSAT-1 frame, a different imager at five times finer native resolution, localized against the same Sentinel-2-derived database to a median of 88 m and a worst case of 215 m, when each crop is footprint-matched and cut north-up. The FPGA path (Apache TVM + VTA) was validated on VTA’s functional simulator: ResNet-18-scale convolutions sustained 14.1–17.8 GOPS on the simulated INT8 tensor core, implying ∼51 ms per inference, within the 
+
+<100 ms budget. We state which targets this testbed meets and which it does not, ahead of first-flight validation planned for Q3 2026. 
+
+Keywords: CubeSat attitude determination, visual navigation, landmark recognition, software-defined sensor, embedded AI, FPGA acceleration 1arXiv:2612.01268v1 [eess.SY] 1 Dec 2026 Nomenclature 
+
+𝐴 basemap ground coverage area [km 2]
+
+𝐶 candidate set retained by the geographic filter 
+
+𝑑 (𝑢, 𝑣 ) cosine distance, 1 − 𝑢 · 𝑣 𝑓 (·) convolutional encoder, patch → feature vector 
+
+ℎ spacecraft altitude [km] 
+
+𝐾 scalar Kalman gain 
+
+𝑚 triplet loss margin 
+
+𝑁 number of landmark database entries 
+
+𝑟 ground search radius [km] 
+
+𝑠 cosine similarity between two embeddings 
+
+𝑧 L2-normalized embedding vector 
+
+𝜃 attitude (pointing) knowledge error [deg] 
+
+𝜎 𝑝 1𝜎 position uncertainty of the tracker [km] 
+
+𝜎 𝑚 1𝜎 error of a single accepted vision fix [km] 
+
+𝜔 gyroscopic drift rate [deg/s] 
+
+𝜌 fraction of the database searched per query 
+
+Acronyms/Abbreviations ADCS Attitude Determination and Control System 
+
+CNN Convolutional Neural Network 
+
+EO Earth Observation 
+
+FPGA Field-Programmable Gate Array 
+
+GEMM General Matrix Multiplication 
+
+GOPS Giga-Operations Per Second 
+
+GSD Ground Sample Distance 
+
+IST Istanbul Airport 
+
+LEO Low Earth Orbit 
+
+MAC Multiply-Accumulate operation 
+
+MGRS Military Grid Reference System 
+
+SAW Sabiha Gökçen Airport 
+
+SSO Sun-Synchronous Orbit 
+
+STAC SpatioTemporal Asset Catalog 
+
+TVM Apache TVM deep-learning compiler stack 
+
+VTA Versatile Tensor Accelerator (Apache TVM) 
+
+# 1 Introduction 
+
+High-resolution Earth Observation from CubeSats requires precise, stable pointing during image acquisition. Sub-degree attitude knowledge is needed both to avoid motion blur and to geolocate imagery to within a fraction of the ground sample distance. Star trackers provide this accuracy, and are the reference solution on larger platforms [1], but their size, mass, power and unit cost are frequently prohibitive on sub-50 kg spacecraft, where the attitude budget must share a few watts with the payload. Most flown CubeSat ADCS therefore rely on magnetometers, sun sensors and MEMS gyroscopes [2]. These are compact and low-power, but once gyro bias drift accumulates between coarse fixes they typically deliver only 1+ degree of pointing knowledge, which is more than an order of magnitude short of what precision EO imaging demands. This paper proposes recovering the missing accuracy in software rather than in hardware. The satellite’s own imaging payload is treated as a passive attitude sensor: ac-quired imagery is matched against a precompiled, compact database of landmark feature vectors sampled from a georef-erenced reference map, and the matched ground coordinate, combined with the orbital ephemeris, yields a pointing measurement. Because the database is built on the ground, the on-orbit cost reduces to one encoder forward pass plus a nearest-neighbour search over a geographically constrained candidate set. The constraint comes from exactly the coarse attitude estimate the spacecraft already has. This turns the platform’s weakness, coarse-only attitude knowledge, into the mechanism that keeps the visual search small enough to run in real time on modest embedded hardware. 
+
+# 1.1 Related work 
+
+Matching an observed image to a reference map is a long-standing approach in terrain-relative navigation, and learned global descriptors have largely displaced hand-crafted feature matching for place recognition in the terrestrial computer-vision literature [3]. The embedding formulation used here follows the metric-learning line of work in which a network is trained so that images of the same place are close in a normalized feature space and images of different places are far apart [4], with the training difficulty controlled by how negatives are sampled [5]. What distinguishes the spacecraft setting is not the matching problem itself but its operating envelope: the database must fit in flight memory, the search must complete within a frame period on a watt-class processor, and, unlike a ground robot, the spacecraft has an accurate orbital ephemeris and a coarse attitude estimate that can bound the search before it starts. The practical difficulty of running computationally heavy algo-rithms, such as embedded optimization, onboard spacecraft within their processing and power budgets has been studied in the context of model predictive control for rendezvous and docking with uncooperative targets [6, 7]. 
+
+# 1.2 Contribution and scope 
+
+This paper reports an end-to-end software testbed for the architecture above, built exclusively on open, freely li-censed data so that every result is reproducible without a commercial imagery contract. Its contributions are: (i) a complete open-data pipeline from a real Sentinel-2 basemap to a searchable landmark database and a retrieval-based localizer (Section 2); (ii) a drift-aware sequential lost-in-space/track-mode localizer whose search radius is derived from nadir-projection geometry and a gyroscopic drift budget rather than from tuned constants, including three corrections that were required to remove a divergence fail-ure mode (Sections 2.3 and 4.5); (iii) a quantified account of what actually limits accuracy on this testbed, in which excluding open-water patches proved to be the single largest accuracy driver (Section 4.3); (iv) a cross-sensor validation in which imagery from a different satellite, PAUSAT-1, is localized against the Sentinel-2-derived database to a median of 88 m, together with the geometric conditions that make such transfer work (Section 4.6); and (v) a working, from-source Apache TVM + VTA build with measured tensor-core throughput for the embedded inference path (Section 4.7). 2Fig. 1: Testbed architecture. The landmark database is built once on the ground; onboard, each frame is encoded and matched only against candidates admitted by the coarse-attitude-derived geographic filter. We separate throughout what has been measured on this testbed from what is analytically projected for the flight-grade, sub-meter imagery the full mission targets but this testbed does not have. Where a target from the accepted abstract has not been reproduced, Section 4.8 states so explicitly and reports what was measured instead. 
+
+# 2 Material and methods 
+
+# 2.1 System architecture 
+
+The testbed has three layers, shown in Fig. 1. A ground-truth simulator, implemented in C++ and mirrored in Python, crops fixed-size georeferenced patches from a reference basemap, given either a center coordinate or a random valid location (Section 2.1.1). A landmark-embedding encoder (Section 2.1.2) is trained with a triplet objective so that patches of the same location lie close together in embedding space and patches of different locations lie far apart, in spite of the photometric and geometric differences between a live capture and a static reference map. A landmark database (Section 2.1.3) is then produced by running the encoder once, offline, over a regular grid across the basemap, giving a compact table of embedding-coordinate pairs: the searchable feature database of the architecture. 
+
+2.1.1 Georeferencing and patch extraction 
+
+The basemap is treated as a plain equirectangular raster, so pixel coordinates map linearly to geographic coordi-nates. For a raster of width 𝑊 and height 𝐻 spanning 
+
+[lon min , lon max ] and [lat min , lat max ] of spans Δlon and Δlat, pixel (𝑥, 𝑦 ) maps to lon = lon min + 𝑥 Δlon 
+
+𝑊 − 1 , (1a) lat = lat max − 𝑦 Δlat 
+
+𝐻 − 1 . (1b) The inverse mapping, used to place a crop window at a requested coordinate, inverts both expressions and rounds to the nearest pixel. Every crop, in training and in evaluation alike, is discarded and resampled if it falls outside the raster bounds, and separately if it does not contain enough land (Section 2.1.4). 
+
+2.1.2 Landmark-embedding encoder 
+
+The encoder is a compact convolutional network: four blocks of 3 ×3 convolution, batch normalization [8] and ReLU, with channel widths 64, 128, 256 and 256, the first three blocks each followed by 2 ×2 max-pooling. A 4 ×4adaptive average pool then fixes the spatial extent of the final feature map irrespective of input patch size, and a single fully connected layer maps the flattened 4 ×4×256 tensor to a 256-dimensional embedding, which is L2-normalized, 
+
+𝑧 = 𝑓 (𝑥 )∥ 𝑓 (𝑥 )∥ 2
+
+, (2) so that every embedding lies on the unit hypersphere and the dot product of two embeddings is their cosine similar-ity. The network has 2.01 million parameters and, at the 96 ×96 ×3 input patch size used for the results reported here, 441.6 million multiply-accumulate operations per inference. Training uses a triplet margin loss on cosine distance [4]. For an anchor patch 𝑎 , a positive 𝑝 (the same ground location under different simulated conditions) and a negative 𝑛 (a different location), with embeddings 𝑧 𝑎 , 𝑧 𝑝 , 𝑧 𝑛 and cosine distance 𝑑 (𝑢, 𝑣 ) = 1 − 𝑢 · 𝑣 ,
+
+𝐿 = max  0, 𝑑 (𝑧 𝑎 , 𝑧 𝑝 ) − 𝑑 (𝑧 𝑎 , 𝑧 𝑛 ) + 𝑚 , (3) with margin 𝑚 = 0.3. The loss drives the anchor-positive distance down and the anchor-negative distance up until they are separated by at least the margin; once they are, the triplet contributes no gradient, which is why the negative sampling strategy (Section 3.5) matters as much as the loss itself. Positives are generated by re-cropping the same location jittered by up to 25% of the patch width, simulating registration drift between passes. Negatives are drawn at least three patch widths away, and for each anchor eight negative candidates are drawn, of which the one most similar to the anchor under the current model is 3used as the triplet negative. Every patch is independently perturbed with random brightness and contrast, Gaussian blur, additive sensor noise, and, with probability one half, a random rotation of up to 20 degrees, so that the encoder learns to match a live, noisy, not exactly north-up capture against a clean static reference map rather than memorizing pixel values. Rotations are applied to an oversized crop that is then centre-cropped back to the patch size, so that rotation brings in real image content instead of black corners. Optimization uses Adam [9] with a learning rate of 10 −3
+
+and batches of 64 triplets. 
+
+2.1.3 Landmark database and retrieval 
+
+The trained encoder is run once, offline, over every cell of a regular grid across the basemap, with the grid spacing (stride) set in pixels, producing a table of (embedding, latitude, longitude) triples. Because all embeddings are L2-normalized, localizing a query patch is nearest-neighbour search under a plain dot product: the retrieved coordinate is that of the database entry ˆ𝚤 = arg max 
+
+> 𝑖 ∈𝐶
+
+ 𝑧 query · 𝑧 𝑖 
+
+, (4) where 𝐶 is the candidate set. Sections 2.1.4 and 2.3 describe how 𝐶 is restricted, both to exclude uninformative entries and to keep the search small. At the stride of 8 pixels used throughout Section 4, grid points are roughly 100 m apart on this basemap and the database holds approximately 5.2 · 10 5 entries after land filtering, of about 1 .02 · 10 6
+
+candidate cells. 
+
+2.1.4 Land/sea filtering 
+
+Open water carries almost no discriminative texture, so training triplets, database grid cells and evaluation queries are all restricted to patches with at least 30% land cover. No near-infrared or shortwave-infrared band is available in this basemap, since only the Sentinel-2 true-colour visual asset is used, so a conventional water index such as NDWI [10] cannot be computed. Land is instead classified per pixel by a simple rule calibrated against this basemap: a pixel is water if its mean RGB brightness is below 50 of 255 and its blue channel is at or above its red channel, and land otherwise. A patch is accepted only if at least 30% of its pixels classify as land. On this basemap the rule classifies 55.6% of all pixels as water (Fig. 2b), and roughly half of all uniformly random patch locations fail the 30% test and are resampled. 
+
+# 2.2 Reference imagery 
+
+The reference basemap uses Sentinel-2 Level-2A im-agery [11] under the ESA Copernicus open licence, retrieved through the Microsoft Planetary Computer STAC API [12], covering the Bosphorus strait, Istanbul Airport (IST) and 
+
+Fig. 2: (a) The Sentinel-2 L2A basemap with the two airports marked. (b) The land mask produced by the classifier of Section 2.1.4; black areas are excluded from training, from the database and from evaluation. Sabiha Gökçen Airport (SAW). Three adjacent MGRS tiles (36TTL, 35TQF, 35TPF) were composited from a single acquisition date, 17 June 2024, selected because all three tiles simultaneously report below 0.01% cloud cover; using one date avoids both cloud contamination and the cross-date lighting seam present in an earlier two-date mosaic. Tiles were reprojected to a common equirectangular grid at a step of 10 m in degrees, yielding a 10,019 ×6,679 pixel basemap covering 41.38 ◦N, 28.60 ◦E to 40.78 ◦N, 29.50 ◦E, about 75.5 km by 66.8 km, or 5 .0 · 10 3 km 2 (Fig. 2a). The resulting ground sample distance is 7.54 m/pixel in longitude and 10.00 m/pixel in latitude. The anisotropy follows from reprojecting at a fixed degrees-per-pixel step, since a degree of longitude spans fewer metres than a degree of latitude at this latitude. Ten metres is the resolution ceil-ing of freely licensed, globally available optical imagery; finer data is restricted to regional collections or commer-cial providers. Since reference resolution directly bounds achievable localization accuracy (Section 3.3), this con-straint is the primary determinant of the error floor reported in Section 4. 42.3 Sequential lost-in-space and track-mode localization 
+
+Independent per-frame retrieval has no memory: every query searches the entire database. Real onboard operation instead has two modes, which this testbed implements explicitly. In LOST-IN-SPACE mode, where no recent confident fix exists, the search is bounded only by the coarse attitude estimate, through the nadir projection geometry of Section 3.1. In TRACK mode, where a recent confident fix does exist, the next predicted ground position is that fix propagated by the spacecraft’s known ground-track velocity, the orbital ephemeris being independent of attitude and accurate on its own, and the search radius is set by the gyroscopic drift accumulated since the fix. The radius grows with elapsed time until either a new confident fix resets it, or it exceeds the lost-in-space bound and the tracker reverts to LOST-IN-SPACE. Candidates are filtered by geographic distance to the predicted position before the embedding similarity search runs, not masked afterwards. A tight search window is therefore a genuine reduction in the comparisons performed, which is what makes the coarse attitude prior an efficiency mechanism and not merely an accuracy heuristic. 
+
+2.3.1 Confidence gating 
+
+A fix is accepted, and the tracker enters or stays in TRACK mode, only if it is judged confident. The criterion is not the raw top-1 cosine similarity but the similarity margin between the best match and the best match more than 300 m away. Raw top-1 similarity stays above 0.95 even for incorrect matches (Section 4.4), because neighbouring grid cells are naturally similar to the true one; a high score therefore only shows that the embedding field is locally smooth, not that the match is right. A gap to a genuinely distant competitor is far more diagnostic, and it drives every LOST-to-TRACK and TRACK-to-LOST transition in this tracker. The acceptance threshold on that margin is 0.03. When the search window is itself small, the distinctness radius is scaled down to 30% of the window, so that a competitor can always exist and the gate does not degenerate into accepting everything. 
+
+2.3.2 Measurement construction and Kalman fusion 
+
+On a confident fix, the position estimate is not simply replaced by the raw best match. Doing so would discard the information carried by the dead-reckoned prediction and would commit fully to one grid cell’s coordinate, including whatever quantization noise that cell carries. Instead the measurement is a similarity-weighted centroid over the database candidates within the distinctness radius of the best match, that is, over the same landmark’s neighbourhood rather than over competing landmarks, 
+
+𝑥 meas =∑︁ 
+
+> 𝑖
+
+𝑤 𝑖 𝑐 𝑖 , 𝑤 𝑖 = softmax (𝛽𝑠 𝑖 ), 𝛽 = 50 , (5) where 𝑐 𝑖 and 𝑠 𝑖 are the coordinate and cosine similarity of candidate 𝑖 . This lets the estimate interpolate between adjacent grid cells instead of snapping to whichever one scored highest. That measurement is then fused with the dead-reckoned prediction by a scalar Kalman update [13] applied independently on the latitude and longitude axes, 
+
+𝐾 = 𝜎 2
+
+> 𝑝
+
+𝜎 2 
+
+> 𝑝
+
++ 𝜎 2
+
+> 𝑚
+
+, 𝜎 2 
+
+> 𝑝
+
+← ( 1 − 𝐾 ) 𝜎 2 
+
+> 𝑝
+
+,
+
+ˆ𝑥 = 𝑥 pred + 𝐾 (𝑥 meas − 𝑥 pred ),
+
+(6) where 𝜎 𝑝 is the tracked position uncertainty, propagated as in Section 3.2, and 𝜎 𝑚 is the assumed 1 𝜎 error of a single accepted fix. The latter is taken as the larger of the database cell diagonal, about 100 m, and a calibration constant of 0.8 km obtained from the measured single-fix error distribution of Section 4.2. A large predicted uncertainty, just after a long LOST period, weights the fresh measurement heavily; a small one, while already tracking tightly, lets the smoother temporally consistent prediction dominate over a single noisy match. The fused estimate, not the raw match, anchors the next frame’s dead reckoning, and its error is what Section 4.5 reports. 
+
+2.3.3 Periodic wide-search resynchronization 
+
+A Kalman filter cannot detect on its own that it has con-verged confidently onto the wrong cluster, since all of its internal consistency checks pass by construction. Silent drift therefore never self-corrects and can compound indefi-nitely. To bound this, every 20 frames the tracker searches the full lost-in-space radius regardless of its current confi-dence. If the track is correct this merely reconfirms it and is fused normally; if the track has drifted, this is the only opportunity for an unconstrained correct match to pull it back. 
+
+# 2.4 Cross-sensor validation with PAUSAT-1 imagery 
+
+A real RGB image captured by the PAUSAT-1 CubeSat [14], 14,999 ×14,897 pixels at approximately 1.5 m/pixel and visually confirmed to show Istanbul Airport, was used as an external, out-of-distribution test of the trained encoder. Query crops were taken from the native PAUSAT-1 image at a pixel size matched to the ground footprint of the training patches, crop px = 𝑊 𝑝 
+
+GSD map 
+
+GSD sat 
+
+, (7) where 𝑊 𝑝 is the training patch width in pixels and GSD sat 
+
+that of the external sensor. For the 96-pixel patches and 5this basemap this gives 482 ×640 native pixels, or a ground footprint of 724 m by 960 m, subsequently resized to the encoder’s input size. Matching the ground footprint rather than the raw pixel count is what makes this a fair test of the encoder rather than a test of scale mismatch. Two geometric conditions must hold before Equation (7) is meaningful. First, the acquired frame is not north-up, and the anisotropic footprint of Equation (7) is defined in the latitude/longitude frame, not in image axes; the frame is therefore de-rotated to north-up before cropping, so that the 482 ×640 window is cut along the same axes as the training patches. Applying the stretch along the raw image axes instead shears every crop by the frame rotation angle, and no subsequent rotation correction can undo it, since the damage is an aspect error rather than an orientation error. Second, the reference database is built from a north-up basemap, and the encoder saw rotations only up to 20 degrees in training (Section 2.1.2), so a query outside that envelope is outside the trained distribution regardless of sensor. The PAUSAT-1 frame was geo-registered, giving every pixel a coordinate, so localization error is measured per crop against the coordinate of that crop’s own centre rather than as distance to a single nominal airport coordinate. The reported errors therefore include the residual error of that registration, which bounds how finely this experiment can resolve; they should be read as an upper bound on the encoder’s cross-sensor error, not as an independently surveyed ground truth. Five crop locations spread across the visible airport complex were used. 
+
+# 2.5 Embedded inference path 
+
+The onboard inference path targets Apache TVM’s VTA (Versatile Tensor Accelerator) [15], an open, parameteri-zable tensor accelerator designed for FPGA deployment, compiled through the TVM stack [16]. VTA was removed from current TVM releases, so TVM v0.15.0, the last re-lease containing it, was built from source against LLVM 17.0.6 with the functional-simulator target enabled. The functional simulator is a behavioural model of the VTA systolic array and is the standard development path before FPGA bring-up; its default configuration matches the hard-ware target, a 16 ×16 INT8 ×INT8 →INT32 GEMM core. Workloads are compiled through TVM’s Relay and TIR pipeline, lowered onto the tensor core, executed on the simulator and checked against a CPU reference. Section 4.7 reports the measured throughput and what it implies for this encoder. 
+
+# 3 Theory and calculation 
+
+# 3.1 From coarse attitude to ground search radius 
+
+For a nadir-pointing camera at altitude ℎ with attitude knowledge error 𝜃 , the ground projection of that uncertainty follows small-angle nadir geometry, 
+
+𝑟 = ℎ tan 𝜃. (8) Taking a representative sub-50 kg LEO/SSO altitude of ℎ = 500 km and a coarse attitude fix of 𝜃 = 0.1◦,representing a single fresh magnetometer and sun-sensor determination with no propagation error, gives 𝑟 ≈ 0.87 km. This is the lost-in-space search radius implied by the archi-tecture and the default in the implementation. The same relation read in reverse converts a measured ground error back into the equivalent pointing knowledge it represents, 
+
+𝜃 equiv = arctan 
+
+ 𝑒 ground 
+
+ℎ
+
+
+
+, (9) which is how the ground errors of Section 4 are compared against the mission’s pointing target in Section 4.8. Equa-tion (9) attributes the entire ground error to pointing, which is the appropriate reading here because the orbital position is taken as known from ephemeris. 
+
+# 3.2 Gyroscopic drift budget 
+
+Uncorrected drift is calibrated against the same figure the mission quotes for standard CubeSat ADCS, namely 1+ degree of knowledge. Taking a drift rate of 𝜔 = 1◦ per 600 s, so that one degree is reached after ten minutes without a vision fix, the ground uncertainty grows at ℎ tan 𝜔 ≈
+
+14 .5 m/s, and reaches 8.73 km after ten minutes (Fig. 3). Between frames the tracker propagates its variance by adding this growth in quadrature, 
+
+𝜎 2 
+
+> 𝑝
+
+← 𝜎 2 
+
+> 𝑝
+
++  ℎ tan (𝜔 ) Δ𝑡 2, (10) capped at the lost-in-space bound, and sets the search radius to six standard deviations of the result. A one-sigma window was found to exclude the true position too often even when the variance estimate itself is well calibrated, which is one of the three corrections discussed in Section 4.5. The 8.73 km ten-minute figure is the baseline against which the sequential tracker is compared. 
+
+# 3.3 Resolution-limited error floor 
+
+No map-matching method can localize better than its refer-ence imagery allows. Taking half a pixel as the best-case matching precision, 
+
+𝑒 floor ≈ 0.5 GSD , (11) 6Fig. 3: Ground position uncertainty against time since the last vision fix, at ℎ = 500 km. Uncorrected gyro drift reaches the 1 ◦ ADCS figure, 8.73 km on the ground, in ten minutes; the measured tracker holds mean error at 0.65 km indefinitely. which for the coarser axis of this basemap, 10.0 m/pixel, gives approximately 5 m. This is the same order of mag-nitude as the mission’s sub-15 m geolocation target, so on this testbed the reference imagery is not what prevents that target from being met; any measured error materially above 5 m reflects the encoder’s discriminative limits or the search strategy instead. 
+
+# 3.4 Search-space reduction 
+
+With candidates admitted by geographic distance before the similarity search, the fraction of the database examined per query is the ratio of the search disc to the mapped area, 
+
+𝜌 = 𝑁 search 
+
+𝑁 ≈ 𝜋𝑟 2
+
+𝐴 , (12) for a database sampled uniformly over coverage area 𝐴 . On this basemap, 𝐴 = 5.0 · 10 3 km 2, so the 0.87 km coarse-attitude radius of Equation (8) corresponds to 𝜌 ≈ 4.7·10 −4,a reduction of more than three orders of magnitude relative to a full scan, while the 8 km cap used in the evaluations of Section 4 gives 𝜌 ≈ 0.04. Because the cost of the search is linear in the number of candidates, this ratio carries over directly to inference time and energy per fix. 
+
+# 3.5 Negative-mining formulation 
+
+Two triplet-mining strategies were considered. In the global strategy used for the reported results, eight negative can-didates are drawn uniformly from anywhere on the map subject to a minimum separation from the anchor, and the one most similar to the anchor under the current model is selected. Selecting the hardest of a candidate pool is necessary because a single uniformly drawn distant patch is trivially separable once the encoder is minimally competent, and so contributes almost no gradient [5]. A second, local variant restricts the candidate pool to an annulus around the anchor bounded by the deployment search radius, so that the encoder is forced to discriminate the confusors that actually compete inside the search window at query time. The local variant produced markedly higher training loss, as expected from genuinely harder negatives, but did not yield improved held-out retrieval accuracy within the epoch budget tested; it is reported in Section 5.6 as an open direction rather than a result. 
+
+# 4 Results 
+
+Unless stated otherwise, all results below were measured on 100 held-out random query patches against the Sentinel-2 basemap of Section 2.2, using an encoder trained as in Section 2.1.2 with a 256-dimensional embedding, global hard-negative mining, rotation and photometric augmenta-tion, and land/sea filtering. All training and inference in this work ran on CPU. 
+
+# 4.1 Reference imagery and error floor 
+
+The basemap’s measured ground sample distance is 7.54 ×10.00 m/pixel, giving the approximately 5 m half-pixel floor of Equation (11). The database at stride 8 samples the basemap every 60 ×80 m, a cell diagonal of 100 m, which is the quantization limit of a single retrieved coordinate before the interpolation of Equation (5) is applied. 
+
+# 4.2 Single-shot retrieval accuracy 
+
+Table 1 reports localization error under the flagship query condition: photometric augmentation of the query, a simu-lated coarse prior drifted by up to 2 km from the truth, and an 8 km search radius around that prior, against the stride-8 database. The retrieval formulation reaches 0.643 km mean and 0.033 km median error, with the best individual query resolved exactly and 84% of all queries resolved to the correct 100 m database cell. The direct-regression baseline, a comparable CNN trained to regress normalized latitude and longitude from 128 ×128 patches, remains an order of magnitude coarser at 12.9 km mean error, confirming that retrieval against a landmark database, rather than coordinate regression, is what makes this architecture precise. 
+
+# 4.3 Effect of land/sea filtering 
+
+Excluding open-water patches from both training and eval-uation, as described in Section 2.1.4, was the single largest accuracy improvement measured in this work. With an identical architecture and training procedure on the same basemap, mean error fell from 2.81 km to 0.643 km and median error from 1.86 km to 33 m, a factor of roughly 4.5 in the mean and 60 in the median, while single-cell 7Table 1: Single-shot localization error over 100 held-out queries.            
+
+> Configuration Mean (km) Median (km) Cell acc. Direct regression, 128 ×128 12.9 11.1 –Retrieval, no land filter 2.81 1.86 40–43% Retrieval, land-filtered 0.643 0.033 84%
+
+Fig. 4: Localization error by configuration, logarithmic scale. Removing open-water patches moves the median by a factor of roughly 60; the mission target and the basemap’s half-pixel floor are shown for reference. accuracy rose from 40–43% to 84% (Fig. 4). Open water carries almost no discriminative texture, so it both diluted the training signal, since most water-to-water triplets are already separated by the margin and contribute no gradient, and contaminated evaluation with queries that are not solv-able by this method in principle, independently of model quality. The improvement is therefore best read not as a tuning gain but as the removal of a systematic measurement error in the earlier evaluation. 
+
+# 4.4 Reliability of the confidence signal 
+
+Raw top-1 cosine similarity remains above 0.95, and typi-cally between 0.95 and 0.99, even for queries that resolve incorrectly under a wide unrestricted search. The encoder can therefore be highly confident and wrong at the same time, which makes the raw score unusable as the tracker’s acceptance criterion. This motivated the geographically distinct similarity margin of Section 2.3.1: the gap between the best match and the best match more than 300 m away is far more diagnostic of a genuinely ambiguous query, be-cause neighbouring cells of the true location are expected to score highly and their doing so is not evidence of ambiguity. 
+
+# 4.5 Sequential lost-in-space and track-mode tracker 
+
+An initial tracker design reset its search radius to a small fixed floor after every confident fix and used the database grid-cell size as the sole measurement-uncertainty estimate in its Kalman update. Across repeated simulated passes this diverged on some trajectories, one run reaching 5.6 km mean error. The mechanism was identified as follows: the search radius could shrink below what the encoder’s real single-fix error distribution justifies, a confident-but-imprecise fix would then be trusted almost fully, and the next frame’s tight, wrongly centred window had no way to recover, since the filter cannot detect that it has converged onto the wrong candidate. Three corrections were made and verified to remove this failure mode. First, the measurement-uncertainty estimate was recalibrated to the single-fix error distribution actually measured in Section 4.2, giving 𝜎 𝑚 = 0.8 km, rather than to the grid-cell floor of 100 m alone. Second, the search radius was set to six standard deviations of the tracked position variance rather than one, since a one-sigma window misses the true point too often even when the variance estimate is itself correct. Third, the periodic full-width resynchronization of Section 2.3.3 was added. With all three in place, six independent simulated passes at a 5 s frame cadence, 0.2 km/s ground-track speed and an 8 km lost-in-space cap, matched both to the single-shot configuration of Section 4.2 and to the memoryless baseline it is compared against, gave the results in Table 2: 0.654 km mean and 0.494 km median error averaged across passes, with per-pass means between 0.36 and 0.88 km and no further divergent cases, while searching about 35 times fewer candidates than a full database scan. Sequential tracking thus matches the accuracy of the flagship single-shot configuration while examining a small fraction of the database per frame, and it does so with radii propagated from the physical drift model of Section 3.2 rather than from tuned constants. The 8 km cap is a comparability choice rather than a physical one: Equation (8) implies a 0.87 km bound for a fresh coarse fix, an order of magnitude tighter, so the measured candidate reduction is conservative with respect to the architecture’s own geometry. Against the 8.73 km of ground error that uncorrected gyro drift would accumulate in ten minutes (Section 3.2), this is a reduction of more than an order of magnitude, which is the quantitative form of the claim that real-time landmark recognition corrects gyroscopic drift. 
+
+# 4.6 Cross-sensor validation against PAUSAT-1 imagery 
+
+All five crop locations in the geo-registered PAUSAT-1 frame (Section 2.4) were localized against the Sentinel-2-derived landmark database to within 215 m, with individual 8Table 2: Sequential localization over six independent simu-lated passes, 8 km lost-in-space cap.         
+
+> Mode Mean (km) Median (km) Search LOST+TRACK (this work) 0.654 0.494 ≈35 ×fewer Per-frame, no memory 0.9–1.6 –baseline
+
+Table 3: Cross-sensor localization error, five geo-registered PAUSAT-1 crops.      
+
+> Statistic Error (m) Individual crops 36, 76, 88, 176, 215 Median 88 Mean 118 Worst case 215 (within one database cell)
+
+errors of 36, 76, 88, 176 and 215 m, a median of 88 m and a mean of 118 m (Table 3). The frame itself is shown in Fig. 5. This is the strongest result in this paper, because it is the only one in which the query imagery comes from a different instrument than the reference database: a CubeSat RGB imager at approximately 1.5 m/pixel, localized against a database built from 7.5–10.0 m/pixel Sentinel-2 imagery acquired at a different date, by an encoder that never saw PAUSAT-1 data in training. Two points qualify the figure. It rests on five crops in a single scene over one airport, so it demonstrates that transfer is possible under these conditions rather than characterizing it across scenes, seasons or off-nadir geometry. And because the ground truth comes from the frame’s geo-registration, the registration’s own residual is folded into every number, so the encoder’s true cross-sensor error is at most what is reported here. Within those limits, the median of 88 m is the same order as the 33 m median measured within the training sensor (Section 4.2) and well inside the 100 m database cell, meaning the correct landmark cell was retrieved in every case. 
+
+# 4.7 Embedded inference throughput 
+
+The full range of ResNet-18 convolution layer shapes, from 56 ×56 ×64 through 7 ×7×512 channels, was com-piled through the TVM pipeline of Section 2.5, executed on the VTA functional simulator and checked for correct-ness against a CPU reference. All ten shapes passed, at a sustained 14.1 to 17.8 GOPS, mean 16.9 GOPS (Fig. 6), alongside a GEMM microbenchmark reaching 17.4 GOPS on a 128 ×128 matrix multiply and 304.9 GOPS on the ALU unit test. These are measured simulator results on real workloads, not projections. Applying the 17.4 GOPS GEMM figure to this encoder, which performs 441.6 million multiply-accumulates, or 883 
+
+Fig. 5: The geo-registered PAUSAT-1 frame used for cross-sensor validation, 14,999 ×14,897 pixels at approximately 1.5 m/pixel, covering Istanbul Airport and the Black Sea coastline. The frame is not north-up as acquired and is de-rotated before crops are extracted (Section 2.4); the blank corners carry no data. Image credit: PAUSAT-1 [14]. MFLOP, per 96 ×96 ×3 inference, gives an estimated 51 ms per inference, within the mission’s sub-100 ms budget with margin; the 64 ×64 patch variant of the same architecture would require 23 ms. This is an estimate obtained by applying measured throughput on comparable workloads to this model’s known operation count, not a measurement of the quantized encoder itself; Section 5.5 states precisely what remains. 
+
+# 4.8 Status against the mission targets 
+
+Table 4 states, for each headline target of the accepted abstract, what this open-data testbed achieved. Two targets are met on this testbed and two are not yet. The equivalent pointing figures follow from Equation (9) at ℎ = 500 km: the median single-shot error of 33 m corresponds to 0.004 ◦,comfortably inside the 0.042 ◦ target, whereas the sequential median of 0.494 km corresponds to 0.057 ◦ and the means, 0.64 to 0.65 km, to roughly 0.074 ◦, slightly outside it. The honest reading is that the method already reaches the pointing target on the typical query but not yet on the harder tail of the distribution, and that the tail is what distinguishes a demonstration from a flight-ready sensor. Entries marked with an asterisk are met under a stated configuration rather than unconditionally. The stride-8 database is 0.54 GB when embeddings are stored in float32, slightly above the 500 MB target, and falls to 0.27 GB in float16 or to 0.24 GB at stride 12, which coarsens 9Fig. 6: Measured sustained throughput on the VTA func-tional simulator across the ten ResNet-18 convolution shapes, all correctness-checked against a CPU reference. Table 4: Measured status against the mission targets on this open-data testbed.         
+
+> Target Achieved here Met? Geolocation
+> <15 m 33 m median single-shot; 0.49 km median tracking No Pointing <0.042 ◦
+> (1 𝜎 )0.004 ◦median single-shot; 0.057 ◦median tracking Partly Retrieval accuracy
+> >95% 84% at the 100 m database cell No Database
+> <500 MB 0.27 GB in float16, or 0.24 GB at stride 12 (0.54 GB at stride 8 in float32) Yes* Latency <100 ms ≈51 ms estimated from measured VTA throughput Yes*
+
+the grid to 150 m; the latency figure is an estimate from measured throughput on comparable workloads rather than a measurement of the quantized encoder. 
+
+# 5 Discussion 
+
+# 5.1 What limits accuracy 
+
+Three factors independently bound the localization error achievable with this architecture: reference image resolu-tion, through the half-pixel floor of Equation (11), which is about 5 m here; embedding discriminative power, meaning how reliably distinct locations map to separable embed-dings; and search-space size, meaning how many candidate locations a query must be disambiguated against. The results of Section 4 separate their contributions. Search-space size dominates single-shot accuracy. Re-stricting the search to a drift-aware window around a coarse attitude prior removes most candidate confusions, which are with visually similar but geographically distant locations that a geographic constraint simply excludes from consider-ation. The sequential tracker extends this by keeping the window tight between vision fixes instead of resetting it every query, and reaches comparable accuracy from a far smaller candidate set. Embedding discriminative power sets what is achievable within a fixed window, and the land-filtering result (Sec-tion 4.3) shows how much of the previously measured error was attributable to queries the embedding could not possi-bly resolve. The unreliability of raw cosine similarity as a confidence signal (Section 4.4) is a symptom of the same limit: embeddings cluster more tightly than the underlying locations actually differ, so the similarity field is smooth where it should be discriminative. Reference resolution, by contrast, is not currently the binding constraint on this testbed, since the measured errors remain well above the 5 m floor. 
+
+# 5.2 What the sequential tracker contributes 
+
+The tracker’s contribution is not raw accuracy, which is comparable to single-shot retrieval, but the combination of that accuracy with a physically grounded and much smaller search. Its radii come from the altitude, coarse attitude error and drift rate of Section 3, not from tuned constants, so the mechanism transfers to a different orbit or a different ADCS by substituting those figures. The failure mode documented in Section 4.5 is worth emphasising because it is a property of the architecture rather than of this implementation: any filter-based visual navigator that both narrows its search using its own state estimate and trusts its own confidence measure can lock onto a self-consistent but wrong solution, and needs an external mechanism, here the periodic wide search, to escape. A tracker that reports high confidence throughout a divergence is worse than one that reports none. 
+
+# 5.3 Cross-sensor transfer 
+
+The PAUSAT-1 result (Section 4.6) addresses the question that matters most operationally, because a flight system is trained on an archive from one instrument and deployed on another. Embeddings learned from Sentinel-2 imagery localized crops from a different CubeSat imager, at roughly five times finer native resolution and a different acquisition date, to a median of 88 m. The encoder therefore keys on landmark structure that survives the change of instrument rather than on Sentinel-2-specific radiometry, at least for the scene content tested here: a large airport complex, which is rich in the high-contrast geometric structure such as runways, taxiways and building edges that a descriptor of this kind can be expected to latch onto. Whether the same holds over low-contrast terrain is not established by this experiment, and open water is already excluded by Section 2.1.4. 10 The conditions under which transfer succeeds are as infor-mative as the result. Both must hold before the encoder sees a query it can resolve: the crop must cover the same ground footprint as the training patches, through Equation (7), and it must be cut in the same latitude/longitude frame, which on a rotated acquisition means de-rotating to north-up before cropping rather than after. The second condition is easy to overlook, because applying an anisotropic footprint along raw image axes produces a sheared crop whose error is an aspect distortion, not an orientation one, and so cannot be recovered by any later rotation search. For a flight imple-mentation this is not a burden: attitude is known coarsely by construction in this architecture, which is precisely what is needed to de-rotate a frame to within the encoder’s trained rotation envelope before matching. 
+
+# 5.4 Path to flight-grade performance 
+
+No sub-meter imagery was available to this testbed, so performance at flight-grade GSD was not measured. Since the dominant error contributor at the present resolution is embedding discriminability rather than the resolution floor (Section 5.1), closing the remaining gap to the sub-15 m target should be expected to require both finer imagery and a more discriminative encoder, not finer imagery alone. The sequential mechanism is resolution-independent by construction, since it reduces search-space size rather than pixel error, so its candidate reduction compounds with any resolution or encoder improvement rather than being superseded by it. The concrete next steps are a larger encoder trained with the local hard-negative formulation of Section 3.5, evaluation against commercial sub-meter imagery over the same area, and extending the cross-sensor test of Section 4.6 beyond a single scene, in particular to low-contrast terrain and to acquisitions in other seasons, which is where transfer is most likely to degrade. 
+
+# 5.5 Remaining FPGA integration work 
+
+What has been established is that the toolchain works end to end and that the target tensor core sustains the throughput this application needs on workloads of comparable scale and structure (Section 4.7). What remains is model-specific: INT8 post-training quantization of the trained encoder, which is a real accuracy-affecting step requiring its own evaluation rather than a formality, since the VTA GEMM core is INT8-only; export to Relay from the traced PyTorch model; and VTA’s graph-packing pass to re-layout the convolutions onto the tensor core before the final build. This is integration work on a validated toolchain, not an open feasibility question. The similarity search that follows feature extraction is a dense matrix-vector product over the candidate set and maps onto the same GEMM core; at the candidate counts implied by Equation (12) it is a small fraction of the per-frame cost. 
+
+# 5.6 Limitations 
+
+This testbed uses simulated crops of a single static basemap rather than live sensor frames, so it does not model cloud cover, seasonal or diurnal change, off-nadir viewing geom-etry, or the full radiometric behaviour of a flight imager. Orbital ground velocity and gyro drift are simulated rather than measured, and the simulated ground-track speed of 0.2 km/s is far below a true LEO ground track; it was chosen so that a long pass stays within the 75 km by 67 km area of interest, and it means each frame advances 1 km and accu-mulates correspondingly less drift than a real pass would between fixes. Cross-sensor validation rests on five crops from a single external image over one airport, and its ground truth comes from that image’s own geo-registration, whose residual is included in the reported error; it establishes that transfer works under these conditions but does not character-ize it across scenes, seasons or viewing geometry. Training and inference were CPU-only, and the FPGA result is a sim-ulator result. The land classifier is a brightness-and-colour heuristic rather than a spectral index, since no infrared band is available in the true-colour asset used. Finally, the local hard-negative variant of Section 3.5 remains an open direction rather than a validated improvement. 
+
+# 6 Conclusions 
+
+A software-defined Earth Sensor architecture, in which payload imagery and an embedded landmark-recognition pipeline replace dedicated attitude hardware, was imple-mented and evaluated end to end on an open-data testbed. Localizing by retrieval against a compact landmark database, rather than by direct coordinate regression, improved mean error from 12.9 km to 0.643 km on the same imagery. Re-stricting training and evaluation to land-containing patches was the single largest accuracy contributor measured, mov-ing median error from 1.86 km to 33 m with an unchanged encoder and procedure, because open water carries essen-tially no discriminative texture. A sequential lost-in-space and track-mode localizer, using search radii derived from nadir geometry and a gyroscopic drift budget rather than from tuned constants, reached 0.654 km mean and 0.494 km median error over six independent simulated passes while examining about 35 times fewer database candidates per frame than a full scan, against 8.73 km of ground error that uncorrected gyro drift would accumulate over ten min-utes. Both central claims of the architecture are therefore demonstrated in measurable form: a coarse attitude prior narrows the search space, and real-time landmark recogni-tion bounds gyroscopic drift. Referred to a 500 km orbit, the median single-shot error corresponds to 0.004 ◦ of equivalent pointing knowledge, inside the mission’s 0.042 ◦ target, while the mean corre-sponds to 0.074 ◦ and remains outside it; closing that gap is a question of embedding discriminative power and imagery 11 resolution rather than of the retrieval architecture, since mea-sured errors remain well above the basemap’s 5 m physical floor. Cross-sensor operation, the condition a flight system actually faces, was validated directly: five geo-registered crops from a real PAUSAT-1 frame, an entirely different imager at roughly five times finer native resolution, were lo-calized against the Sentinel-2-derived database to a median of 88 m and a worst case of 215 m, inside one database cell in every case, provided each crop is footprint-matched and cut in a north-up frame. The embedded inference path was validated on a from-source Apache TVM and VTA build, where ResNet-18-scale convolutions sustained 16.9 GOPS on the simulated INT8 tensor core, implying roughly 51 ms per inference for this encoder against a 100 ms budget, with INT8 quantization of this specific model remaining as integration work. These results are offered as the software-validation foundation for the first-flight validation with full system integration planned for Q3 2026, and the testbed components are intended for open-source release. 
+
+# Acknowledgements 
+
+This work was supported by the Istanbul Technical Univer-sity Scientific Research Projects Coordination Unit (İTÜ BAP) under LÖKAP-H project number 48991. AI tools were used for language editing only, consistent with the declaration filed with the accepted abstract. All technical content, modelling choices, results and conclu-sions were developed and verified by the authors against the testbed’s measured output. 
+
+# References 
+
+[1] Carl Christian Liebe. Accuracy performance of star trackers – a tutorial. IEEE Transactions on Aerospace and Electronic Systems , 38(2):587–599, 2002. [2] F. Landis Markley and John L. Crassidis. Fundamen-tals of Spacecraft Attitude Determination and Control .Springer, New York, 2014. [3] Relja Arandjelović, Petr Gronat, Akihiko Torii, Tomas Pajdla, and Josef Sivic. NetVLAD: CNN architecture for weakly supervised place recognition. In Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR) , pages 5297–5307, 2016. [4] Florian Schroff, Dmitry Kalenichenko, and James Philbin. FaceNet: A unified embedding for face recognition and clustering. In Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR) ,pages 815–823, 2015. [5] Alexander Hermans, Lucas Beyer, and Bastian Leibe. In defense of the triplet loss for person re-identification. arXiv:1703.07737, 2017. [6] Omer Burak Iskender. Model predictive control for spacecraft rendezvous and docking with uncooper-ative targets . PhD thesis, Nanyang Technological University, Singapore, 2020. [7] Omer Burak Iskender. Horizon-dependent tube MPC for spacecraft rendezvous on elliptical orbits with conditional robust constraint satisfaction. Advances in Space Research , 2026. [8] Sergey Ioffe and Christian Szegedy. Batch normaliza-tion: Accelerating deep network training by reducing internal covariate shift. In Proc. 32nd International Conference on Machine Learning (ICML) , pages 448– 456, 2015. [9] Diederik P. Kingma and Jimmy Ba. Adam: Amethod for stochastic optimization. In Proc. 3rd In-ternational Conference on Learning Representations (ICLR) , 2015. [10] S. K. McFeeters. The use of the Normalized Difference Water Index (NDWI) in the delineation of open water features. International Journal of Remote Sensing ,17(7):1425–1432, 1996. [11] M. Drusch, U. Del Bello, S. Carlier, O. Colin, V. Fer-nandez, F. Gascon, B. Hoersch, C. Isola, P. Laberinti, P. Martimort, A. Meygret, F. Spoto, O. Sy, F. March-ese, and P. Bargellini. Sentinel-2: ESA’s optical high-resolution mission for GMES operational ser-vices. Remote Sensing of Environment , 120:25–36, 2012. [12] Microsoft Planetary Computer. Sentinel-2 Level-2A collection. https://planetarycomputer.mi crosoft.com/dataset/sentinel-2-l2a . Ac-cessed 14 September 2026. [13] Rudolph E. Kalman. A new approach to linear fil-tering and prediction problems. Journal of Basic Engineering , 82(1):35–45, 1960. [14] Mehreen Azam, Onur Öztekin, Barış Beynek, Aybüke Ağırbaş, Bilge Memiş, Kaan Göktürk, Görkem Can Akıllı, Kaan Sarıca, Rümeysa Üstüncan, Alim Rüstem Aslan, and Hasnain Ali. On-orbit performance en-hancement for very high resolution microsat Earth observation mission. In Proc. 77th International As-tronautical Congress (IAC), 33rd IAA Symposium on Small Satellite Missions (B4), Small Satellite Op-erations (3) , Antalya, Türkiye, 2026. Paper IAC-26,B4,3,4,x116409. [15] Thierry Moreau, Tianqi Chen, Luis Vega, Jared Roesch, Eddie Yan, Lianmin Zheng, Josh Fromm, Ziheng Jiang, Luis Ceze, Carlos Guestrin, and Arvind Krishnamurthy. A hardware–software blueprint for 12 flexible deep learning specialization. IEEE Micro ,39(5):8–16, 2019. [16] Tianqi Chen, Thierry Moreau, Ziheng Jiang, Lianmin Zheng, Eddie Yan, Meghan Cowan, Haichen Shen, Leyuan Wang, Yuwei Hu, Luis Ceze, Carlos Guestrin, and Arvind Krishnamurthy. TVM: An automated end-to-end optimizing compiler for deep learning. In 
+
+Proc. 13th USENIX Symposium on Operating Systems Design and Implementation (OSDI) , pages 578–594, 2018. 13

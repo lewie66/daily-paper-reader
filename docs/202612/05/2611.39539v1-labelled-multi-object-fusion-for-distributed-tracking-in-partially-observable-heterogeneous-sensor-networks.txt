@@ -1,0 +1,843 @@
+Title: Labelled Multi-Object Fusion for Distributed Tracking in Partially Observable Heterogeneous Sensor Networks
+
+URL Source: https://arxiv.org/pdf/2611.39539v1
+
+Published Time: Tue, 01 Dec 2026 03:30:57 GMT
+
+Number of Pages: 35
+
+Markdown Content:
+# Labelled Multi-Object Fusion for Distributed Tracking in Partially Observable Heterogeneous Sensor Networks 
+
+Fei Chen a, ∗, Hoa Van Nguyen b, ∗, Alex S. Leong c, Sabita Panicker c, Robin Baker c, Damith C. Ranasinghe a, ∗∗ 
+
+> aSchool of Computer Science and Information Technology, Adelaide University, Adelaide, SA 5005, Australia
+> bSchool of Electrical Engineering, Computing, and Mathematical Sciences, Curtin University, Bentley, WA 6102, Australia
+> cDefence Science and Technology Group, Australia
+
+Abstract 
+
+We consider the problem of using a distributed network of heterogeneous sensors with partial observabil-ity, limited communication bandwidth and computing power to track multiple, unknown, and time-varying numbers of objects. The fundamental problem in this context, distributed multi-object tracking (DMOT) to achieve globally consistent object states and labels or identities at each sensor node, is non-trivial. We propose a new distributed framework for fusing labelled multi-object states in practical operating condi-tions. We formulate fusion as a multi-dimensional assignment problem. To overcome the inherent curse of dimensionality in the NP-hard problem, we devise a tractable hypothesis generation strategy exploiting geometric sparsity. Coupled with a novel cost structure to explicitly quantify cross-sensor association qual-ity, this strategy translates the problem into an integer linear programming formulation, with a reduced solution space, solvable using standard algorithms. The rigorous formulation enables robust association across sensors without requiring prior knowledge of sensor topology, field of view information or full ob-servability. Importantly, the proposed framework is agnostic to local tracking algorithms, allowing seamless integration with existing filtering methods while maintaining scalability. In contrast to current approaches seeking approximations via heuristics such as pairwise matching or clustering, we provide a theoretically grounded framework for the problem. Significantly, extensive experiments in representative tracking sce-narios demonstrate that the proposed approach consistently improves the accuracy of fused trajectories and identity consistency compared to current state-of-the-art methods, whilst maintaining communication and computational tractability. 
+
+Keywords: Distributed Multi-Object Tracking (DMOT); Track-to-Track Fusion; Labelled Multi-Object Fusion; Limited Field of View (FoV) 
+
+> ∗First co-authors in alphabetical order and contributed equally to this work
+> ∗∗ Corresponding author arXiv:2611.39539v1 [eess.SP] 29 Nov 2026
+
+1. Introduction 
+
+Geographically distributed and heterogeneous sensor networks can realise persistent situational awareness in complex environments, critical for applications ranging from intelligent transport, maritime monitoring, environmental sensing and smart-city ecosystems to aerospace surveillance and defence [1, 2, 3]. In general, a distributed sensing capability overcomes challenges posed by fragmented and uncertain information due to the limited observation range of a single sensor or sensing modality, occlusions that lead to information loss, and dynamic operating conditions. Fundamental to situational awareness is a capability to track multiple, time-varying numbers of mobile objects manoeuvring under a network of sensors. Distributed tracking methods for multiple mobile objects, or distributed multi-object tracking (DMOT), aim to enable multiple sensor nodes to collaboratively estimate object trajectories from fragmented observations acquired across a network, in a manner that scales with the increasing number of sensor nodes and objects. By fusing complementary information from heterogeneous sensing modalities, DMOT improves trajectory continuity, robustness, and situational awareness beyond the capability of isolated sensors, while also distributing computational load across the network. Despite the advantages, the information fusion problem in DMOT is non-trivial . Importantly, the fusion challenges extend beyond those encountered in conventional multi-object tracking (MOT), including object birth and death processes, false alarms, missed detections, and ambiguous measurement to object associ-ations [4]. Existing difficulties in MOT are amplified in decentralised sensing environments. Now, sensors operate independently, with limited and potentially unknown fields-of-view (FoVs), constrained communica-tion and computing resources where consistent object identities are needed across fragmented and partially overlapping observations [5, 6, 7]. In practical sensor networks, local sensing nodes must independently estimate object states while simultaneously exchanging sufficient information to achieve network-wide con-sensus regarding object identities, trajectories, and kinematic states [8]. Consequently, a prevalent challenge in modern information fusion is constructing a globally consistent view of multiple dynamic objects at each sensor node from distributed, and often only partially overlapping, local observations, under resource con-straints imposed by sensors. In particular, developing a practical solution to the fusion problem requires addressing several important challenges: • Each node observes only a partial and localised view of the environment; consequently, fusion across heterogeneous sensors with unknown FoVs is inherently hard. One strategy is to exchange and fuse raw measurements. However, the approaches are often sensitive to asynchronous updates and measurement ordering [9]. Further, fusing does not distribute the computational load whilst requiring the sharing of sensor characteristics. An alternative is density fusion [10, 11], which requires careful management of both shared and complementary FoV information to avoid information redundancy and the associated “data incest” problem [6, 12]. 2• A distributed fusion framework must jointly achieve kinematic consistency— state —and label consistency— 
+
+identity [13, 14, 15] for the same physical object across multiple sensors to support reliable communi-cation of object information and downstream decision-making. • A fusion algorithm must remain effective under practical deployment constraints, including limited communication bandwidth, restricted computational resources and decentralised processing at sensor nodes [10]. The pertinent challenges imply that a distributed fusion approach needs to balance a difficult trade-off between statistical consistency and computational tractability. Recent fusion approaches are mostly based on the Random Finite Set (RFS) framework. RFS-based algorithms offer a theoretical generalisation of single-object distributed estimation to multi-object settings [16]. Most distributed RFS fusion methods perform density fusion via Geometric Averaging (GA) [10, 11, 17] or Arithmetic Averaging (AA) [14, 18, 19]. While these approaches provide elegant probabilistic formulations, they incur significant communication and computational overheads, and their performance deteriorates in heterogeneous sensor networks with limited or partially overlapping FoVs [6, 20]. These limitations have motivated the development of alternative, scalable, track-level fusion approaches. Track-to-track fusion methods improve scalability by exchanging compact track estimates rather than full posterior densities; however, this leads to a multi-dimensional assignment problem (MDAP) for multiple nodes. Consequently, optimal solutions are NP-hard; therefore, existing methods rely on heuristic approxi-mations. Recent online approaches, formulated under unknown FoV sensor settings, mitigate complexity by relying on sequential pairwise associations [13] or clustering [7, 21]. Pairwise matching results are selection-order dependent, whereas clustering approximates global associations using local similarity measures. As a result, clutter, missed detections, fragmented tracks and partially overlapping FoVs can degrade global association accuracy and lead to inconsistent label identities [5, 7]. In this paper, we propose a novel track-to-track fusion framework by formulating distributed multi-object tracking under limited, heterogeneous, and unknown sensor fields of view (FoVs) as a multi-dimensional assignment problem. We exploit the geometric sparsity inherent in limited FoV conditions to formulate a sparse MDAP, enabling an efficient integer linear programming solution that jointly resolves associations across all sensors without resorting to heuristic clustering or order-dependent pairwise fusion strategies used in prior approaches. The main contributions from this study are summarised as follows: 
+
+i) We formulate online labelled track fusion as a sparse multi-dimensional assignment problem, efficiently solvable using integer linear programming. 
+
+ii) We introduce a cost formulation, relating fusion costs to estimation errors, enabling computation-ally tractable global optimisation and principled gating parameter selection. Further, we propose a 3tractable hypothesis-generation strategy based on geometric sparsity and clique discovery to prune the MDAP search space prior to optimisation, thereby enabling efficient global association across multiple sensors. 
+
+iii) The proposed sparse MDAP formulation simultaneously resolves global multi-sensor associations, elim-inating the order dependence of sequential pairwise fusion while reducing communication overhead by exchanging track estimates rather than full multi-object densities. 
+
+iv) We demonstrate that the proposed approach consistently improves the accuracy of fused trajectories and identity consistency compared to current state-of-the-art methods, whilst maintaining communi-cation and computational tractability, through a rigorous experimental regime that includes simulated and real-world trajectory data from taxis and drones in 3D tracking scenarios. The paper is structured as follows. Section 2 reviews related work in multi-object tracking, assignment problems, as well as distributed tracking. Section 3 details our proposed method for labelled multi-object fusion via integer linear programming. Section 4 presents detailed experimental results and discussion. Section 5 concludes our findings and discusses potential future directions. 
+
+2. Background and Related Work 
+
+This section reviews the background most relevant to our work: multi-object tracking (MOT), the multi-dimensional assignment problem in MOT, and distributed multi-object tracking (DMOT) methods. 
+
+2.1. MOT Frameworks 
+
+For tracking multiple objects at a single sensor node , various techniques have emerged. These include Global Nearest Neighbour (GNN) [1], Belief Propagation (BP) [22], Joint Probabilistic Data Association (JPDA) [23], Multiple Hypothesis Tracking (MHT) [1, 24], and Random Finite Set (RFS) based methods [4]. Traditional methods, such as JPDA and MHT, must determine measurement-to-object associations before utilising single-object filters. In particular, JPDA employs a probabilistic model to compute association like-lihoods but lacks robust mechanisms to handle object births and deaths. MHT considers multiple association hypotheses over time [24]; two notable variants, Hypothesis-Oriented MHT (HOMHT) and Track-Oriented MHT (TOMHT), are reviewed in [25]. Random finite set-based approaches represent multi-object states as random sets, circumventing explicit associations. Prominent RFS-based filters include Probability Hy-pothesis Density (PHD) [26], its cardinalised extension (CPHD), the Multi-Bernoulli (MB) [4] and Poisson Multi-Bernoulli Mixture (PMBM) families [27], Labelled Multi-Bernoulli (LMB) [28], and Generalized La-belled Multi-Bernoulli (GLMB) filters [29], the last providing the first exact closed-form solution to the labelled multi-object filtering recursion (see [30] for a detailed treatment). 4Concurrently, the computer vision community has made substantial progress in detection-based multi-object tracking through efficient tracking-by-detection frameworks. Representative methods, such as SORT [31] and its successors, improve data association through motion prediction, appearance embeddings, cascaded matching, and joint detection–embedding architectures. While these methods achieve impressive accuracy and real-time performance in centralised visual tracking, they rely on a single sensing platform and therefore do not address the challenges of distributed multi-sensor track fusion across heterogeneous, limited FoVs. Notably, the fusion strategy we investigate is agnostic to the tracking approach at each sensor node. Therefore, the formulation we pursue can co-exist with multiple different MOT methods, even within the same sensor network. 
+
+2.2. Multi-Dimensional Assignment Problem (MDAP) 
+
+A core challenge in multi-object tracking (MOT) is the data association problem, namely determining the optimal assignment between observations and existing object tracks [1]. When formulated over multiple scans or multiple sensors, this assignment problem is commonly cast as a Multi-Dimensional Assignment Problem (MDAP), which is NP-hard in general [32]. Despite its computational complexity, centralised MOT has demonstrated that practically tractable solutions can be obtained using Integer Linear Programming (ILP) and related optimisation frameworks. Rather than eliminating the inherent NP-hardness of the problem, ILP formulations exploit the structure and sparsity of practical data association problems—introduced, for example, through gating and problem-specific constraints—allowing modern optimisation algorithms to efficiently solve instances of practical size [33]. Consequently, ILP and its variants, including linear programming relaxations, network-flow mixed integer programming and Lagrangian relaxation for minimum-cost network flow [33], have become established approaches for data association problems in centralised 
+
+MOT. However, these formulations cannot be directly extended to distributed MOT (DMOT) because the un-derlying association problem is fundamentally different. In centralised MOT, the objective is to associate 
+
+sensor measurements with object tracks [1]; in contrast, in distributed MOT, the objective is to associate local state estimates produced by multiple sensing nodes [34]. Consequently, the association cost is no longer defined by the likelihood of assigning measurements to tracks, but by the consistency between local tracking outputs. Moreover, the associated uncertainty is driven by estimation errors and sensor heterogeneity, lead-ing to fundamentally different constraints on associations. Although principled gating remains an effective mechanism for reducing the association search space in both settings, existing ILP-based approaches are designed for measurement-to-track association and therefore do not naturally accommodate estimate-to-estimate association across sensors in distributed tracking. Our study develops a problem formulation and a tractable solution for the DMOT fusion problem. 52.3. DMOT Frameworks 
+
+Modern DMOT methodologies, frequently RFS-based, pursue density fusion through Geometric Averag-ing (GA) [10, 11, 35] or Arithmetic Averaging (AA) [14, 18, 36]. These techniques, bearing resemblance to Fréchet means [8], face considerable hurdles with elevated computational and communication demands [7, 13] and falter when confronted with dissimilar FoVs—GA methods preserve solely common objects [18, 20], whilst AA methods suffer degradation in the absence of FoV alignment [6]. Notably, fusing labelled multi-object densities, irrespective of whether sensor nodes share a FoV, for the comparison of labelled densities from different sensor nodes. But labels are discrete random variables defined by users or sensor nodes to uniquely identify multiple objects, and they can vary across sensor nodes. Standard divergences (e.g., Kullback–Leibler divergence) are undefined for labelled densities with different supports and fusing labelled densities whilst maintaining global identity consensus is not trivial. Motivated by these limitations, recent research explores track-to-track fusion, in which compact local track estimates are exchanged rather than full multi-object densities, thereby substantially reducing commu-nication and computational overhead. Historically, track-to-track fusion relied on the restrictive assumption that no false tracks or missed objects occur, thereby requiring an identical number of local tracks across any two nodes [34]. Relaxing these assumptions naturally leads to a multi-dimensional assignment problem, for which globally optimal solutions are computationally intractable in general. Consequently, contemporary methods rely on heuristic approximations, such as pairwise matching [37] or clustering [5, 21]. Yet, these heuristic approximations can compromise global association consistency and struggle to maintain stable ob-ject labels across distributed sensors. Although Nguyen et al [38] developed a DMOT algorithm for fusing multi-object trajectories via the concept of Fréchet mean, the approach is not suitable for online estimation and operates under the condition of known sensor FoVs. Inevitably, fusing tracks or labelled multi-object estimates requires addressing the label-consistency problem—the challenge of arriving at a set of globally unique identities across a sensor network. Recent studies propose achieving label consistency and post-kinematic consistency, in which label information is not considered, through weighted graph labelling [7], while still relying on heuristic assumptions about the density of cluster centres [39]. In contrast to existing methods, our approach formulates track-level fusion as a sparse global assignment problem, jointly resolving multi-sensor associations without heuristic clustering or sequential pairwise fusion, whilst naturally accommodating heterogeneous sensors with limited and unknown FoVs. Since our work focuses on developing a new formulation for the DMOT problem, we employ our proposed fusion approach with weighted-graph labelling to achieve label consistency across a network of sensors. 62.4. Notations 
+
+We briefly introduce notational background here, before delving into the proposed method. In this article, a lowercase symbol (e.g., x) denotes a single-object state, while an uppercase symbol (e.g., X) denotes a multi-object state. Bold italic symbols (e.g., x, X) represent labelled states, whereas other bold symbols (e.g., H, b, y) represent vectors or matrices. Blackboard symbols (e.g., X, L) denote the underlying spaces. 
+
+3. Distributed Multi-Object Track Fusion 
+
+This section describes the proposed distributed multi-object track fusion framework, which aims to combine local track estimates from multiple sensor nodes into a globally consistent, single-integrated view of the environment across a network of sensors. Rather than relying on heuristic clustering or sequential pairwise fusion, the proposed method formulates cross-sensor association as a tractable Multi-Dimensional Assignment Problem (MDAP) and solves it using Integer Linear Programming (ILP). Distributed Labelled Multi-Object Fusion Algorithm MOT Filter Sensor Sensor FOV Communication Link 
+
+> Kinematic Consensus Label Consensus Local Tracking Algorithm
+
+Sensor Node Global Fused Labelled Estimates 
+
+> Local Estimates Local Estimates Sharing Network Communication Interface
+
+Figure 1: A distributed sensor network system with limited FoVs sharing local track estimates with each node implementing the proposed distributed fusion algorithm. 
+
+In the proposed framework for a distributed fusion algorithm illustrated in Figure 1, each sensor node produces a set of local track estimates using its local tracking algorithm or simply a tracker. Then, spa-tial gating is used to construct a compatibility graph across sensors, from which candidate cross-sensor association hypotheses are generated via clique enumeration and subsequently pruned to maintain solution tractability. The remaining hypotheses are assembled to formulate the global association problem as a sparse MDAP solved as an ILP to obtain globally consistent associations. These associations determine the fused object states through kinematic consensus and establish consistent track labels across the network through 
+
+label consensus . We elaborate on our approach next. 73.1. System Model 
+
+Consider a Wireless Sensor Network (WSN) as depicted in Figure 1. The WSN is represented by an undirected graph, Gnet = ( N , A), where N is the set of network nodes and A ⊂ N × N comprises the arcs symbolising connections among these nodes. This network performs surveillance, observing and tracking an unknown, fluctuating set of mobile objects across a large area. Each node is equipped with a sensor having a restricted FoV, which may also produce false alarms and misdetections. Furthermore, each node incorporates a dedicated processing unit that computes local multi-object state estimates. It is essential to note that no central fusion entity exists in this network; instead, each node is equipped with a transceiver, enabling direct or indirect exchange of multi-object state estimates via standard ad-hoc or mesh networking protocols. At discrete time instant t, each node n ∈ N calculates its local labelled multi-object state estimate, denoted as X(n) 
+
+> t
+
+⊂ X × L. Here, X is the object state space (e.g., position, velocity), and L is the label space. For notational conciseness, the temporal index t is omitted when clarity is maintained. We denote 
+
+Mn = |X(n)| and express X(n) = {x(n)1 , . . . , x(n) 
+
+> Mn
+
+}.Each individual local, labelled single-object state is represented by x(n) = ( x(n), ℓ (n)), where x(n) ∈ X
+
+denotes the non-labelled (unlabelled) single-object state, and ℓ(n) = ( b, β, n ) ∈ L serves as the object label. Here, b is a positive integer denoting the birth time, and β, a non-negative integer, distinguishes among multiple objects appearing simultaneously at time b. The set of all such local labels is given by 
+
+L(X(n)) = {ℓ(n)1 , . . . , ℓ (n) 
+
+> Mn
+
+}, where L : X × L → L is the label projection function defined by L(( x, ℓ )) = ℓ,and L(X) = S 
+
+> x∈X
+
+L(x). Additionally, the set of all unlabelled multi-object states (i.e., the state components without labels) is defined as S(X(n)) = {x(n)1 , . . . , x (n) 
+
+> Mn
+
+}, where S : X×L → X is the state projection function given by S(( x, ℓ )) = x, and S(X) = S 
+
+> x∈X
+
+S(x).
+
+3.2. Multi-Dimensional Assignment Problem (MDAP) 
+
+Our objective is to fuse the local estimates {S (X(n))}n∈N , originating from N = |N | nodes, to establish a single integrated view [15] representing the global multi-object state, ¯X.To ground the problem in a theoretical framework, we consider casting DMOT fusion as a general set-partitioning problem, following the framework in [40] for MOT. Interestingly, the resulting set-partitioning problem of seeking the optimal disjoint subsets can be formulated as a multi-dimensional assignment problem by accounting for the practical reality, especially in partially observable settings, that not all sensor nodes will estimate all objects. Crucially, in the present problem setting, the limited-field-of-view sensors induce strong spatial sparsity in the association structure, since only geographically compatible track estimates can correspond to the same physical object. Then, exploiting the inherent sparsity allows us to formulate a cost structure and a method to generate a comprehensive set of feasible association hypotheses without an explo-sion in the search space for solutions to the assignment problem. Consequently, the effective dimensionality 8of the MDAP is substantially reduced, and only a limited set of feasible association variables needs to be considered. Subsequently, we can reformulate the resulting MDAP as a sparse Integer Linear Programming (ILP) problem, in which the objective is to select an optimal subset of hypotheses that yields a globally consistent assignment of all local sensor estimates. For such sparse block-structured formulations, efficient solution methods are available under appropriate structural conditions [41]. By rendering the assignment problem practically tractable, our formulation allows us to jointly resolve associations across all sensors, rather than through local grouping decisions or order-dependent pairwise matching. Formally, we seek an optimal partition of the cumulative set of local estimates {S (X(n))}n∈N into disjoint subsets, encoded by I∗ = {i1, . . . , i|I ∗|} where |I ∗| is unknown. Each i ∈ I ∗ is an N -tuple of indices i = ( i(1) , . . . , i (N )) that associates estimates from different nodes to a common physical object. To formalise the search for such a partition as an N -dimensional optimisation problem, let I ≜ {0, 1, . . . , M 1} × · · · × { 0, 1, . . . , M N } denote the space of all possible association vectors, so that I∗ ⊆ I. For any candidate selection I ⊆ I, we introduce a binary association variable ρi for every i ∈ I, indicating whether i is selected: 
+
+ρi =
+
+
+
+1 if i ∈ I 
+
+0 otherwise. (1) Conversely, I = {i ∈ I | ρi = 1 }, therefore the candidate partitions and indicator vectors {ρi}i∈I are in one-to-one correspondence. Consequently, finding the optimal partition I∗ is equivalent to solving for the optimal indicators {ρ∗ 
+
+> i
+
+}i∈I and the resulting problem can be expressed as the following Multi-Dimensional Assignment Problem (MDAP): 
+
+{ρ∗ 
+
+> i
+
+} = arg min 
+
+> {ρi}
+
+X
+
+> i∈I
+
+ciρi (2) subject to 
+
+X  
+
+> i∈I:i(n)=j
+
+ρi = 1 , ∀ n ∈ N , ∀ j ∈ { 1, . . . , M n}, (3) 
+
+ρi ∈ { 0, 1}, ∀ i ∈ I, (4) where ci is the cost of association i. Recall, each N -tuple index in i has a fixed length N with each component representing an estimate of a unique object from a node. A critical challenge in distributed sensing is that an object is rarely detected by all nodes simultaneously due to limited FoVs or occlusions [13]. Consequently, we need to explicitly accommodate the physical reality in the MDAP formulation and adopt the concept of dummy reports [40]. 
+
+Dummy Reports. To account for the physical reality of partial observability while maintaining a rigid N -dimensional assignment structure, we adapt the concept of a dummy estimate (or dummy report), denoted by the index 0 for each node n (i.e., x(n)0 ). 9The dummy estimate serves as a mathematical placeholder representing “missing data” or “non-detection” for a specific node within a hypothesis. This allows us to construct valid N -tuples even when only a subset of nodes detects the object. Crucially, the constraints in (3) enforce that every actual local estimate ( i(n) > 0)is assigned to exactly one global hypothesis (partitioning the real data). However, no such cardinality constraint is imposed on the dummy reports ( i(n) = 0 ). They act as a source of infinite capacity, allowing them to be reused arbitrarily across multiple hypotheses to account for independent missed objects across the network. Then, to solve (2), an effective association cost ci ∈ R and the corresponding global estimate ¯xi must be defined for each possible association vector i.
+
+Association Cost and Global Estimates. For any association vector i, let Mi = {n ∈ N | i(n) > 0}
+
+denote the subset of nodes contributing actual estimates and d(·, ·) denote any norm-induced metric, taken as the Euclidean distance throughout our experiments. As the number of possible assignments scales exponentially with the number of sensors N , the problem becomes computationally unmanageable. However, we recognise that the problem space afforded by the limited sensor FoVs in practical sensing scenarios is naturally sparse. Consequently, we can effectively employ gating to prune unlikely associations, retaining only those indicators ρi whose contributing estimates are mutually separated by no more than a distance bound γmax , i.e. 
+
+max 
+
+> n,m ∈M i
+
+d(x(n) 
+
+> i(n)
+
+, x (m) 
+
+> i(m)
+
+) ≤ γmax . (5) For the retained associations, we define ci and ¯xi based on Mi as follows: • Null Assignment (|M i| = 0 ): For cases where i(n) = 0 ∀n ∈ N , the global estimate is defined as 
+
+∅ and the association cost is set to the gating bound γmax to preclude selection during minimisation. Hence: 
+
+¯xi = ∅; ci = γmax . (6) Null Assignment is included for completeness of the fixed N -dimensional formulation. • Singleton Assignment (|M i| = 1 ): This corresponds to cases where exactly one i(m) > 0 for some 
+
+m ∈ N , and i(n) = 0 for all n̸ = m. This hypothesis represents a valid object located within the exclusive FoV of a single node m, remaining unobserved by all other nodes. Let x(m) 
+
+> i(m)
+
+be this unique estimate, then the global estimate retains this sole estimate, and the association cost is set to the maximum gating cost ci = γmax , penalising ungrouped estimates: 
+
+¯xi = x(m) 
+
+> i(m)
+
+; ci = γmax . (7) 10 Since (5) ensures ci ≤ γmax for every retained multi-lateral hypothesis, the cost allocation allows favouring multi-node consensus wherever the gate admits it. • Multi-Lateral Assignment (|M i| ≥ 2): The global estimate ¯xi is defined as the centroid of the associated estimates, and the association cost ci is derived from the mean deviation of these estimates from their centroid, i.e. 
+
+¯xi = 1
+
+|M i|
+
+X
+
+> n∈M i
+
+x(n) 
+
+> i(n)
+
+; ci = 1
+
+|M i|
+
+X
+
+> n∈M i
+
+d(x(n) 
+
+> i(n)
+
+, ¯xi). (8) In practice, determining an appropriate gating bound γmax is necessary. We rely on Proposition 1, which relates the gating bound to the estimation error of the network of sensors and the fused estimates. 
+
+Proposition 1 (Estimation Error and Gating) . Equip the object state space X with a norm ∥ · ∥ , whose linear structure permits the centroid below to be formed, and let d(a, b ) := ∥a − b∥ be the induced metric. 
+
+Let y ∈ X be the true state of an object. For a sensor network with node set N , let X = {x(n) | n ∈ M} 
+
+be the estimated states of object y produced by a non-empty subset of nodes M ⊆ N , where x(n) ∈ X is node n’s estimate of y. Suppose there exists a constant emax > 0 such that the maximum estimation error for object y over the estimates in X is bounded with probability at least α ∈ [0 , 1] , i.e., Pr 
+
+
+
+max  
+
+> x∈X
+
+d(x, y ) ≤ emax 
+
+
+
+≥ α. 
+
+Then, defining the centroid of the estimates in X as ¯x = 1
+
+> |X|
+
+P 
+
+> x∈X
+
+x, and the mean deviation from the centroid as eX = 1
+
+> |X|
+
+P 
+
+> x∈X
+
+d(x, ¯x), the following probabilistic bound holds: Pr (eX ≤ 2emax ) ≥ α. 
+
+Proof. Let A be the event that max x∈X d(x, y ) ≤ emax , so that Pr (A) ≥ α, and suppose A occurs. Since the metric is induced by a norm, 
+
+d(y, ¯x) = 1
+
+> |X|
+
+X
+
+> x∈X
+
+(y − x) ≤ 1
+
+|X|
+
+X
+
+> x∈X
+
+∥y − x∥ ≤ emax .
+
+Hence, for every x ∈ X, the triangle inequality gives d(x, ¯x) ≤ d(x, y ) + d(y, ¯x) ≤ 2emax , and averaging over 
+
+X yields eX ≤ 2emax . Thus A implies eX ≤ 2emax , and monotonicity of probability gives Pr (eX ≤ 2emax ) ≥
+
+Pr (A) ≥ α. ■
+
+Corollary 2 (Gate Admissibility) . Consider the setting in Proposition 1 and let A denote the event defined therein. Then: 
+
+Pr 
+
+
+
+max  
+
+> xa,x b∈X
+
+d(xa, x b) ≤ 2emax 
+
+
+
+≥ α. (9) 11 Proof. If event A occurs, then d(x, y ) ≤ emax for every x ∈ X. Hence, for any xa, x b ∈ X, the triangle inequality gives 
+
+d(xa, x b) ≤ d(xa, y ) + d(y, x b) ≤ 2emax , (10) and taking the maximum over xa, x b ∈ X shows that A implies max xa,x b∈X d(xa, x b) ≤ 2emax . Monotonicity of probability then yields the result, as in the proof of Proposition 1. ■
+
+As a consequence of Corollary 2, with the gating threshold set to γmax = 2 emax , the local estimates of a common object y are mutually admissible under the gating condition (5), and the corresponding association is therefore not pruned by gating, with probability at least α. Whether it is subsequently retained as a candidate hypothesis depends on the tractable hypothesis generation strategy in Section 3.3. 
+
+Remark 1. Corollary 2 rests on the triangle inequality alone, whereas Proposition 1 additionally requires the vector-space operations that define the centroid, together with the convexity of z 7 → d(y, z ), both supplied by the norm. The threshold γmax = 2 emax therefore applies to the Euclidean and Mahalanobis distances under a common weighting matrix, but not to divergences, such as the Kullback–Leibler divergence, which are not norm-induced and need not satisfy either symmetry or the triangle inequality. The derived gating threshold provides a useful default for pruning implausible associations without heuristic parameter tuning. 
+
+Remark 2. The choice of the parameter α is informed by the statistical distribution of the estimation error. Suppose each node’s error is zero-mean Gaussian with covariance σ2ID , where D is the state dimension and σ
+
+is the standard deviation of each state component. The normalised squared error d2(x(n), y )/σ 2 then follows a chi-squared distribution ( χ2 
+
+> D
+
+) with D degrees of freedom, since it is a sum of D independent squared standard normal variables. Setting emax = kσ therefore bounds the error at a single node with probability 
+
+p = Pr( χ2 
+
+> D
+
+≤ k2), which increases with k and decreases with D. For instance, at k = 3 , p ≈ 98 .9% for D = 2 
+
+and 97 .1% for D = 3 , whereas at k = 5 the corresponding values are 99 .9996% and 99 .9985% , respectively. Since the bound must hold simultaneously at all |X| nodes contributing estimates of the object, the union bound gives α ≥ 1 − | X|(1 − p); consequently, we can observe k between 3 and 5 to serve as a reasonable default, with σ taken as the largest local standard deviation across the contributing nodes. The quality of the bound therefore depends on the performance of a local tracker—the accuracy of the local covariance estimates. .Although we have arrived at an MDAP formulation for the distributed multi-object tracking problem, solving the problem directly as formulated in (2)–(4) is computationally infeasible for non-trivial scenarios. Because, it involves one variable ρi for each of the |I| = Q 
+
+> n∈N
+
+(Mn + 1) association vectors. For example, considering the San Francisco taxi-tracking scenario in Section 4.4, with N = 40 nodes and only 20 local 12 Algorithm 1 
+
+> Admissible Hypotheses Generation
+
+(b) Distributed Labelled Multi-Object Fusion Algorithm Label Consensus (a) Example Scenario Maximum Cliques Algorithm 2     
+
+> Subset Hypotheses Generation
+> Track 1
+> Track 1
+> Track 2
+> Track 2
+> Kinematic Consensus
+> Track ID: ( )Track ID: ( )
+> Sparse ILP
+> Assignment Algorithm 3 Association Representation
+> Graph
+> DMOT Fusion
+> 4-Clique 3-Clique
+> 3-Clique Subsets 4-Clique Subsets
+> Hypotheses Generation MDAP as a Sparse ILP
+> Sensor FoV Estimates Estimates Estimates Estimates
+
+Figure 2: a) Example scenario in which four sensor nodes n1, . . . , n 4 with limited FoV track two objects. b) Overview of the proposed fusion algorithm. (1) Construct an association representation. Shared and local estimates form the vertices of graph Ghyp where an edge joins estimates from different nodes satisfying the gating condition in (5). Con-sequently, admissible hypotheses are its cliques. (2) Construct candidate hypotheses. First, we extract the maximal cliques (a 4-clique and a 3-clique in our example) to form the base hypotheses Hbase and singletons Hsingle . Sub-sequently, we refine the clique-based hypothesis by enumerating their kbest subsets. The retained candidate subset 
+
+H are used to select a least-cost partition H∗ using the ILP formulation in Section 3.4. The selected estimates are fused to achieve kinematic ( ¯x1 and ¯x2 in the example) and label consensus ( ¯x1 and ¯x2). 
+
+estimates per sensor node, this amounts to roughly 10 53 variables. This exponential growth in N and Mn is known as the curse of dimensionality . We discuss our proposed approach to remedy the pertinent challenge in the context of DMOT, next. 
+
+3.3. Feasible Hypothesis Generation 
+
+We introduce a computationally tractable method that generates a compact set of feasible association hypotheses prior to solving the assignment problem. Effectively, the approach reduces the solution space by discarding the vast majority of geometrically invalid associations, allowing the subsequent optimisation to operate on a much smaller set of candidates using a graph-based formulation. Figure 2 illustrates the approach using four limited-FoV sensors observing two mobile objects. Overall, our approach solves the problem in two key sequential stages: (i) Construct an Association Representation. We encode pairwise associations of the multi-object estimates— including shared and local estimates at a node—as an undirected graph, Ghyp , to facilitate generating the possible set of association hypotheses. We consider the gating bound described in (5) to determine edges, since this determination is pairwise, a graph representation loses no information. 13 (ii) Construct Candidate Hypotheses. Our graph representation captures association hypotheses based on spatio-temporal alignment. We employ the graph structure to generate candidate hypotheses by eliminating those that are redundant (shared estimates across overlapping cliques) and prioritising effort to consider estimates with the largest evidence of association to an object, in two stages. The first extracts a compact cover of the admissible hypotheses and the second refines it, as that cover can be ambiguous, by enumerating over the subsets of admissible hypotheses. 
+
+Algorithm 1 AdmissibleHypothesesGeneration                                                                    
+
+> 1: Input :{S (X(n))}n∈N ,γmax ▷local estimates of all nodes, gating bound 2: Output : Base hypotheses Hbase , singleton hypotheses Hsingle ▷collections of subsets of V
+> 3: V← { (n, j ) : n∈ N , j ∈ { 1, . . . , M n}} , with x(n,j ):= x(n)
+> j▷vertices carry node of origin 4: E← ∅
+> 5: for all pairs v= ( n, j ), w = ( m, k )∈Vwhere n < m do
+> 6: if d(xv, x w)≤γmax then
+> 7: E←E∪ { (v, w )}
+> 8: end if
+> 9: end for
+> 10: Ghyp ←(V, E )
+> 11: Hbase ←BronKerbosch (Ghyp )▷find all maximal cliques 12: Hsingle ← {{ v} | v∈V}▷construct singleton hypotheses 13: return Hbase ,Hsingle
+
+We describe the construction of an association representation in Section 3.3.1 and Algorithm 1, and the approach for constructing the candidate hypothesis in Section 3.3.2 and Algorithm 2. 
+
+3.3.1. Graph-Based Formulation for Association Representations 
+
+Importantly, conditions defining an admissible hypothesis are pairwise: i) the gate in (5) constrains pairs of estimates; ii) each node contributes at most one estimate to a hypothesis, which rules out pairs from the same node. A hypothesis is therefore admissible precisely when all of its pairs are compatible, so recording compatibility once per pair loses no information. A graph structure can conveniently record exactly the necessary information, with estimates as vertices and compatible pairs as edges. Consequently, enumerating admissible hypotheses simply becomes a clique enumeration problem. Since limited FoVs render most pairs incompatible, the graph is sparse, making clique enumeration efficient in practice. Accordingly, we construct an undirected graph Ghyp = ( V, E ), as illustrated in Figure 2 and described in Algorithm 1. A vertex v = ( n, j ) ∈ V denotes the jth estimate of node n, with state xv ≜ x(n) 
+
+> j
+
+. An edge joins v = ( n, j ) and w = ( m, k ) if and only if n̸ = m and d(xv , x w) ≤ γmax , so the two estimates are admissible as observations of a common object. A vertex set C ⊆ V is a valid hypothesis if no two of its vertices share a node index and max v,w ∈C d(xv , x w) ≤ γmax . These two conditions hold exactly when every 14 pair in C is adjacent, so an interesting facet of the graph structure is that admissible hypotheses are precisely the cliques of Ghyp with at most one estimate per node. 
+
+3.3.2. Clique-Based Candidate Hypothesis Generation 
+
+A maximal clique is one that cannot be extended by any adjacent vertex. Since every clique lies within a maximal one, the maximal cliques implicitly represent the admissible hypotheses. Therefore, we first consider maximal cliques as possible estimate-to-object associations. We extract the maximal cliques that cover every admissible hypothesis, along with all singletons needed to capture objects seen by only one node. However, maximal cliques alone are insufficient. For example, an estimate gated to two objects can belong to several cliques as seen by x(2) 1 belonging to both 4-Clique and 3-Clique in Figure 2, but the correct hypothesis must be a strict subset of one. Therefore, in the next stage, we enumerate subsets, retaining the kbest largest since their number grows exponentially. Importantly, as we illustrate in Figure 2, retaining subsets allows the partitioning stage to reach the correct assignment. For instance, x(2) 1 , which belonged to both 4-Clique and 3-Clique , is assigned to Track 2 after the sparse ILP assignment optimisation, so Track 1 is recovered as a three-element subset of the 4-Clique .Our hypothesis generation, following a systematic, sequential refinement approach in two stages, is illustrated in Figure 2. The first stage detailed in Algorithm 1 generates base hypotheses Hbase by identifying all maximal cliques using the Bron–Kerbosch algorithm [42]. 1 It also returns every estimate as a singleton hypothesis in Hsingle , which is crucial for modelling objects detected by a single node, even in the presence of limited FoV or occlusion, and which guarantees that (12) admits a feasible partition. The second stage, described in Algorithm 2, resolves this ambiguity. Since (3) permits a shared estimate in only one selected hypothesis, the hypothesis for the other object is a strict subset of its maximal clique, so subsets must be considered as feasible candidate hypotheses. Enumerating all subsets is infeasible, a clique of size |C| has 2|C| subsets. Therefore, we seek to prioritise efforts to consider estimates with the largest evidence of association to an object by retaining only the kbest 
+
+by adapting k-best hypothesis management in classical MHT [3]. We consider prioritising by enumerating subsets in descending cardinality. This ordering follows from our cost structure. By (7)–(8), a hypothe-sis covering m gated estimates costs at most γmax but the same estimates left as singletons cost mγ max .Consequently, the savings from grouping grow with subset size. However, naively increasing kbest is counter-productive; it adds hypotheses of near-identical cost, worsening association ambiguity and track switching, and increasing the size of the MDAP. We examine this trade-off in Section 4.3.     
+
+> 1While clique-finding is generally NP-hard, the limited sensor FoVs and strict gating threshold γmax render the compatibility graph Ghyp highly sparse, making the application of Bron–Kerbosch computationally efficient in practice.
+
+15 Algorithm 2 HypothesesSubsetGeneration                                                        
+
+> 1: Input : Base hypotheses Hbase , singleton hypotheses Hsingle , budget kbest
+> 2: Output : Candidate hypothesis matrix H
+> 3: P ← ∅ ▷pool of candidate subsets 4: for all C ∈ H base do
+> 5: Hsub ←first kbest subsets C′⊆ C with |C ′| ≥ 2, by descending |C ′|▷terminate at budget 6: P ← P ∪ H sub ▷union discards shared subsets 7: end for
+> 8: P ← P ∪ H single ▷singletons guarantee feasibility of (12) 9: Enumerate P={C 1, . . . , CK};H←[h1;. . . ;hK]with h(n)
+> k=jif (n, j )∈ C k, else 0
+> 10: return H
+
+The output of Algorithm 2 is a K × N candidate hypothesis matrix H,
+
+H =
+
+
+
+h(1) 1 . . . h(N )1
+
+... . . . ...h(1)  
+
+> K
+
+. . . h(N )
+
+> K
+
+ =
+
+
+
+h1
+
+...
+
+hK
+
+ , (11) where each row hk = [ h(1)  
+
+> k
+
+, . . . , h (N ) 
+
+> k
+
+] encodes one candidate subset, K is the number of candidate hypotheses retained, and h(n) 
+
+> k
+
+∈ { 0, 1, . . . , M n} is the index of node n’s local estimate in hypothesis k, with 0 denoting a dummy estimate. 
+
+3.4. DMOT Multi-Dimensional Assignment as a Sparse Integer Linear Programming Problem 
+
+Owing to the sparsity induced by the hypothesis generation stage, only a limited set of feasible association variables needs to be considered. Thus, substantially reduces the effective dimensionality of the MDAP. With the tractable set of K candidate association hypotheses generated and compiled into the matrix H,the original MDAP in (2) can be reformulated as a sparse Integer Linear Programming (ILP) problem where the objective is to select an optimal subset of hypotheses from H that yields a globally consistent assignment of all local estimates. In practice, this optimisation is readily solved by a standard branch-and-bound algorithm, and the selected hypotheses determine the globally consistent associations between local track estimates, from which the fused object states are computed. Let C = [ ci1 , . . . , c iK ]⊤ be the cost vector (defined in (6)–(8)) corresponding to each hypothesis row hk
+
+in H. The optimisation problem is: 
+
+min 
+
+> y∈{ 0,1}K
+
+C⊤y subject to Ay = b, (12) where y = [ y1, . . . , y K ]⊤ is the binary selection vector indicating whether to select ( yk = 1 ) or discard (yk = 0 ) the k-th hypothesis from H. The constraint system ensures that every actual local estimate is assigned to exactly one selected hypothesis: 16 Algorithm 3 DMOT Fusion via ILP                                                  
+
+> 1: Input :{X(n)}n∈N , G wgl ▷local estimates of all nodes, weighted graph label 2: Output :¯X, G wgl ▷global labelled multi-object estimates, weighted graph label 3: H∗←SolveILP ({S (X(n))}n∈N );▷Hvia Algorithms. 1–2; solve (12) 4: ¯X← { ¯xk|hk∈H∗}via (6)–(8) ▷compute global kinematic estimates 5: {L(n)}n∈N ← {L (X(n))}n∈N ▷extract local labels 6: (Gwgl ,¯L)←WGL (Gwgl ,H∗,{L(n)}n∈N );▷update graph and resolve global labels via WGL
+> 7: ¯X← { (¯ xk,¯ℓk)|hk∈H∗}.▷construct final global labelled states
+
+• b = [1 , . . . , 1] ⊤ is the all-ones vector of length Mtot , where Mtot = P 
+
+> n∈N
+
+Mn is the total number of actual local estimates, so that Mtot = |V |.• A ∈ { 0, 1}Mtot ×K is the binary constraint matrix, whose rows are indexed by the vertices v ∈ V of 
+
+Ghyp : Av,k = 1 if v ∈ C k, that is, if the local estimate xv is included in the k-th candidate hypothesis, and Av,k = 0 otherwise. Because Algorithm 2 retains every singleton hypothesis, every vertex v ∈ V belongs to at least one Ck,so every row of A has a non-zero entry. Selecting all Mtot singleton rows therefore satisfies Ay = b, so (12) is always feasible and an optimal solution exists. If y∗ is the optimal solution to (12), then the solution to the MDAP is the set of association vectors corresponding to the non-zero elements of y∗:
+
+H∗ = {hk ∈ H | y∗ 
+
+> k
+
+= 1 }. (13) 
+
+3.5. Global Labelled State Reconstruction 
+
+The final stage reconstructs the global Multi-Object State ¯X from the optimal associations H∗. We perform reconstruction in two steps: kinematic consensus and label consensus. Detailed steps are depicted in Algorithm 3. 
+
+Kinematic Estimates. The cardinality of the global set is determined by the number of selected hypothe-ses, i.e., | ¯X| = ∥y∗∥0. For each selected hypothesis hk ∈ H∗, the global kinematic state ¯xk is computed as the centroid of its constituent local estimates, as defined in (6)–(8) and illustrated in Figure 2(b). 
+
+Label Consensus. To ensure a single integrated view, we must resolve label ambiguities among the distributed nodes. For each global track ¯xk, we aggregate the set of associated local labels Lk = {ℓ(n) |
+
+h(n) 
+
+> k
+
+> 0}. To determine a unique global label ¯ℓk that minimises label switching, we employ the Weighted Graph Labelling ( WGL ) strategy [7]. This method maintains a historical record of associations via an undirected weighted graph Gwgl = ( Vwgl , E wgl , w ), where vertices Vwgl represent unique local labels and edges Ewgl signify historical co-occurrence in fused hypotheses. Upon forming a global kinematic cluster, the graph is updated by reinforcing consistent associations: if an edge exists between two labels in the cluster, 17 its weight is decremented ( w ← max(0 , w − 1) ) to reflect higher affinity; otherwise, a new edge is initialised with a maximum penalty wmax . Global consensus is then achieved by identifying the connected component corresponding to the cluster’s smallest local label and assigning the component’s lexicographically minimum label as the unique global identifier ¯ℓk, ensuring persistent identification across the network history. The output of the method is the set of labelled global states: 
+
+¯X = {(¯ xk, ¯ℓk) | hk ∈ H∗}. (14) 
+
+4. Experiments 
+
+This section evaluates the proposed distributed multi-object tracking (DMOT) fusion framework using a series of simulated experiments in both two-dimensional (2D) and three-dimensional (3D) environments. The experiments are designed to assess the robustness of the proposed MDAP-based fusion method under varying sensing conditions and to demonstrate its effectiveness in resolving association ambiguities across distributed sensors. Without loss of generality, for all experiments, the labelled multi-Bernoulli (LMB) filter is employed as the local tracker at each sensor node. The LMB filter provides labelled track estimates that are shared and fused using our proposed approach. 
+
+Environment Settings. Each run is performed on an Intel(R) Core(R) Ultra 9 285K CPU and MATLAB-2024b. Within the LMB filter, single-object filtering is performed using the standard Kalman filter (KF) [43] when the object dynamic model and measurement model are both linear (e.g., position sensors), and the unscented Kalman filter (UKF) [44] when either model is non-linear (e.g., radar sensors). The sparse ILP assignment problem in (12) is solved using MATLAB’s intlinprog branch-and-bound solver. All fusion algorithms are implemented natively in MATLAB, so the reported fusion times are directly comparable. Since the initial object’s locations are unknown, we apply the adaptive birth procedure (ABP) for the LMB filter [28]. Notably, we focus on implementing these filters for real-time applications; thus, filtering parameters are chosen to ensure the processing time of each filter is smaller than the measurement interval (T0 = 1 s in this case). Below are our fine-tuned 2 filtering parameters, which enable the LMB filter to run in real time and limit the maximum number of hypotheses to below 1000 . For adaptive birth, the expected number of birth objects at each time is 0.5 while the maximum existence probability of a newborn object is set at 0.01 .
+
+Performance Evaluation and Comparison Methods. We compare the proposed algorithm, we refer to as 
+
+> 2LMB filters are fine-tuned with the utmost effort to ensure a fair comparison of tracking accuracy and processing time for practical applications.
+
+18 Multi-object fusion with Multidimensional assignment using Sparse Linear Integer Programming ( MInt )with Weighted Graph Labelling ( MInt -WGL ), with CDP -WGL and MeanShift -WGL in [7]. Our selec-tion of baselines follows the evaluation in [7], which proposed CDP -WGL and provided comparative results for MeanShift-WGL and found both methods to outperform the DBSCAN-based approach of [5] and the sequential pairwise fusion in [13]. Notably, pairwise fusion is disadvantaged on structural grounds, since its outcome depends on the order in which nodes are paired, which provides no consistent point of comparison for a method that resolves all sensors jointly. Consequently, we employ CDP -WGL and MeanShift -WGL 
+
+as current state-of-the-art DMOT algorithms for labelled trackers under limited FoV sensors. Both of these approaches use cluster analysis to mitigate the computational complexity of the MDAP. Density-based RFS fusion methods are likewise unsuitable, as they require full multi-object densities and correspondingly higher communication bandwidth than the low-bandwidth distributed setting considered here. All three algorithms employ the same WGL label consensus stage [7] and differ only in how cross-sensor associations are formed, so differences in OSPA (2) are attributable to the association step rather than to the labelling strategy. Additionally, to appreciate the performance of the DMOT method, as an ideal reference, we also consider a centralised tracking algorithm, MS-LMB [45], with complete knowledge of the sensor characteristics. We evaluate the tracking performance via two metrics: i) Optimal Sub-Pattern Assignment (OSPA) [46], and ii) OSPA-on-OSPA (OSPA (2) ) [47] with cut-off c = 100 m, parameter p = 1 and window length 10 s. In particular, OSPA considers not only localisation errors but also cardinality ( i.e. , the number of objects) errors, whereas OSPA (2) accounts for localisation, cardinality, track fragmentation, and track label-switching errors. A smaller metric value indicates a better tracking performance. Additionally, we report the average fusion time at each measurement time step for the fusion algorithms considered. Notably, reported results are averaged over 100 Monte Carlo (MC) runs. Next, we report the results from an extensive series of experiments conducted to: • Understand the failure modes of computationally efficient heuristic-based fusion approaches for DMOT (Section 4.1). • Empirically validate and demonstrate the practical utility of Proposition 1 (Section 4.2). • Understand the impact of kbest subset selection (Section 4.3). • Evaluate and compare performance in 2D DMOT scenarios using CRAWDAD (San Francisco, U.S.A.) and Porto (Porto, Portugal) taxi datasets (Section 4.4). • Evaluate and compare performance in a 3D DMOT scenario tracking drones with a network of het-erogeneous sensors (Section 4.5). 19 4.1. Failure Modes of Clustering-Based Fusion 
+
+To illustrate the limitations of clustering-based distributed multi-object tracking approaches, we consider the object-crossing scenario in Figure 3. In this setup, two objects move along intersecting trajectories within the sensing regions of two sensors. The configuration provides a challenging case for evaluating each algorithm’s ability to handle the fusion problem at closely spaced objects at the crossing point. We can observe that the CDP method fails to correctly fuse the object estimates at the crossing point. One estimate is not properly associated during fusion, resulting in an additional false track, indicated by the green dots, and an incorrect cardinality estimate. This behaviour is attributable to the use of the k-means clustering procedure within CDP , which forms the basis for inferring both the number and the locations of cluster centres. During close-proximity interactions, k-means incorrectly infers the cluster structure, leading to improper partitioning of track estimates and subsequent fusion errors. The MeanShift-based method exhibits more pronounced degradation at the crossing, with larger fluc-tuations in the cardinality estimate. This sensitivity can be attributed to the bandwidth selection in the MeanShift algorithm. When objects are spatially close, a fixed bandwidth may either merge distinct clusters or fragment a single cluster, thereby introducing fusion errors and degrading cardinality consistency. In contrast, the proposed approach maintains correct data association throughout the crossing event and preserves an accurate cardinality estimation. This behaviour suggests that the global assignment formulation provides improved robustness in scenarios where local clustering decisions become ambiguous. Overall, the example demonstrates the effectiveness of the proposed framework in handling close-proximity multi-object interactions. -500 0 500 X (m) -500 0500 Y (m)  Sensor 1 Sensor 2 
+
+> 0123Cardinality
+
+MINT (Ours) CDP Meanshift       
+
+> -500 0500 X (m) -500 0500 Y (m)  Sensor 1 Sensor 2
+> 0123Cardinality -500 0500 X (m) -500 0500 Y (m)  Sensor 1 Sensor 2
+> 0234Cardinality 1
+
+Figure 3: Two objects on intersecting trajectories observed by two FoV-limited sensors. Insets show the estimates near the crossing point and their corresponding cardinalities. CDP leaves one estimate unassociated, producing a spurious track (green). MeanShift leads to large cardinality fluctuations. Our formulation, MInt , consistently maintains the correct association and cardinality. 
+
+20 4.2. Proposition Validation 
+
+We investigate Proposition 1 to demonstrate its practical utility using a synthetic scenario with the ability to control the pertinent estimation error settings as illustrated in Figure 4(a). In this experiment, 
+
+25 sensor nodes with a maximum detection range of 300 m and 24 sensor nodes with a maximum detection range of 250 m are uniformly distributed over a 2 km × 2 km area. A total of 50 objects evolve according to a constant-velocity dynamic model. -1000 -500 0 500 1000 X (m) -1000 -800 -600 -400 -200 0200 400 600 800 1000 Y (m) 14 78917 42 (a) (b) 0 5 10 15 20 25 30 Estimation Error std-dev 010 20 30 40 50 60 OSPA (m) OSPA vs Estimation Error 0 5 10 15 20 25 30 Estimation Error std-dev 10 20 30 40 50 60 70 OSPA (m) 2OSPA vs Estimation Error (2) Small FoV Sensor Large FoV Sensor 
+
+Figure 4: Proposition validation. (a) Experiment scenario; (b) Comparison of OSPA and OSPA (2) between fixed and scaling γmax according to measurement noise (sensor estimation accuracy) 
+
+To enable precise control and analysis of the estimation errors at each sensor node, we do not employ local LMB filters for tracking. Instead, each node’s state estimate is modelled as an additive white Gaussian perturbation of the ground truth, i.e. xest = xtruth + w, where w ∼ N (0 2×1, σ 2
+
+> x
+
+I2×2). The maximum estimation error, denoted by emax , is defined as 3σx, which corresponds to α > 98 .9% for D = 2 across all nodes following Remark 2, and thus provides a conservative upper bound on the estimation uncertainty. Figure 4(b) presents the mean OSPA and OSPA (2) metrics of the fused tracks for two cases: i) a fixed 
+
+γmax ; and ii) a scaled γmax that adapts to increasing estimation uncertainty. For the fixed setting, γmax = 6 m 
+
+is used for all estimation error values and for the scaling γmax setting, γmax = 2 emax = 6 σx is used. As the estimation error increases, both approaches exhibit the expected performance degradation. However, the proposed scaling strategy consistently outperforms the fixed-parameter baseline across both metrics. These 21 results support the practical usefulness of the bound in Proposition 1 and demonstrate that adapting γmax 
+
+to the uncertainty provides a principled and effective mechanism for improving fusion performance. 
+
+4.3. Parameter Studies 
+
+The proposed algorithm includes a hyperparameter, kbest , to affect the number of feasible hypotheses generated during fusion. To assess the sensitivity of the algorithm to kbest , we conducted simulation ex-periments under the same conditions as detailed in Section 4.2, using scenarios with 10 , 30 , and 50 mobile objects and varying kbest from 1 to 10 .Figure 5 presents the average OSPA, OSPA (2) , and the resulting assignment problem size measured as the average number of variables/hypotheses. Increasing kbest leads to a noticeable reduction in OSPA (2) 
+
+while OSPA remains relatively stable. This behaviour suggests improved label consistency— a reduction in identity switching —in the estimated tracks, likely due to additional feasible hypotheses that help resolve close-proximity object interactions. Nevertheless, as kbest continues to increase, under all enumerations of problem size with increasing objects, the OSPA (2) metric worsens. Although the observations appear counterintuitive, the effect is consistent with the discussion in Section 3.3.2. For closely spaced objects, a larger kbest can produce an excessive number of hypotheses without a corresponding increase in the discriminative power of the cost function. This can introduce additional ambiguous or low-quality hypotheses, increasing the likelihood of suboptimal assignments and, consequently, more frequent label switching—label consistency. Further, from a practical perspective, increasing kbest is undesirable in resource-constrained settings as it leads to a substantial growth in the assignment problem size and computational cost, with no added benefit. Considering the trade-off between estimation performance and computational complexity, we use klargest = 5 
+
+in our experiments. 0 2 4 6 8 10 k-best 0510 15 20 25 30 35 OSPA/OSPA  (m) 0100 200 300 400 500 600 Problem Size           
+
+> OSPA OSPA Problem Size 0246810 k-best 0510 15 20 25 30 35 OSPA/OSPA  (m) 0100 200 300 400 500 600 Problem Size
+> 0246810 k-best 0510 15 20 25 30 35 OSPA/OSPA  (m) 0100 200 300 400 500 600 Problem Size
+
+10 objects 30 objects 50 objects (2) 
+
+> (2) (2) (2)
+
+Figure 5: kbest scaling with 10 , 30 and 50 objects. 
+
+4.4. Taxi Tracking 
+
+This experiment assesses the ability of the proposed MDAP-based fusion framework to maintain consis-tent object associations in real-world traffic monitoring scenarios where sensors have partial and overlapping 22 -122.46 Figure 6: (a) San Francisco taxi tracking scenario. The ground truth trajectories of 20 taxis tracked by 40 sensor nodes. (b) Porto taxi scenario. Ground-truth trajectories of 20 taxis tracked by 48 sensor nodes. Starting and stopping positions are denoted by # and 2, respectively. 
+
+fields of view. To this end, we evaluate the proposed distributed fusion algorithm using the CRAWDAD taxi dataset 3 and the Porto taxi dataset 4. The CRAWDAD taxi dataset contains taxi trajectories in the San Francisco Bay Area, USA, and the Porto taxi dataset contains trajectories in Porto, Portugal, released as part of the ECML/PKDD 2015 challenge. We use 20 taxi tracks from each dataset and, following a similar approach to [48, 49], compress the ground truth time scale by a factor of 10 , so that trajectories originally spanning over 1000 s are tracked over approximately 100 s .For the environment, we simulate a network of sensors with a limited FoV, a detection probability 
+
+PD = 0 .9, and a clutter rate λc = 3 uniformly placed over the surveillance area. The San Francisco scenario spans 7000 m × 10 000 m over a tracking period of 120 s , with 40 sensor nodes of maximum detection range 
+
+1300 m . The Porto taxi scenario spans 8000 m × 6000 m over 115 s , with 48 sensor nodes of maximum detection range 900 m . All sensor nodes are assumed to be network-connected, and γmax = 150 m is used for our proposed method. The ground truth tracks and sensor node positions for both scenarios are shown in Figure 6. 
+
+Object Dynamic Model. To approximate the behaviour of taxis, we employ the constant turn (CT) 
+
+> 3https://crawdad.org/epfl/mobility/20090224
+> 4https://kaggle.com/competitions/pkdd-15-predict-taxi-service-trajectory-i
+
+23 model with an unknown turn rate as the dynamic model. This model is defined as follows: 
+
+pk = F CT (θk−1)pk−1 + GCT ωk
+
+θk = θk−1 + T0qk
+
+(15) where xk is the object state at time k with x = [ p; θ], p = [x , ˙x, y, ˙y] ⊤, consisting of its 2D position, velocity and turning rate, T0 = 1 s , ωk ∼ N (0 2×1, σ 2 
+
+> ω
+
+I2) with σω = 5 m /s2, qk ∼ N (0 , σ 2 
+
+> q
+
+), and σq = ( π/ 8)rad /s,
+
+F CT (θ) = 
+
+
+
+1 sin( θT 0) 
+
+> θ
+
+0 − 1−cos( θT 0)
+
+> θ
+
+0 cos( θT 0) 0 − sin( θT 0)0 1−cos( θT 0) 
+
+> θ
+
+1 sin( θT 0)
+
+> θ
+
+0 sin( θT 0) 0 cos( θT 0)
+
+
+
+, GCT =
+
+  
+
+> T20
+> 2
+
+0
+
+T0 00 T 20
+
+> 2
+
+0 T0
+
+
+
+. (16) 
+
+Measurement Model. Each local node models a 2D-position sensor, such as a camera, i.e. 
+
+zk = H(pos )xk + η(pos ) 
+
+> k
+
+, (17) where 
+
+H(pos ) =
+
+1 0 0 0 00 0 1 0 0
+
+ (18) and η(pos ) 
+
+> k
+
+is a 2 × 1 zero mean Gaussian measurement noise, i.e. , η(pos ) 
+
+> k
+
+∼ N (0 2×1, (σ(pos ) 
+
+> η
+
+)2I2) with 
+
+σ(pos ) 
+
+> η
+
+= 10 m.
+
+Experiment Results. 
+
+Table 1: San Francisco and Porto taxi tracking scenario results summary. Results are reported as mean ± one standard deviation over 100 Monte Carlo trials for each method. Bold text indicates the best result. 
+
+San Francisco Taxi Tracking Scenario Porto Taxi Tracking Scenario 
+
+OSPA (m) OSPA (2) Dist (m) Fusing time (ms) OSPA (m) OSPA (2) Dist (m) Fusing time (ms) 
+
+CDP 27 .02 ± 1.12 54 .49 ± 2.00 79 ± 17 26 .10 ± 0.82 49 .17 ± 1.54 63 ± 14 
+
+MeanShift 28 .19 ± 0.94 56 .15 ± 2.32 79 ± 16 27 .61 ± 0.82 50 .66 ± 2.22 63 ± 13 
+
+MInt (Ours) 26 .75 ± 0.94 49 .61 ± 2.05 87 ± 17 25 .88 ± 0.97 44 .59 ± 1.82 72 ± 15 
+
+Centralised reference 
+
+MS-LMB 21 .43 ± 1.48 28 .82 ± 1.69 N/A 21 .21 ± 0.92 28 .76 ± 1.51 N/A 24 MINT (Ours) 
+
+> Meanshift CDP Truth
+> OSPA Dist (m)
+> OSPA  Dist (m) (2)
+> OSPA Dist (m)
+> OSPA  Dist (m) (2)
+> MINT (Ours)
+> Meanshift CDP Truth (a) CRAWDAD Taxi Scenario (b) Porto Taxi Scenario
+
+Figure 7: San Francisco and Porto taxi tracking scenario. Averaged OSPA, OSPA (2) Distance, Cardinality and fusing time over 100 MC runs. Each node employs an LMB filter for (a) San Francisco taxi tracking scenario; (b) Porto taxi tracking scenario. 
+
+Table 1 and Figure 7 present detailed performance comparisons across all MC executions of both taxi tracking scenarios. Overall, despite the challenging dynamic behaviour of taxis, our MInt algorithm per-forms better than CDP and the alternative cluster analysis with the MeanShift method in terms of estimation and tracking accuracy, as shown in the OSPA and OSPA (2) results, respectively, in Table 1. The margin is, however, markedly different for the two metrics. Relative to CDP , the OSPA improvement is approximately 1% in both scenarios, whereas the OSPA (2) improvement is around 10% in both scenarios, rising to 13% when compared against MeanShift . Since OSPA is evaluated per scan while OSPA (2) is eval-uated over a sliding window of the estimated tracks, this pattern indicates that all three methods localise the taxis with comparable per-scan accuracy and that the performance gap arises almost entirely from the consistency of the fused labels over time. The cardinality estimates in Figure 7 identify the source of this inconsistency. CDP identifies valid associations by employing a k-means (k=2) analysis and MeanShift by kernel bandwidth, where the number of fused objects is re-estimated at every step, and neither constrains a fused object to at most one track per node. Consequently, both are poorly conditioned here. First, convoying taxis on a road network forms elongated, unequal groups rather than the compact clusters favoured by cluster analysis methods. An overestimated count splits a single taxi’s tracks between two clusters, creating a spurious object, consistent with the observed cardinality overestimation. Such objects impact the OSPA metric only 25 2000 4000 6000 8000 X (m) 3000 4000 5000 6000 7000 8000 9000 10000 11000 12000 13000 Y (m) 2000 4000 60 3000 4000 5000 6000 7000 8000 9000 Y (m)    
+
+> 2000 4000 6000 8000 X (m) 3000 4000 5000 6000 7000 8000 9000 10000 11000 12000 13000 Y (m)
+
+# 2000 4000 6000 8000 3000 4000 5000 6000 7000 8000 9000 Y (m)    
+
+> 2000 4000 6000 8000 X (m) 3000 4000 5000 6000 7000 8000 9000 10000 11000 12000 13000 Y (m)
+
+# 2000 4000 6000 8000 000 000 000 000 000 000 000 
+
+(a) MINT (Ours) (b) CDP (c) Meanshift Figure 8: San Francisco taxi tracking scenario. An instance of estimated trajectories using MInt , CDP and Mean-Shift algorithms with a local LMB filter. (a) MINT (Ours) (b) CDP Y (m) X (m) 6000 5000 4000 3000 2000 1000 00 2000 4000 6000 8000 Y (m) 4000 3000 2000 1000     
+
+> (c) Meanshift Y (m) X (m) 6000 5000 4000 3000 2000 1000 002000 4000 6000 8000 Y (m)
+
+4000 3000 2000 1000     
+
+> Y (m) X (m) 6000 5000 4000 3000 2000 1000 002000 4000 6000 8000
+
+Figure 9: Porto taxi tracking scenario. An instance of estimated trajectories using MInt , CDP and MeanShift 
+
+algorithms with a local LMB filter. 
+
+through its cardinality term, but the repeated re-estimation destabilises the fused labels across scans, and the accumulated switches explain the much larger OSPA (2) gap. In contrast, the proposed formulation does not rely on a cluster-analysis count, explicitly constrains the problem by imposing a one-track-per-node limit, and yields an optimal assignment over the retained candidate hypotheses. Consequently, a fused label persists even as its supporting nodes change, and its cardinality remains stable. Importantly, we observe the label persistence to hold across both scenarios; notably, the results are achieved without retuning or reliance on scenario-specific parameters for the algorithm. Figure 8 and Figure 9 illustrate this behaviour for a tracking experiment, depicting the labelled multi-object state estimates at node 1. Each track colour denotes a distinct fused label. All three methods recover the taxis’ trajectories, and the enlarged regions in the insets, taken at locations where several taxis traverse the same junction, isolate differences in label consistency. Under MInt , each trajectory retains a single colour throughout the enlarged region; in contrast, under CDP and MeanShift several trajectories change colour part-way along, indicating that the fused label has been reassigned mid-track. The effect is most 26 Camera Sensor Radar Sensor 
+
+> 47.4060 47.4055 47.4050 47.4045 47.4040 Latitude
+
+Longititude 8.509 8.510 8.511 8.512 8.513 Altitude (m) 80 60 40 20 0Longititude 8.509 8.511 8.512 8.513 8.510 Latitude 47.4060 47.4050 47.4040 Figure 10: Drone Tracking [50] ground truth and sensor placement. 
+
+pronounced for MeanShift , and this observation is consistent with its larger OSPA (2) in Table 1. Importantly, the fusing time results in Table 1 demonstrate that the exact assignment is obtained at small cost, with MInt adding 8 ms per fusion step in the San Francisco scenario and 9 ms in the Porto scenario relative to CDP . The overhead remains bounded because gating restricts the candidate track tuples to spatially proximate tracks, so the assignment decomposes into small independent sub-problems rather than scaling with the total number of fused tracks. The fusing times of all three methods are also lower in the Porto scenario, which follows from its shorter detection range and the correspondingly smaller regions with mutually overlapping FoVs. 
+
+4.5. Drone Tracking Scenario in 3D 
+
+As a more challenging problem, we consider a drone tracking scenario in a three-dimensional space with heterogeneous sensor coverage. The setting evaluates the robustness of the proposed framework under more complex spatial conditions and demonstrates its ability to fuse track estimates from sensors with different coverage and sensor characteristics. The drone tracking dataset reported in [50] is employed to evaluate the proposed algorithm under realistic three-dimensional operating conditions. The dataset comprises high-precision drone trajectories within a spatial region of 200 m × 250 m × 70 m . A total of 15 drone trajectories are used for the experiments with γmax = 16 m along with 9 simulated radar sensors and 4 camera sensors deployed within the tracking zone. All of the sensor nodes are assumed to be network-connected. The ground-truth drone trajectories and sensor deployments are illustrated in Figure 10. 
+
+Object Dynamic Model. To model the behaviour of the drone trajectory, a constant velocity model is 27 used to describe the drone’s trajectory as follows: 
+
+xk = F (CV )xk−1 + ωk
+
+F (CV ) = I3 ⊗
+
+1 T0
+
+0 1
+
+
+
+(19) where xk is the object state at time k with x = [x , ˙x, y, ˙y, z, ˙z] ⊤, consisting of its 3D position and velocity, 
+
+⊗ denotes the Kronecker tensor product operator between two matrices, T0 = 1 s , ωk ∼ N (0 6×1, Q CV )
+
+is a 6 × 1 zero mean Gaussian process noise with covariance and QCV = I3 ⊗ σ2
+
+> CV
+
+T 40 /4 T 30 /2
+
+T 30 /2 T 20
+
+, with 
+
+σCV = 0 .35 m /s2.
+
+Measurement Model. The radar sensors in this scenario produce 3D radar measurements, including range, elevation angle, and azimuth, i.e. 
+
+zk = h(radar )(xk) + η(radar ) 
+
+> k
+
+(20) where 
+
+h(radar )(x) = 
+
+px2 + y 2 + z2
+
+atan2  z, px2 + y2
+
+atan2  y, x (21) and η(radar ) 
+
+> k
+
+is a 3 × 1 zero mean Gaussian measurement noise, i.e. , η(radar ) 
+
+> k
+
+∼ N (0 3×1, diag( σ(radar ) 
+
+> η
+
+)2), with 
+
+σ(radar ) 
+
+> η
+
+= [1 m, π/ 360 rad , π/ 360 rad ]⊤, and atan2( ·, ·) being the four-quadrant inverse tangent function. Radar sensors are setup to have a detection probability P (radar)  
+
+> D
+
+= 0 .9, clutter rate λ(radar)  
+
+> c
+
+= 3 and maximum detection range of 60 m .The camera sensors are modelled as a 3D-position sensor with maximum detection range of 80 m , i.e. 
+
+zk = H(pos) xk + η(pos)  
+
+> k
+
+(22) where H(pos) = I3 ⊗ [1 , 0] , η(pos ) 
+
+> k
+
+∼ N (0 3×1, σ (pos )
+
+> η
+> 2
+
+I3), with σ(pos ) 
+
+> η
+
+= 1 m. Camera sensors’ detection probability P (camera)  
+
+> D
+
+= 0 .8 and clutter rate λ(camera)  
+
+> c
+
+= 1 .
+
+Experiment Results. 
+
+Table 2 and Figure 11 present the Monte Carlo simulation results, while Figure 12 shows a fusion example from a single execution. Consistent with the results reported in the preceding experimental sections, the proposed MInt algorithm achieves superior tracking performance across both the OSPA and OSPA (2) 
+
+metrics. The cardinality plot in Figure 11 accounts for this ordering. Only MInt tracks the true staircase 28 Table 2: 3D Drone tracking scenario results summary. Results are reported as mean ± one standard deviation over 100 Monte Carlo trials for each method. Bold text indicates the best result. 
+
+3D Drone Tracking Scenario 
+
+OSPA (m) OSPA (2) Dist (m) Fusing time (ms) 
+
+CDP 13 .55 ± 0.58 32 .55 ± 2.56 65 ± 14 
+
+MeanShift 15 .42 ± 0.54 36 .92 ± 2.35 65 ± 14 
+
+MInt (Ours) 9.88 ± 0.54 26 .50 ± 2.42 72 ± 14 
+
+Centralised reference 
+
+MS-LMB 9.30 ± 0.83 14 .18 ± 1.39 N/A Time 0 50 100 150 200 OSPA Dist (m) 100 50 0Time 0 50 100 150 200 OSPA  Dist (m) (2) 100 50 0Fused Time (ms) Time 0 50 100 150 200 050 100 MINT (Ours) 
+
+> Meanshift CDP Truth Cardinality 0510 15 20 25
+
+Time 0 50 100 150 200 
+
+Figure 11: 3D Drone tracking scenario. OSPA, OSPA (2) , fusing time and cardinality results averaged over 100 Monte Carlo trials. Altitude (m) X (m) Y (m) -50 0 50 0-50 50 100 100 -100 -100 -150 60 50 40 30 20 10 070 80 (a) MINT (Ours) 
+
+> Altitude (m)
+
+X (m) Y (m) -50 0 50 0-50 50 100 100 -100 -100 -150 60 50 40 30 20 10 070 80 (b) CDP (c) Meanshift Altitude (m) X (m) Y (m) -50 0 50 0-50 50 100 100 -100 -100 -150 60 50 40 30 20 10 070 80 
+
+Figure 12: 3D Drone tracking scenario. An instance of estimated trajectories from a single Monte Carlo execution, comparing our proposed MInt algorithm with the CDP and MeanShift based fusion algorithms. 
+
+29 closely and over the plateau of 15 objects from 50 s to 150 s; MeanShift settles at several objects below the truth throughout, and CDP by a smaller margin. With 15 drones manoeuvring within a volume of roughly 200 m × 250 m × 70 m , object separation frequently falls below the kernel bandwidth, so MeanShift 
+
+analysis merges distinct drones into a single mode. Each merged pair costs manifests as a missed object in the per-scan OSPA metric and, as the surviving track inherits only one label, as a label inconsistency that persists across the OSPA (2) window to result in the larger gap in the latter metric. The observed underestimation in cardinality for cluster-based analysis methods—missed objects—is a reversal of the overestimation seen in the taxi scenarios in Section 4.4, Figure 7. A single fixed spatial scaling used in cluster analysis fails to account for opposing effects according to object density. MInt avoids this sensitivity, as the number of fused objects follows from the assignment itself, with candidate tuples admitted for candidate hypothesis generation and the error bound of Proposition 1, rather than by a tuned bandwidth or cluster-analysis count. Figure 12 demonstrates the contrasting effect of the methods. In the enlarged inset regions, where two drone flights lay in close proximity, MInt estimates persist a single label for each trajectory. In contrast, the CDP and MeanShift estimates switch labels, indicated by a change in colours part-way along. The fusing times remain nearly coincident throughout, so the exact assignment formulation we pursued does not become disproportionately expensive as cardinality increases. 
+
+5. Conclusions 
+
+In this article, we formulate the fusion problem in distributed multi-object tracking with unknown and limited-field-of-view sensors, pertinent to practical settings, as a multi-dimensional assignment problem. We systematically develop a theoretical framework, transforming the problem from its intractable form to a formulation solvable using integer linear programming. We introduce a cost formulation that relates fusion costs to estimation errors, enabling computationally tractable global optimisation and principled selection of gating parameters. We introduce a systematic hypothesis-generation strategy based on geometric sparsity and clique discovery to reduce the MDAP search space prior to facilitating optimisation using an ILP formulation. Overall, the method enables efficient globally consistent association decisions across distributed sensor nodes. Extensive comparative evaluations on real-world taxi and drone datasets, tracking problems in both two-and three-dimensional spaces involving multiple sensors with partial and overlapping coverage, demonstrate that the proposed approach achieves improved tracking accuracy compared with state-of-the-art DMOT methods while maintaining comparable computational efficiency. Despite the advances made in the study towards addressing a challenging problem, comparisons with the centralised reference indicate a notable relative performance margin with the OSPA (2) metric. While a performance difference with a centralised reference, representative of an idealised baseline, is expected, the 30 difference observed in OSPA (2) compared to OSPA, is suggestive of the margin for improvement possible with improving label consensus. Label consensus is a challenging problem by itself and the approach we adopted from prior work may limit track-label consistency in complex multi-object scenarios. Improving label consistency through label management methods remains an important direction for future research. 
+
+6. Acknowledgement 
+
+This work was partially supported by grant funding from The Defence Science and Technology Group (DSTG) through the Centre for Advanced Defence Research in Robotics and Autonomous Systems (CADR-RAS), the Office of Naval Research Global (N629092512046) and the Australian Research Council (ARC) (LP200301507). 
+
+References 
+
+[1] S. Blackman and R. Popoli, Design and analysis of modern tracking systems. Artech House, 1999. [2] S. Ahlberg, P. Hörling, K. Johansson, K. Jöred, H. Kjellström, C. Mårtenson, G. Neider, J. Schubert, P. Svenson, P. Svensson et al., “An information fusion demonstrator for tactical intelligence processing in network-based defense,” Information Fusion, vol. 8, no. 1, pp. 84–107, 2007. [3] Y. Bar-Shalom, P. K. Willett, and X. Tian, Tracking and Data Fusion. Storrs, CT, USA: YBS Publishing, 2011, vol. 11. [4] R. P. Mahler, Statistical multisource-multitarget information fusion. Artech House, Inc., 2007, vol. 685. [5] S. He, H.-S. Shin, and A. Tsourdos, “Multi-sensor multi-target tracking using domain knowledge and clustering,” IEEE Sens. J., vol. 18, no. 19, pp. 8074–8084, 2018. [6] W. Yi, G. Li, and G. Battistelli, “Distributed multi-sensor fusion of phd filters with different sensor fields of view,” IEEE Trans. Signal Process., vol. 68, pp. 5204–5218, 2020. [7] F. Chen, H. V. Nguyen, A. S. Leong, S. Panicker, R. Baker, and D. C. Ranasinghe, “Distributed multi-object tracking under limited field of view heterogeneous sensors with density clustering,” Signal Processing, vol. 228, p. 109703, 2025. [8] T. Li, K. Da, H. Fan, and B. Yu, “Multisensor random finite set information fusion: advances, challenges, and opportunities,” Secure and Digitalized Future Mobility, pp. 33–64, 2022. [9] L. V. Ma, T. T. D. Nguyen, B.-N. Vo, H. Jang, and M. Jeon, “Track initialization and re-identification for 3D multi-view multi-object tracking,” Information Fusion, vol. 111, p. 102496, 2024. 31 [10] M. Üney, D. E. Clark, and S. J. Julier, “Distributed fusion of PHD filters via exponential mixture densities,” IEEE J. of Sel. Topics in Signal Process., vol. 7, no. 3, pp. 521–531, June 2013. [11] G. Battistelli, L. Chisci, C. Fantacci, A. Farina, and A. Graziano, “Consensus CPHD filter for distributed multitarget tracking,” IEEE J. of Sel. Topics in Signal Process., vol. 7, no. 3, pp. 508–520, 2013. [12] C. N. Taylor and A. N. Bishop, “Homogeneous functionals and Bayesian data fusion with unknown correlation,” Information Fusion, vol. 45, pp. 179–189, 2019. [13] H. V. Nguyen, H. Rezatofighi, B.-N. Vo, and D. C. Ranasinghe, “Distributed multi-object tracking under limited field of view sensors,” IEEE Trans. Signal Process., vol. 69, pp. 5329–5344, 2021. [14] T. Li, J. M. Corchado, S. Sun, and J. Bajo, “Clustering for filtering: Multi-object detection and estimation using multiple/massive sensors,” Inf. Sci., vol. 388-389, pp. 172–190, 2017. [15] D. T. Dunham, S. S. Blackman, and R. J. Dempster, “Multiple hypothesis tracking for a distributed multiple platform system,” in Signal and Data Processing of Small Targets, vol. 5428. SPIE, 2004, pp. 180–191. [16] R. P. Mahler, “Optimal/robust distributed data fusion: a unified approach,” in Signal Process., Sensor Fusion, and Target Recogn. IX, vol. 4052. Inter. Society for Optics and Photonics, 2000, pp. 128–138. [17] L. Chai, W. Yi, R. Hoseinnezhad, and L. Kong, “Heterogeneous multi-sensor fusion for phd filter in decentralized sensor networks,” Information Fusion, vol. 100, p. 101956, 2023. [18] L. Gao, G. Battistelli, and L. Chisci, “Multiobject fusion with minimum information loss,” IEEE Signal Process. Lett., vol. 27, pp. 201–205, 2020. [19] T. Li, Y. Song, E. Song, and H. Fan, “Arithmetic average density fusion - Part I: Some statistic and information-theoretic results,” Information Fusion, vol. 104, p. 102199, 2024. [20] M. Üney, J. Houssineau, E. Delande, S. J. Julier, and D. E. Clark, “Fusion of finite-set distributions: Pointwise consistency and global cardinality,” IEEE Trans. on Aerosp. Electron. Systems, vol. 55, no. 6, pp. 2759–2773, Dec 2019. [21] M. Ester, H.-P. Kriegel, J. Sander, and X. Xu, “A density-based algorithm for discovering clusters in large spatial databases with noise.” in International Conference on Knowledge Discovery and Data Mining (SIGKDD), vol. 96, no. 34, 1996, pp. 226–231. [22] F. Meyer, T. Kropfreiter, J. L. Williams, R. Lau, F. Hlawatsch, P. Braca, and M. Z. Win, “Message passing algorithms for scalable multitarget tracking,” Proc. IEEE, vol. 106, no. 2, pp. 221–259, 2018. 32 [23] Y. Bar-Shalom, F. Daum, and J. Huang, “The probabilistic data association filter,” IEEE Control Syst. Mag., vol. 29, no. 6, pp. 82–100, 2009. [24] D. Reid, “An algorithm for tracking multiple targets,” IEEE Trans. on Automatic Control, vol. 24, no. 6, pp. 843–854, 1979. [25] C.-Y. Chong, S. Mori, and D. B. Reid, “Forty years of multiple hypothesis tracking.” J. Adv. Inf. Fusion, vol. 14, no. 2, pp. 131–151, 2019. [26] B.-N. Vo and W.-K. Ma, “The Gaussian mixture probability hypothesis density filter,” IEEE Trans. Signal Process., vol. 54, no. 11, pp. 4091–4104, 2006. [27] Á. F. García-Fernández, J. L. Williams, K. Granström, and L. Svensson, “Poisson multi-bernoulli mixture filter: Direct derivation and implementation,” IEEE Trans. Aerosp. Electron. Syst., vol. 54, no. 4, pp. 1883–1901, 2018. [28] S. Reuter, B.-T. Vo, B.-N. Vo, and K. Dietmayer, “The labeled multi-Bernoulli filter,” IEEE Trans. Signal Process., vol. 62, no. 12, pp. 3246–3260, 2014. [29] B.-T. Vo and B.-N. Vo, “Labeled random finite sets and multi-object conjugate priors,” IEEE Trans. Signal Process., vol. 61, no. 13, pp. 3460–3475, 2013. [30] B.-N. Vo, B.-T. Vo, T. T. D. Nguyen, and C. Shim, “An overview of multi-object estimation via labeled random finite set,” IEEE Trans. Signal Process., vol. 72, pp. 4888–4917, 2024. [31] A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, “Simple online and realtime tracking,” in IEEE international conference on image processing (ICIP), 2016, pp. 3464–3468. [32] A. B. Poore, “Multidimensional assignment formulation of data association problems arising from mul-titarget and multisensor tracking,” Comput. Optim. Appl., vol. 3, no. 1, pp. 27–57, 1994. [33] L. A. Wolsey and G. L. Nemhauser, Integer and combinatorial optimization. John Wiley & Sons, 2014. [34] C.-Y. Chong, S. Mori, and K.-C. Chang, “Distributed multitarget multisensor tracking,” Multitarget-multisensor tracking: Advanced applications, pp. 247–296, 1990. [35] L. Gao, G. Battistelli, and L. Chisci, “Resilient labeled multi-bernoulli fusion with peer-to-peer sensor network,” Information Fusion, vol. 100, p. 101965, 2023. [36] T. Li and F. Hlawatsch, “A distributed particle-phd filter using arithmetic-average fusion of Gaussian mixture parameters,” Information Fusion, vol. 73, pp. 111–124, 2021. 33 [37] L. M. Kaplan, Y. Bar-Shalom, and W. D. Blair, “Assignment costs for multiple sensor track-to-track association,” IEEE Trans. on Aerosp. Electron. Systems, vol. 44, no. 2, pp. 655–677, 2008. [38] T. T. D. Nguyen, B. T. Vo, B.-N. Vo, H. V. Nguyen, and C. Shim, “The mean of multi-object trajec-tories,” IEEE Trans. Signal Process., pp. 1–14, 2026. [39] A. Rodriguez and A. Laio, “Clustering by fast search and find of density peaks,” Science, vol. 344, no. 6191, pp. 1492–1496, 2014. [40] A. B. Poore, “Multidimensional assignment problems arising in multitarget and multisensor tracking,” Nonlinear Assignment Problems: Algorithms and Applications, pp. 13–38, 2000. [41] M. Koutecký, A. Levin, and S. Onn, “A Parameterized Strongly Polynomial Algorithm for Block Struc-tured Integer Programs,” in International Colloquium on Automata, Languages, and Programming (ICALP), vol. 107, 2018, pp. 85:1–85:14. [42] C. Bron and J. Kerbosch, “Algorithm 457: finding all cliques of an undirected graph,” Communications of the ACM, vol. 16, no. 9, pp. 575–577, 1973. [43] R. E. Kalman, “A new approach to linear filtering and prediction problems,” J. Basic Eng., vol. 82, no. 1, pp. 35–45, 03 1960. [44] S. J. Julier and J. K. Uhlmann, “New extension of the Kalman filter to nonlinear systems,” in Signal processing, sensor fusion, and target recognition VI, vol. 3068. International Society for Optics and Photonics, 1997, pp. 182–193. [45] B.-N. Vo, B.-T. Vo, and M. Beard, “Multi-sensor multi-object tracking with the generalized labeled multi-bernoulli filter,” IEEE Transactions on Signal Processing, vol. 67, no. 23, pp. 5952–5967, 2019. [46] D. Schuhmacher, B.-T. Vo, and B.-N. Vo, “A consistent metric for performance evaluation of multi-object filters,” IEEE Trans. Signal Process., vol. 56, no. 8, pp. 3447–3457, 2008. [47] M. Beard, B. T. Vo, and B. Vo, “A solution for large-scale multi-object tracking,” IEEE Trans. Signal Process., vol. 68, pp. 2754–2769, 2020. [48] P. Dames, P. Tokekar, and V. Kumar, “Detecting, localizing, and tracking an unknown number of moving targets using a team of mobile robots,” The International Journal of Robotics Research, vol. 36, no. 13-14, pp. 1540–1553, 2017. [49] H. Van Nguyen, B.-N. Vo, B.-T. Vo, H. Rezatofighi, and D. C. Ranasinghe, “Multi-objective multi-agent planning for discovering and tracking multiple mobile objects,” IEEE Trans. Signal Process., vol. 72, pp. 3669–3685, 2024. 34 [50] J. Li, J. Murray, D. Ismaili, K. Schindler, and C. Albl, “Reconstruction of 3D flight trajectories from ad-hoc camera networks,” in IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2020, pp. 1621–1628. 35

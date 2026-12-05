@@ -1,0 +1,2415 @@
+Title: AeroGLIDER: Hierarchical Graph Reinforcement Learning for Joint Task Offloading and Resource Allocation in HAPS-UAV-IoT Networks
+
+URL Source: https://arxiv.org/pdf/2611.36975v1
+
+Published Time: Mon, 30 Nov 2026 04:23:29 GMT
+
+Number of Pages: 17
+
+Markdown Content:
+> 1
+
+# AeroGLIDER: Hierarchical Graph Reinforcement Learning for Joint Task Offloading and Resource Allocation in HAPS-UAV-IoT Networks 
+
+Xuli Cai, Student Member, IEEE , Poonam Lohan, Senior Member, IEEE , Burak Kantarci, Fellow, IEEE University of Ottawa, Ottawa, ON, Canada , {xcai049, ppoonam, burak.kantarci }@uottawa.ca 
+
+Abstract —High-altitude platform station (HAPS)-assisted edge computing enables Internet of Things (IoT) tasks to be processed across three tiers: local IoT devices, low-altitude uncrewed aerial vehicles (UAVs), and the HAPS. This paper studies joint task of-floading and resource allocation in such HAPS-UAV-IoT systems, aiming to maximize the fraction of tasks completed within their deadlines under an explicit energy budget. Many existing deep reinforcement learning (DRL) approaches rely on fixed-length state and action representations, which makes them difficult to apply when the number of active tasks or devices changes over time. We propose AeroGLIDER, a hierarchical graph reinforcement learning framework that represents the system as a heterogeneous task-resource graph and makes decisions at two timescales: a slow manager makes offloading decisions, while a fast worker allocates communication and computation resources to each task. The worker generates actions on task-resource graph edges rather than as a fixed-size vector, so the action space grows or shrinks with the workload, and a single trained policy operates under varying task arrivals and network sizes without retraining. Congestion-aware features (e.g., queue depth, backlog) and a relational critic improve decisions under heavy traffic. Simulations across multiple task arrival rates and deployment configurations show that AeroGLIDER achieves the highest task success rate at every arrival rate, with a margin over the strongest baseline that widens from 1.2 to 13 .9 percentage points as congestion increases. AeroGLIDER also generalizes zero-shot to arrival rates up to 50% beyond training and to network sizes from half to twice the training scale. 
+
+Index Terms —HAPS-assisted edge computing, task offloading, resource allocation, UAV networks, Internet of Things, het-erogeneous graph neural networks, hierarchical reinforcement learning, proximal policy optimization. 
+
+I. I NTRODUCTION 
+
+# HIGH-ALTITUDE platform stations (HAPSs) are emerg-ing as an important extension of mobile edge computing (MEC). Operating in the stratosphere at about 20 km altitude, a HAPS provides wide line-of-sight coverage and onboard computation that complement ground Internet of Things (IoT) devices and uncrewed aerial vehicles (UAVs) at low alti-tude [1], [2]. The result is a three-tier architecture in which an IoT task can be processed locally, offloaded to a nearby UAV, or forwarded to the HAPS. Resource management in this architecture is demanding: tasks differ in input size, computation demand, and deadline; the tiers differ in commu-nication (comm.), computation, and energy constraints; and 
+
+This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible. 
+
+the number of active tasks and the congestion at each tier change continuously. Task offloading and resource allocation must therefore be decided jointly and adaptively. 
+
+A. Motivation and Limitations of Prior Work 
+
+Deep reinforcement learning (DRL) is widely used for joint task offloading and resource allocation in MEC [3], but three common design choices limit its use in dynamic HAPS-UAV-IoT networks. First, most methods flatten the network state into a vector of fixed length, sized for a predefined number of devices or tasks [4]. When the number of active tasks changes, the policy must drop the excess tasks or pad the state. This ties the policy to one network size and handles bursty arrivals poorly. Second, methods that train a separate learner for each task or device [5] keep each decision small but hide the current shared resource state. Tasks then compete for the same transmitter, backhaul link, or compute unit without a common view of congestion. Third, recent DRL methods built on graph neural networks (GNNs) capture the network topology, but they pool node embeddings into one vector for the whole graph before acting [6]. This dilutes the signals of individual resources, such as queue depth and backlog, and makes it hard to tell which task-resource decision caused a given outcome. A scalable policy should instead avoid action vectors of fixed size, keep the relations between tasks and resources, and act on local congestion information. 
+
+B. Proposed Approach and Contributions 
+
+We propose AeroGLIDER (Aero Graph Learning for Intel-ligent Distributed Edge Resource Allocation), a hierarchical graph reinforcement learning framework for HAPS-assisted edge computing. AeroGLIDER models the active tasks, comm. links, and computing resources as a heterogeneous task-resource graph and operates at two timescales: a manager splits each task across the three tiers once per macro-slot, and a worker allocates bandwidth, transmit power, and CPU once per micro-slot. The manager decides from the graph relations between each task and the computing tiers, and the worker outputs its actions directly on the task-resource edges. The decision interface therefore grows and shrinks with the current workload instead of being sized for a maximum task count. AeroGLIDER builds on our earlier HALO framework [7], which combined an auction for device-UAV association with a arXiv:2611.36975v1 [cs.NI] 27 Nov 2026 2
+
+two-timescale hierarchical PPO controller for the same three-tier system. HALO, however, uses flat state and action vectors over Nmax task slots padded with zeros, observes only the total UAV and HAPS backlogs, and was evaluated on a single deployment over a narrow traffic range without an energy constraint. This paper keeps HALO’s two-timescale structure and admission auction and replaces its learning core: the flat vectors become a heterogeneous task-resource graph with actions on its edges, congestion features for each resource, and a relational critic, and an energy budget per macro-slot is enforced through a Lagrangian constraint. The evaluation is broadened to seven arrival rates, five deployment configura-tions, a model-based reference, ablations, and zero-shot tests. Specifically, this paper makes the following contributions:  
+
+> •
+
+Resource allocation policy on the edges of a heteroge-neous graph : The manager makes an offloading decision for each task from the resource states encoded in the graph, and the worker generates comm. and compu-tation allocations directly on the task-resource edges. The worker action therefore has no fixed dimension, the interface follows the number of active tasks without padding, truncation, or retraining, and the policy does not depend on task ordering. A softmax over the tasks of each resource guarantees that the bandwidth and computing allocations respect the capacity constraints.  
+
+> •
+
+Congestion-aware graph design with a relational critic :Backlog and queue depth are attached to every resource node, slack and urgency to every task node, and the critic pools information from the resources involved in each decision rather than from the whole graph. This improves value estimation under heavy traffic and helps the policy reason about resource contention.  
+
+> •
+
+Comprehensive evaluation against learned and model-based references : Across seven arrival rates and five deployment configurations, AeroGLIDER achieves the highest task success rate among the DRL methods (PPO, SAC, and DDPG) at every arrival rate, and stays within 
+
+4.6-5.1 percentage points of a receding horizon linear programming (RH-LP) reference. The same trained pol-icy generalizes zero-shot to arrival rates up to 50% 
+
+beyond training and to network sizes from half to twice the training scale. The rest of this paper is organized as follows. Section II reviews the related literature. Section III introduces the system model and the problem formulation. Section IV presents the AeroGLIDER framework. Section V reports the simulation results, and Section VI concludes the paper. II. R ELATED WORK 
+
+We position AeroGLIDER against three lines of work: (i) DRL for task offloading in MEC and UAV networks, (ii) HAPS-assisted edge computing, and (iii) DRL with GNNs for resource allocation. 
+
+A. DRL for Task Offloading in MEC and UAV Networks 
+
+Early work cast offloading as a Markov decision process (MDP) and solved it with deep Q-networks [8] and offloading policies over discrete decisions [9], [10]. Later work adopted policy gradient and actor-critic methods (PPO [11], DDPG [12], and SAC [13]) for continuous bandwidth and power allocation; other work extended offloading to UAV-assisted MEC that serves ground IoT devices [14], [15]. Many of these methods treat the state as a flat vector [4], [16] sized for a fixed device count. Hierarchical reinforcement learning (RL) splits control across time scales [17], [18] and has been applied to computation offloading [19], where both control levels still operate on flat state vectors. We keep the two-timescale decomposition but replace the flat states with heterogeneous graphs. 
+
+B. HAPS-Assisted Edge Computing 
+
+The broader setting places the HAPS within space-air-ground integrated networks (SAGIN), which extend terrestrial cellular and edge computing infrastructure into the strato-sphere [1], [2]. For computation offloading, Wu et al. [20] studied offloading to several HAPSs with a latency objective; Jia et al. [21] and Nabi and Moh [22] shared HAPS and UAV resources among IoT devices through matching games; and a parallel line of work solves SAGIN offloading with multi-agent, federated, or perception-aware DRL and with game theory [23]–[27]. Closest to our setting, queue-aware HAPS-UAV-IoT offloading has been addressed with multi-agent DRL [28], and hierarchical multi-agent RL (MARL) with auction-assisted coordination has been studied for low-altitude networks [29]. These approaches, however, keep a fixed decision interface or one learner per agent; none acts on a task-resource action space whose size follows the workload. 
+
+C. Graph Neural Networks for Resource Allocation 
+
+GNNs have become an important tool for wireless and edge resource allocation because message passing between nodes naturally captures the interactions among devices, links, and shared resources [31], [32]. Common backbones include graph convolutional networks (GCN) [33], graph attention networks (GAT) [34], graph isomorphism networks (GIN) [35], and the inductive GraphSAGE aggregation scheme [36]. Hetero-geneous graph extensions further support systems with several node and relation types [37], [38]. Closer to computation offloading, recent DRL methods with GNN encoders [6], [30] use graph representations to improve topology awareness and scalability. Their decision interfaces, however, are coarser than the task-resource edges used here: they either pool the node embeddings into one vector for the whole graph and then select one node pair per step [6], or classify each device-AP edge as a binary decision [30]. Graph RL has also been studied outside MEC, for vertex selection in combinatorial optimization [39], job shop dispatching [40], and the scheduling of DAG stages [41]. These formulations typically select one discrete node or operation per decision step with a single policy level. AeroGLIDER differs in that the worker produces continuous allocations directly on the task-resource edges, without aseparate matching stage, and keeps the allocations of each resource within its capacity. Actions on graph edges are not new in themselves. The contribution lies in combining them 3
+
+TABLE I POSITIONING OF AERO GLIDER R ELATED TO REPRESENTATIVE PRIOR WORK .
+
+Method Year State repr. Action gran. Hierarchical Congestion-aware HAPS-UAV-IoT 
+
+DROO [9] 2020 Flat vector Per-device No No No H-MADRL [19] 2023 Flat vector Per-device Yes No No GNN-DRL [30] 2023 Homog. GNN Edge-level No Partial No HGNN-MEC [6] 2025 Heterog. GNN Pair-level No Partial No HAPS-MEC [20] 2025 MINLP opt. Analytic No No No HALO (our prior work) [7] 2026 Flat vector Per-task slot Yes Partial Yes 
+
+AeroGLIDER (ours) — Heterog. GNN Edge-level Yes Yes Yes 
+
+“Action gran.” denotes the level at which control decisions are produced (per-device, per-task slot of a fixed-length vector, pair-level, or edge-level). “Analytic” indicates a scheduler based on optimization rather than on learning. For congestion awareness, Yes denotes the use of per-resource queue depth and backlog, Partial denotes the use of aggregate congestion indicators only, and No denotes the absence of congestion information. AeroGLIDER explicitly incorporates per-resource queue depth and backlog in its graph state (Sec. IV-C). HAPS (cloud server) 1 HAPS, alt. HH          
+
+> FHAPS max
+> UAV 1UAV 2UAV 3UAV 4
+> MUAVs, alt. Hm
+> FUAV max ,PUAV max
+
+I I I I I I I I I I IItask ϕi · · · N IoT devices       
+
+> FIoT max ,PIoT max
+> A2G access ( WIU )backhaul ( WUH )
+> αi(local)
+> βi(edge)
+> γi(cloud)
+
+Fig. 1. Three-tier SAGIN architecture: each task is split (αi+βi+γi=1 ) into a local share, a UAV share sent over the WIU 
+
+access link, and a HAPS share relayed over WUH backhaul. 
+
+with a relational critic, congestion-aware features, and two-timescale hierarchical control for joint offloading and resource allocation in HAPS-UAV-IoT systems, a combination that, to our knowledge, has not been explored before. Table I highlights the main distinction: existing graph meth-ods act at edge or pair level, whereas HALO uses a hierarchical controller with a fixed task-slot interface. AeroGLIDER com-bines heterogeneous graph states, task-resource edge actions, two-timescale control, and per-resource congestion informa-tion. III. S YSTEM MODEL AND PROBLEM FORMULATION 
+
+We consider the three-tier HAPS-assisted edge computing system in Fig. 1: N IoT devices N = {1, . . . , N } on the ground, M UAVs M = {1, . . . , M } as aerial edge servers, and one HAPS as the cloud tier. Each task is served by one UAV, which receives its offloaded data, executes its edge portion, and relays its cloud portion to the HAPS, so a task may be divided among the three tiers. Table II summarizes the notation and gives the equation or section where each symbol is defined. 
+
+A. Deployment and Device Association 
+
+To capture the spatial clustering commonly observed in IoT deployments, the device locations are drawn from a mixture of Kh Gaussian hotspots over the rectangular service area R.The horizontal position xn of device n follows 
+
+xn ∼
+
+> Kh
+
+X
+
+> q=1
+
+πq N  μq , Σq
+
+ , (1) 400 200 0 200 400      
+
+> x(m) 400
+> 200
+> 0200 400
+> y (m)
+> UAV 1cell (29) UAV 2cell (24) UAV 3cell (24) UAV 4cell (23) cell overlap (44)
+> UAV 1
+> UAV 2
+> UAV 3
+> UAV 4
+> Rcov
+
+Fig. 2. Representative Gaussian-hotspot deployment with k-means-positioned UAVs and coverage-based association. 
+
+where μq , Σq , and πq denote the center, spatial spread, and sampling probability of hotspot q, respectively. The UAVs are positioned according to the resulting device distribution rather than at predefined locations: k-means clustering is applied to the IoT coordinates and one UAV is placed above each cluster centroid at altitude Hm, which puts the aerial edge nodes near the regions of highest device density. The HAPS is located above the center of R at altitude HH and serves all UAVs as the common cloud tier. Fig. 2 shows a representative deployment with the device distribution, the UAV locations, and the coverage regions of radius Rcov that define the feasible UAV set of each task. Each UAV covers a horizontal radius 
+
+Rcov , so the feasible UAV set of task i is 
+
+Mi = m ∈ M : d2D  
+
+> i,m
+
+≤ Rcov , (2) where d2D  
+
+> i,m
+
+is the horizontal distance between the source de-vice of task i and UAV m. When several UAVs are feasible for a task, the serving UAV is selected by the auction mechanism adopted from our prior work [7]. The auction is performed once per macro-slot for the batch of newly arrived tasks. For task i, the urgency score and the cost of assigning it to UAV 
+
+m are: 
+
+ui = Di/T max  
+
+> i
+
+, ci,m = Di
+
+ 1 + d2D 
+
+> i,m
+
+/d c
+
+ , (3) where Di is the task input size, T max  
+
+> i
+
+its latency deadline, d2D 
+
+> i,m
+
+the horizontal distance between the source device and UAV 4
+
+TABLE II SUMMARY OF NOTATIONS 
+
+Symbol Description Ref. Symbol Description Ref. 
+
+Sets, indices, and time scales 
+
+N , N set / number of IoT devices Sec. III M, M set / number of UAVs (2) 
+
+Nall set of all tasks over the horizon (26a) L training set of task arrival rates (79), Sec. IV-G 
+
+t, k, τ macro-slot / micro-slot within a macro-slot / global micro-slot index Sec. III-B ∆t, ∆T, K slots micro-slot / macro-slot duration, micro-slots per macro-slot ( ∆T =Kslots ∆t)Sec. III-B 
+
+T episode length (macro-slots) (27) Task 
+
+ϕi task i: (Di, C i, T max  
+
+> i
+
+, τ arr  
+
+> i
+
+) (4) Di, C i input size (bits), compute intensity (4) 
+
+T max  
+
+> i
+
+, τ arr  
+
+> i
+
+latency deadline, arrival micro-slot (4) αi, β i, γ i local / edge / cloud split ( P =1 ) (5) 
+
+ℓ, W ℓi phase ℓ ∈ { a2g,bh,loc,uav,haps }; per-phase workload (6), (9) Sℓi [τ ], τ ℓ, start  
+
+> i
+
+cumulative service / start slot of phase ℓ (7), (10) 
+
+τ ℓ, fin  
+
+> i
+
+phase ℓ completion (global micro-slot) (8) Λ aggregate task arrival rate (Poisson) Sec. III-B, (79) 
+
+si, u i slack feature, urgency level (42), Sec. III-A Mi, d c task i’s feasible UAV set, auction dis-tance scale (2), Sec. III-A Channel 
+
+θi,m elevation angle (IoT i →UAV m) (12) Hm, H H UAV / HAPS altitude Sec. III-A, Tab. III 
+
+di,m , d m, H IoT-UAV / UAV-HAPS distance (13), (15) d2D 
+
+> i,m
+
+, R cov horizontal IoT-UAV distance, UAV cov-erage radius (2) 
+
+PLoS , a, b LoS probability and its model parameters (12) Li,m , L FS mean / free-space path loss (13) 
+
+ηLoS , η NLoS LoS / NLoS excess attenuation (13) hi,m , h m, H A2G / A2A channel gains (14), (15) 
+
+ρ0, α AA , G A2A ref. gain, A2A exponent, A2A antenna gain (15) fc, c carrier frequency, speed of light (13) 
+
+N0, ΓU
+
+> i,m
+
+, ΓH 
+
+> i,m
+
+noise PSD, access / backhaul SINR (17), (22) Ii,m inter-cell interference power (20) Comm. and computation 
+
+WIU , W UH IoT →UAV / UAV →HAPS bandwidth (16), (21) wU 
+
+> i
+
+, w H 
+
+> i
+
+allocated bandwidth fractions (16), (21) 
+
+pIoT  
+
+> i
+
+, p UAV  
+
+> i,m
+
+allocated transmit powers (17), (22) P IoT max , P UAV max maximum transmit power (26f), (26g) 
+
+RUAV  
+
+> i,m
+
+, R HAPS  
+
+> i,m
+
+access / backhaul rate (16), (21) f loc  
+
+> i
+
+, f UAV  
+
+> i
+
+, f HAPS  
+
+> i
+
+allocated CPU frequencies (26h)–(26j) 
+
+F (·)max max. aggregate compute rate per tier Sec. III-B2, (26h) κ CMOS switched-capacitance coeff. (23) Delay and energy 
+
+T total  
+
+> i
+
+task makespan (total latency) (11) Eℓi, tx , E ℓi, comp per-phase tx / compute energy (24), (23) 
+
+Esys total IoT +UAV energy (25) Et, E per-step energy, energy budget (27) 
+
+EIoT max , E UAV max battery capacity (26k), (26l) Decision variables and objective 
+
+A, W, P, F split / bandwidth / power / CPU decision sets (26a) Isucc  
+
+> i
+
+deadline-success indicator (26a) 
+
+m, and dc a distance scale. Larger tasks with tighter deadlines therefore receive higher urgency, while the association cost grows with both task size and distance. The urgency and cost values are independently min-max normalized within each arrival batch, giving eui and eci,m . A feasible UAV bids for task i according to the normalized net utility eui − eci,m after subtracting the task’s current auction price. To balance the load, UAVs that have not reached a task limit for the batch are considered first; if all feasible UAVs have reached the limit, the restriction is lifted so that a task within coverage is never rejected. The UAV with the highest bid wins, and the task price is increased by the winning margin over the second-highest bid plus a small increment, adapted from the classical auction rule [42]. The selected UAV remains fixed for the lifetime of the task. The auction determines only the serving UAV; the split among local, UAV, and HAPS execution, together with the comm. and computation resource allocation, is controlled by the proposed learning framework. 
+
+B. Task Arrival and Queueing Model 
+
+The system operates on two timescales: tasks arrive and are split every macro-slot of duration ∆T , while comm. and computation resources are reallocated every micro-slot of duration ∆t, with ∆T = Kslots ∆t and the global micro-slot index τ = ( t − 1) Kslots + k, k ∈ { 1, . . . , K slots }. Arrivals follow a Poisson process with aggregate rate Λ, and each task is characterized by 
+
+ϕi ≜ (Di, C i, T max 
+
+i , τ arr 
+
+i ) , (4) its input size, CPU cycles per input bit, latency deadline, and arrival micro-slot. Tasks that arrive within a macro-slot are admitted at the next macro-slot boundary, when their deadline clocks start. Source devices are sampled without replacement within each macro-slot, so a device generates at most one new task per macro-slot, while tasks admitted in earlier macro-slots may remain active concurrently in their queues until they complete or their deadlines expire. Each task is then divided among local, UAV, and HAPS execution according to 
+
+αi + βi + γi = 1 , αi, β i, γ i ∈ [0 , 1] , (5) where fractions below the minimum schedulable threshold are set to zero and the remaining fractions are re-normalized so that they still sum to one. The resulting split remains fixed throughout the task lifetime, whereas comm. and computation resources are reallocated every micro-slot. Work that is not finished within a micro-slot stays in the queue of its resource. For resource j, Qj [τ ] is the number of unfinished phases waiting for or using the resource, and Bj [τ ] is their total remaining workload. A completed phase leaves the queue and, if a further phase is required, joins the queue of the next resource. Once admitted, a task stays in the system until all of its active branches complete or its deadline expires; a task is successful only if every nonzero branch finishes within 
+
+T max 
+
+i , otherwise it is dropped at its deadline and all resources 5
+
+assigned to it are released. The success rate is measured over all generated tasks: a task can be lost either through an admission drop (which only the flat baselines incur) or through a deadline miss, and each lost task counts as one failed task. 
+
+1) Service Model: Because bandwidth, power, CPU, and interference change from one micro-slot to the next, service is tracked through accumulated bits or cycles rather than through a delay computed at a constant rate. With the phases 
+
+ℓ ∈ { a2g , bh , loc , uav , haps } (6) (air-to-ground (A2G) transmission, UAV-HAPS backhaul, lo-cal, UAV, and HAPS computing), the cumulative service received by phase ℓ of task i is 
+
+Sℓi [τ ] = 
+
+> τ
+
+X  
+
+> τ′=τℓ, start
+> i
+
+rℓi [τ ′]∆ t, (7) where rℓi [τ ] is the instantaneous transmission rate of a comm. phase or the allocated CPU frequency of a computation phase, and the phase completes at 
+
+τ ℓ, fin  
+
+> i
+
+= min τ : Sℓi [τ ] ≥ W ℓi , (8) with the phase workloads 
+
+W a2g  
+
+> i
+
+= ( βi + γi)Di, W bh  
+
+> i
+
+= γiDi,W loc  
+
+> i
+
+= αiDiCi, W uav  
+
+> i
+
+= βiDiCi, W haps  
+
+> i
+
+= γiDiCi. (9) Local execution and A2G transmission start at admission, UAV computing and the backhaul start after the A2G phase, and HAPS computing after the backhaul (Fig. 1): 
+
+τ ℓ, start  
+
+> i
+
+=
+
+
+
+τ arr  
+
+> i
+
+, ℓ ∈ { loc , a2g },τ a2g ,fin  
+
+> i
+
++ 1 , ℓ ∈ { uav , bh },τ bh ,fin  
+
+> i
+
++ 1 , ℓ = haps .
+
+(10) The three branches proceed in parallel once their dependencies are met, and the task latency is set by the last active branch, 
+
+T total  
+
+> i
+
+=
+
+
+
+max  
+
+> ℓ∈{ loc ,uav ,haps }
+
+τ ℓ, fin  
+
+> i
+
+− τ arr 
+
+> i
+
+
+
+∆t, (11) where a branch with zero workload counts as completed immediately. The task succeeds if T total  
+
+> i
+
+≤ T max  
+
+> i
+
+.
+
+2) Computation Model: Let f loc  
+
+> i
+
+[t, k ], f UAV  
+
+> i
+
+[t, k ], and 
+
+f HAPS  
+
+> i
+
+[t, k ] denote the CPU frequencies allocated to task i
+
+at the three tiers; they are the service rates rloc  
+
+> i
+
+, ruav  
+
+> i
+
+, and 
+
+rhaps  
+
+> i
+
+of the computation phases. In every micro-slot, the total allocation at a device, a UAV, or the HAPS is bounded by its capacity F IoT max , F UAV max , or F HAPS max .
+
+C. Channel Model 
+
+As in [7], we assume the IoT-UAV access link is obstructed by buildings, whereas the UAV-HAPS backhaul is an almost unobstructed air-to-air (A2A) link, so the two are modeled separately. For the access link we use the probabilistic A2G model [43], in which the line-of-sight (LoS) probability de-pends on the elevation angle θi,m = 180  
+
+> π
+
+arcsin( Hm/d i,m ) (in degrees) between device i and UAV m at 3D distance di,m :
+
+PLoS (θi,m ) = 11 + a exp[ −b(θi,m − a)] , (12) where a and b depend on the environment and PNLoS = 1 −
+
+PLoS . The average path loss [44] and the resulting channel gain are 
+
+Li,m = PLoS (LFS + ηLoS ) + PNLoS (LFS + ηNLoS ) , (13) 
+
+hi,m = 10 −Li,m /10 , (14) where LFS = 20 log 10 (4 πf cdi,m /c ) is the free-space path loss at carrier frequency fc, c is the speed of light, and ηLoS and 
+
+ηNLoS are the excess attenuation of the two propagation con-ditions. The gain is fixed by the deployment geometry within an episode, but the access rate still varies from one micro-slot to the next through power, bandwidth, and interference. The UAV-HAPS backhaul is an A2A link dominated by the LoS path, with gain 
+
+hm, H = GA2A ρ0(dm, H/d 0)−αAA , (15) 
+
+where ρ0 = ( c/ 4πf c)2 is the reference gain at d0 = 1 m, αAA 
+
+is the A2A path loss exponent, and GA2A is the combined gain of the directional antennas, which compensates the large free-space attenuation of the link. On the backhaul, the HAPS altitude is much larger than the horizontal separation between a UAV and the HAPS ground projection, so the UAV-HAPS distance dm, H is dominated by the vertical distance and the backhaul channel gains are nearly identical across UAVs for a fixed deployment. 
+
+D. Communication Model 
+
+Following the model in [7], the access and backhaul links use separate bands, so they do not interfere with each other, and bandwidth and transmit power are reallocated every micro-slot. For task i served by UAV m at micro-slot [t, k ], let 
+
+wU 
+
+> i
+
+[t, k ] ∈ [0 , 1] be its fraction of the access bandwidth WIU 
+
+and pIoT  
+
+> i
+
+[t, k ] the transmit power of its source device. The uplink rate [45] is 
+
+RUAV  
+
+> i,m
+
+[t, k ] = wU 
+
+> i
+
+[t, k ]WIU log 2
+
+
+
+1 + Γ U
+
+> i,m
+
+[t, k ]
+
+
+
+, (16) 
+
+with the SINR 
+
+ΓU
+
+> i,m
+
+[t, k ] = pIoT  
+
+> i
+
+[t, k ]hi,m 
+
+N0wU 
+
+> i
+
+[t, k ]WIU + Ii,m [t, k ] , (17) 
+
+where N0 is the noise power spectral density. Tasks associated with the same UAV are separated through FDMA and do not interfere with one another. Across different UAV cells, however, the access spectrum is allocated independently, so sub-bands may overlap. The interference is modeled through the expected overlap between independently placed sub-bands. For an interfering task j associated with UAV v̸ = m, let gj,m 
+
+denote the channel gain from its source device to UAV m,evaluated with the same air-to-ground model as the desired link but at the distance between the interfering device and UAV m. Its received power spectral density at UAV m is 
+
+ψj,m [t, k ] = pIoT  
+
+> j
+
+[t, k ]gj,m 
+
+wU 
+
+> j
+
+[t, k ]WIU 
+
+. (18) Under independent uniform sub-band placement, the expected bandwidth overlap between tasks i and j is E[Boverlap  
+
+> i,j
+
+] = 
+
+wU 
+
+> i
+
+[t, k ] wU 
+
+> j
+
+[t, k ] WIU , so the expected interference contributed by task j is 
+
+Ij→i[t, k ] = ψj,m [t, k ] E[Boverlap  
+
+> i,j
+
+] = wU 
+
+> i
+
+[t, k ] pIoT  
+
+> j
+
+[t, k ]gj,m .
+
+(19) Summing over the active transmissions in all neighboring cells gives the expected inter-cell interference used in the access-link SINR (17), 
+
+Ii,m [t, k ] = wU 
+
+> i
+
+[t, k ] X
+
+> v∈M\{ m}
+
+X 
+
+> j∈N v[t,k ]
+
+pIoT  
+
+> j
+
+[t, k ]gj,m , (20) 6
+
+where Nv [t, k ] is the set of active tasks transmitting to UAV v
+
+at micro-slot [t, k ]. This term is the expected interference seen by the controller, which allocates bandwidth fractions rather than explicit sub-carriers. Tasks forwarded to the HAPS share the backhaul bandwidth WUH without mutual interference, with fractions wH 
+
+> i
+
+[t, k ], P 
+
+> i
+
+wH 
+
+> i
+
+[t, k ] ≤ 1, and the transmit power pUAV  
+
+> i,m
+
+[t, k ] of the serving UAV, which gives 
+
+RHAPS  
+
+> i,m
+
+[t, k ] = wH 
+
+> i
+
+[t, k ]WUH log 2
+
+
+
+1 + Γ H
+
+> i,m
+
+[t, k ]
+
+
+
+, (21) 
+
+ΓH
+
+> i,m
+
+[t, k ] = pUAV  
+
+> i,m
+
+[t, k ]hm, H
+
+N0wH 
+
+> i
+
+[t, k ]WUH 
+
+. (22) 
+
+The rates (16) and (21) are the service rates ra2g  
+
+> i
+
+[τ ] and rbh  
+
+> i
+
+[τ ]
+
+in (7). 
+
+E. Energy Consumption Model 
+
+We account for the comm. and computation energy of the battery-powered IoT devices and UAVs, accumulated only while a phase is active. With the dynamic voltage and fre-quency scaling model [46], [47], in which the CPU power grows with f 3, the computation and transmission energy of phase ℓ of task i are 
+
+Eℓi, comp = X  
+
+> τ∈T ℓi
+
+κ  f ℓi [τ ]3 ∆t, ℓ ∈ { loc , uav , haps },
+
+(23) 
+
+Eℓi, tx = X  
+
+> τ∈T ℓi
+
+pℓi [τ ]∆ t, ℓ ∈ { a2g , bh }, (24) where κ is the effective switched capacitance, T ℓi is the set of micro-slots in which the phase is active, pa2g  
+
+> i
+
+= pIoT  
+
+> i
+
+, pbh  
+
+> i
+
+=
+
+pUAV  
+
+> i,m
+
+, and the transmit power is zero whenever no bandwidth is assigned to the link. The solar-powered HAPS [1], [2] is excluded from the energy objective, as are UAV propulsion and hovering, which do not depend on the offloading decisions; cloud offloading still costs UAV energy over the backhaul. The system energy is therefore 
+
+Esys = X
+
+> i∈N all
+
+
+
+Eloc  
+
+> i, comp
+
++ Ea2g  
+
+> i, tx
+
++ Euav  
+
+> i, comp
+
++ Ebh 
+
+> i, tx
+
+
+
+. (25) 
+
+F. Problem Formulation 
+
+We jointly optimize the task split and the allocation of comm. and computation resources to maximize the fraction of generated tasks completed within their deadlines. Let Nall 
+
+denote the set of tasks generated over the considered horizon. The decision variables are grouped as A = {αi, β i, γ i},
+
+W = {wU 
+
+> i
+
+[t, k ], w H 
+
+> i
+
+[t, k ]}, P = {pIoT  
+
+> i
+
+[t, k ], p UAV  
+
+> i,m
+
+[t, k ]},
+
+F = {f loc  
+
+> i
+
+[t, k ], f UAV  
+
+> i
+
+[t, k ], f HAPS  
+
+> i
+
+[t, k ]}. At each micro-slot 
+
+[t, k ], the active sets contain only task phases that have not completed and whose deadlines have not expired. We denote by N tx  
+
+> m
+
+[t, k ] the tasks transmitting to UAV m, by N tx H [t, k ]
+
+the tasks using the shared UAV-HAPS backhaul, and by 
+
+N comp  
+
+> n
+
+[t, k ], N comp  
+
+> m
+
+[t, k ], and N comp H [t, k ] the tasks computing at IoT device n, UAV m, and the HAPS, respectively. A task is removed from the corresponding sets when it completes or its deadline expires. Let Isucc  
+
+> i
+
+= 1 if all active branches of task i complete within T max  
+
+> i
+
+, and Isucc  
+
+> i
+
+= 0 otherwise. The joint optimization problem is formulated as: 
+
+max  
+
+> A,W,P,F
+
+E
+
+"
+
+1
+
+|N all |
+
+X
+
+> i∈N all
+
+Isucc 
+
+> i
+
+#
+
+(26a) 
+
+s.t. αi + βi + γi = 1 , ∀i ∈ N all , (26b) 
+
+αi, β i, γ i ∈ [0 , 1] , ∀i ∈ N all , (26c) 
+
+X  
+
+> i∈N tx
+> m[t,k ]
+
+wU 
+
+> i
+
+[t, k ] ≤ 1, ∀m, t, k, (26d) 
+
+X  
+
+> i∈N tx H[t,k ]
+
+wH 
+
+> i
+
+[t, k ] ≤ 1, ∀t, k, (26e) 
+
+X  
+
+> i∈N tx
+> n[t,k ]
+
+pIoT  
+
+> i
+
+[t, k ] ≤ P IoT max , ∀n, t, k, (26f) 
+
+X 
+
+> i∈N tx
+> m, H[t,k ]
+
+pUAV  
+
+> i,m
+
+[t, k ] ≤ P UAV max , ∀m, t, k, (26g) 
+
+X  
+
+> i∈N comp
+> n[t,k ]
+
+f loc  
+
+> i
+
+[t, k ] ≤ F IoT max , ∀n, t, k, (26h) 
+
+X  
+
+> i∈N comp
+> m[t,k ]
+
+f UAV  
+
+> i
+
+[t, k ] ≤ F UAV max , ∀m, t, k, (26i) 
+
+X  
+
+> i∈N comp H[t,k ]
+
+f HAPS  
+
+> i
+
+[t, k ] ≤ F HAPS max , ∀t, k, (26j) 
+
+X
+
+> i∈ΩIoT
+> n
+
+
+
+Eloc  
+
+> i, comp
+
++ Ea2g 
+
+> i, tx
+
+
+
+≤ EIoT max , ∀n, (26k) 
+
+X
+
+> i∈ΩUAV
+> m
+
+ Euav  
+
+> i, comp
+
++ Ebh 
+
+> i, tx
+
+ ≤ EUAV max , ∀m, (26l) 
+
+wU 
+
+> i
+
+, w H 
+
+> i
+
+, p IoT  
+
+> i
+
+, p UAV  
+
+> i,m
+
+, f loc  
+
+> i
+
+, f UAV  
+
+> i
+
+, f HAPS  
+
+> i
+
+≥ 0.
+
+(26m) Here, ΩIoT  
+
+> n
+
+contains the tasks generated by device n and 
+
+ΩUAV  
+
+> m
+
+the tasks associated with UAV m. Constraints (26b)-(26c) keep the whole workload of each task across the local, UAV, and HAPS branches. Constraints (26d)-(26e) bound the access and backhaul bandwidth, (26f)-(26g) the instantaneous transmit power of the IoT devices and UAVs, and (26h)-(26j) the total CPU allocation at each computing node. Finally, (26k)-(26l) bound the battery energy that the IoT devices and UAVs may spend. The power and energy constraints play different roles: the power constraints limit what a node may transmit at any instant, whereas the energy constraints limit what its battery may spend over the whole horizon. An online controller, however, does not know the future task arrivals, queue states, or energy demands when it makes the current decision, so the battery constraints cannot be enforced directly. We instead use an average energy constraint as a tractable online approxima-tion. Let Et denote the total comm. and computation energy consumed by the IoT and UAV tiers during macro-slot t. The online controller is subject to 
+
+1
+
+T
+
+> T
+
+X
+
+> t=1
+
+E[Et] ≤ E, (27) 
+
+where E is the allowed average energy consumption per macro-slot. This constraint does not reproduce the battery limits exactly, but it can be enforced online, it controls the energy spent over the long run, and it enters the constrained learning framework of the next section. Problem (26) is a non-convex mixed-integer nonlinear pro-gram (MINLP). The discrete part comes from the success indicator Isucc  
+
+> i
+
+and the slotted completion times, while the continuous split and allocation variables are coupled nonlin-7
+
+early through the SINR and rate expressions. The underlying offloading problem is combinatorial and NP-hard even un-der simplified resource settings [9], [48]. Moreover, random arrivals, completions, and deadline expiration keep changing the active task and resource sets, so a static optimization is unsuitable for online control. These challenges motivate the hierarchical graph DRL framework of Sec. IV. IV. P ROPOSED FRAMEWORK : A ERO GLIDER To solve the stochastic two-timescale problem of Sec. III-F, we propose AeroGLIDER, a hierarchical DRL framework that acts on graphs. “Aero” refers to the aerial computing tiers formed by the UAVs and the HAPS. 
+
+A. Framework Overview 
+
+AeroGLIDER models the online control problem as atwo-timescale constrained Markov decision process (CMDP), summarized in Fig. 3. The manager acts once per macro-slot and sets the split (αi, β i, γ i) of each newly admitted task. The worker acts once per micro-slot and allocates the comm. and computation resources that the active task phases need. Each decision is taken on a heterogeneous graph. The manager graph Gm 
+
+> t
+
+connects the newly admitted tasks to the aerial resources that matter for their split. The worker graph Gw
+
+> τ
+
+connects the active transmission and computation phases to the resources they compete for, and carries the residual workload, deadline slack, queue depth, and backlog. Two heterogeneous message-passing layers with attention encode these graphs. A head per task produces the three-way split, and a head per edge produces the bandwidth, transmit power, and CPU allocations of the active task-resource pairs. Fig. 4 contrasts this graph interface with the flat baselines, whose state and action vectors have a fixed size. Each agent has its own critic on the graph, the energy constraint enters the manager reward through Lagrangian relaxation, and both policies are trained with hierarchical PPO. The following subsections detail each component. 
+
+B. Two-Timescale Constrained MDP 
+
+We formalize AeroGLIDER as two coupled decision pro-cesses operating at different timescales. Let Gm 
+
+> t
+
+∈ S m and 
+
+Gw 
+
+> τ
+
+∈ S w denote the manager and worker states, respectively. The manager policy operates once per macro-slot as 
+
+πm 
+
+> θm
+
+(am 
+
+> t
+
+| G m 
+
+> t
+
+) , (28) where am 
+
+> t
+
+contains the partitions (αi, β i, γ i) of all tasks admitted at macro-slot t. The worker policy operates at every micro-slot as 
+
+πw 
+
+> θw
+
+(aw 
+
+> τ
+
+| G w 
+
+> τ
+
+) , (29) where aw 
+
+> τ
+
+contains the bandwidth, transmit power, and CPU decisions for the active task-resource pairs. A manager action fixes the splits whose workloads are then served by the next Kslots worker decisions, and each worker action updates the residual workloads, queue states, energy, and task status that form the next states. Because the graph states carry everything about past actions that matters for the next decision, both policies are memoryless and conditioned only on the current graph. 
+
+1) Task and Energy Reward: Let St denote the number of tasks completed within their deadlines during macro-slot t, Ft
+
+the number of tasks dropped upon deadline expiration, and At
+
+the number of active tasks. The task reward is:       
+
+> rtask
+> t=2St−Ft
+> max(1 , A t),(30)
+
+which encourages timely task completion while penalizing deadline violations. The average energy constraint of Sec. III-F is handled by Lagrangian relaxation, as in constrained RL [49]. The manager reward is         
+
+> rm
+> t=rtask
+> t−λt
+>  Et−E,(31)
+
+where Et is the total IoT and UAV energy consumed during macro-slot t, E is the energy budget, and λt ≥ 0 is the Lagrange multiplier. The multiplier is updated by projected dual ascent, 
+
+λt+1 = λt + ηλ
+
+ Et − E λmax  
+
+> 0
+
+, (32) where ηλ is the dual step size and [·]λmax  
+
+> 0
+
+denotes projection onto [0 , λ max ]. Over an episode of T macro-slots, the coupled policies seek to maximize the expected discounted return 
+
+J = Eπm,π w
+
+" TX
+
+> t=1
+
+γ t−1m rm
+
+> t
+
+#
+
+, (33) where γm is the macro-slot discount factor. 
+
+C. Heterogeneous Graph Construction 
+
+Both graphs are rebuilt as tasks arrive, progress, complete, or expire. Since the node features have different physical units, each continuous feature z is scaled as 
+
+¯z = z/ρ z , (34) where ρz > 0 is a fixed reference scale (a system constant, not a statistic of the training data) that keeps the continuous inputs of order one; bounded ratios and binary indicators are used as they are. The reference scales are listed in Table IV. 
+
+1) Manager Graph: At macro-slot t, let B(t) denote the set of newly admitted tasks. The manager graph is defined as 
+
+Gm 
+
+> t
+
+= ( Vm 
+
+> t
+
+, Em 
+
+> t
+
+), with node set 
+
+Vm 
+
+> t
+
+= {task i}i∈B (t) ∪ { uav m}Mm=1 ∪ { haps }. (35) Each task node is connected to its serving UAV and to the HAPS, so that its embedding can take in the state of the aerial resources that matter for its split. Local execution needs no separate resource node because its feasibility is part of the task features. The feature vector of task i is 
+
+xtask  
+
+> i
+
+= ¯bi, ¯di, ¯ui, c i
+
+ , (36) where ¯bi, ¯di, and ¯ui are the scaled task size, horizontal IoT-UAV distance, and urgency, respectively, according to (34). The local feasibility feature is 
+
+ci = min 
+
+
+
+1, T max  
+
+> i
+
+F IoT max 
+
+DiCi
+
+
+
+, (37) the largest fraction of task i that its local processor could complete within the deadline at full CPU rate. The UAV and HAPS features summarize their current comm. and computation backlogs: 
+
+xuav  
+
+> m
+
+=  ¯Btx  
+
+> m
+
+, ¯Bcomp 
+
+> m
+
+ , (38) 
+
+xhaps =  ¯Btx H , ¯Bcomp H
+
+ . (39) 8Manager ( ∆T )Worker ( ∆t)
+
+ä
+
+> Manager graph
+> task / UAV / HAPS
+
+j
+
+> Attentional MP
+> stacked HeteroConv
+
+ 
+
+> Edge softmax
+> over {loc, uav, haps }
+
+Ñ
+
+> Task split
+> (αi, β i, γ i)
+
+Z
+
+> Worker graph
+> task / tx / comp
+
+j
+
+> Attentional MP
+> stacked HeteroConv
+
+  
+
+> Per-edge heads
+> BW / power σ/ CPU
+> Allocations
+> per (task, resource)
+
+I
+
+> HAPS–UAV–IoT
+> environment
+
+8
+
+> Worker critic
+> active-set pooling
+
+8
+
+> Manager critic
+> type-level pooling
+
+M  
+
+> Edge-aligned PPO
+> + credit + Lagrangian λ
+> enqueue
+> Kslots slots state state per-slot values update update
+
+Fig. 3. AeroGLIDER overview: two heterogeneous graphs, message passing with attention, actor heads on the graph edges, and a relational critic whose advantage is shared by the edge actions in the PPO update. vs.      
+
+> Flat-vector MLP PPO / DDPG / SAC / MLP-HPPO MLP
+> pfixed vector; pad / truncate to Nmax
+> Edge-level graph AeroGLIDER (ours) Shared MP
+> ✓variable nodes / edges; per-edge heads
+
+Fig. 4. Flat vector versus graph: left, the flat baselines map a state vector of fixed length to an action vector of fixed width; right, the AeroGLIDER graph grows with the instance. 
+
+2) Worker Graph: At micro-slot τ , the worker constructs a heterogeneous graph Gw 
+
+> τ
+
+= ( Vw 
+
+> τ
+
+, Ew 
+
+> τ
+
+) of the current allocation state. Its node set is 
+
+Vw 
+
+> τ
+
+= Vtask  
+
+> τ
+
+∪ { tx j }M +1  
+
+> j=1
+
+∪ { comp j }N +M +1  
+
+> j=1
+
+. (40) Here, Vtask  
+
+> τ
+
+contains the pending tasks. The M + 1 transmis-sion nodes represent the UAV access resources and the HAPS backhaul resource, while the N + M + 1 computation nodes represent the N IoT processors, M UAV edge servers, and the HAPS. Each pending task is connected to the resource required by its current operation. A task awaiting transmission is connected to the corresponding transmission resource through a wait-tx 
+
+relation, whereas a task awaiting computation is connected to its processor through a wait-comp relation. The serving UAV is fixed by the association of Sec. III-A, so the tasks connected to a resource are exactly those contending for it, and these task-resource edges carry the worker’s allocation decisions. The feature vector of a task node is 
+
+xtask  
+
+> i
+
+=  ¯Li, s i, Itx 
+
+> i
+
+ , (41) where ¯Li is the scaled residual workload of the task’s current operation (bits or cycles, each with its own reference scale), 
+
+Itx  
+
+> i
+
+∈ { 0, 1} indicates a transmission ( 1) or computation ( 0)operation, and the slack ratio is 
+
+si = max(0 , T max  
+
+> i
+
+− (τ − τ arr  
+
+> i
+
+)∆ t)
+
+T max 
+
+> i
+
+, si ∈ [0 , 1] , (42) where τ arr  
+
+> i
+
+is the admission micro-slot; si falls to zero as the deadline approaches, and a task leaves the graph once it completes or expires. The transmission and computation resource features are 
+
+xtx  
+
+> j
+
+=
+
+h
+
+Iuav  
+
+> j
+
+, Ihaps  
+
+> j
+
+, ¯Btx  
+
+> j
+
+, ¯Qtx 
+
+> j
+
+i
+
+, (43) 
+
+xcomp  
+
+> j
+
+=
+
+h
+
+Iiot  
+
+> j
+
+, Iuav  
+
+> j
+
+, Ihaps  
+
+> j
+
+, ¯Bcomp  
+
+> j
+
+, ¯Qcomp 
+
+> j
+
+i
+
+. (44) where the binary indicators give the tier of the resource, ¯B(·)
+
+> j
+
+is its scaled total remaining workload (backlog), and ¯Q(·)
+
+> j
+
+the scaled number of pending tasks competing for it (queue depth). Together they distinguish a resource serving a few large workloads from one shared by many small tasks; they are the explicit congestion signal of the worker. 
+
+D. Heterogeneous Message Passing 
+
+The manager and worker graphs contain different node and relation types. AeroGLIDER therefore uses two stacked heterogeneous message-passing layers, with a separate multi-head GATv2 operator for each relation type. At each layer, a node first aggregates information from its connected neighbors and then combines this message with its current representation. For node i, the aggregated message at layer ℓ is 
+
+m(ℓ) 
+
+> i
+
+= X 
+
+> j∈N (i)
+
+α(ℓ) 
+
+> ij
+
+Wh (ℓ) 
+
+> j
+
+, (45) where N (i) is the set of neighbors of node i, h(ℓ) 
+
+> j
+
+the embedding of neighbor j, and α(ℓ) 
+
+> ij
+
+its weight. Each relation type has its own transformation and attention parameters. The node representation is then updated as 
+
+h(ℓ+1)  
+
+> i
+
+= ReLU 
+
+
+
+LN 
+
+
+
+m(ℓ) 
+
+> i
+
++ h(ℓ)
+
+> i
+
+ 
+
+, (46) where the residual connection preserves the previous node representation and LayerNorm stabilizes the feature scale. 9
+
+Two layers suffice for a task to see the other tasks sharing its resource: the first layer lets a resource node summarize its competing tasks, and the second passes this summary back to the tasks. 
+
+a) Aggregation with Attention: Mean aggregation, as in GraphSAGE [36], weights all neighbors equally even when their workloads and deadlines differ. AeroGLIDER instead uses GATv2 [50], which learns an attention score for each connected pair from their current states: 
+
+e(ℓ) 
+
+> ij
+
+= a⊤LeakyReLU 
+
+
+
+W
+
+h
+
+h(ℓ) 
+
+> i
+
+∥h(ℓ)
+
+> j
+
+i 
+
+, (47) followed by 
+
+α(ℓ) 
+
+> ij
+
+= exp( e(ℓ) 
+
+> ij
+
+)
+
+P  
+
+> j′∈N (i)
+
+exp( e(ℓ) 
+
+> ij ′
+
+) . (48) Tasks competing for the same resource thus influence its rep-resentation according to their current workload and deadline state. 
+
+E. Actor Heads on Tasks and Edges 
+
+Separate manager and worker heads, shared across tasks and edges, convert the embeddings into actions. 
+
+1) Manager Head for the Task Split: For each newly admit-ted task i, the manager combines the encoded representations of the task, its serving UAV j(i), and the HAPS: 
+
+ℓm 
+
+> i
+
+= f m
+
+> θ
+
+h 
+
+htask  
+
+> i
+
+∥huav 
+
+> j(i)
+
+∥hhaps i 
+
+∈ R3, (49) where f m 
+
+> θ
+
+(·) is the shared manager head and ∥ denotes concatenation, and a softmax gives the split 
+
+[αi, β i, γ i] = softmax ( ℓm 
+
+> i
+
+) , (50) so that αi + βi + γi = 1 .
+
+2) Worker Transmission Head: At each micro-slot, the worker acts on the active edges between tasks and transmission resources. For each (i, j ) ∈ Etx  
+
+> τ
+
+, the embeddings of the task and of the transmission resource are combined into a bandwidth logit and a power logit: 
+
+ℓBW  
+
+> ij
+
+, ℓ Pij 
+
+ = f tx 
+
+> θ
+
+  htask  
+
+> i
+
+∥htx 
+
+> j
+
+ , (51) where f tx  
+
+> θ
+
+(·) is shared across all active transmission edges. For each transmission resource j, a softmax over the tasks competing for it turns the bandwidth logits into shares: 
+
+aBW  
+
+> ij
+
+= exp  ℓBW 
+
+> ij
+
+P  
+
+> i′∈N (j)
+
+exp 
+
+
+
+ℓBW 
+
+> i′j
+
+ , (52) so the shares of each resource sum to one. Transmit power is generated differently: each transmission edge produces its own normalized power request 
+
+aPij = σ ℓPij 
+
+ , aPij ∈ (0 , 1) , (53) which is scaled by the maximum power of transmitter j:
+
+˜pij = P max  
+
+> j
+
+aPij . (54) Since the requests are generated independently, their sum can exceed P max  
+
+> j
+
+, so the environment projects the requested vector 
+
+˜pj onto the feasible set 
+
+Pj =
+
+pj : pij ≥ 0, X 
+
+> i∈N (j)
+
+pij ≤ P max 
+
+> j
+
+ , (55) as 
+
+pj = Π Pj (˜ pj ) , (56) where ΠPj (·) denotes the projection. 
+
+3) Worker Computation Head: For each active edge 
+
+(i, k ) ∈ E comp  
+
+> τ
+
+between a task and a processor, the worker combines the two embeddings into a CPU logit: 
+
+ℓCPU  
+
+> ik
+
+= f comp 
+
+> θ
+
+  htask  
+
+> i
+
+∥hcomp 
+
+> k
+
+ , (57) where f comp  
+
+> θ
+
+(·) is shared across all active computation edges. For each processor k, a softmax over the tasks competing for it turns the CPU logits into shares: 
+
+aCPU  
+
+> ik
+
+= exp  ℓCPU 
+
+> ik
+
+P  
+
+> i′∈N (k)
+
+exp  ℓCPU 
+
+> i′k
+
+ , (58) so the CPU shares of each processor sum to one. 
+
+F. Critics on the Graphs 
+
+Each agent has its own critic, which maps its graph state to one scalar value per decision (per macro-slot for the manager, per micro-slot for the worker). 
+
+1) Manager Critic: Since the number of task nodes varies, the manager critic first averages the task embeddings, 
+
+¯htask  
+
+> t
+
+= 1
+
+|V task  
+
+> t
+
+|
+
+X
+
+> i∈V task
+> t
+
+htask  
+
+> i
+
+, (59) and the UAV embeddings, 
+
+¯huav  
+
+> t
+
+= 1
+
+M
+
+> M
+
+X
+
+> m=1
+
+huav  
+
+> m
+
+. (60) and estimates the macro-slot value as 
+
+V m 
+
+> ψ
+
+(Gm 
+
+> t
+
+) = MLP m
+
+> ψ
+
+  ¯htask  
+
+> t
+
+∥¯huav  
+
+> t
+
+∥hhaps  . (61) 
+
+2) Worker Relational Critic: The worker graph always contains all N + 2 M + 2 resource nodes, most of them idle IoT processors, so a plain mean over resource nodes would be dominated by idle nodes and hide the few congested ones. The worker critic therefore pools only the active resources. For resource type r ∈ { tx , comp }, let 
+
+Ar (τ ) = {j : Nτ (j)̸ = ∅} (62) denote the set of resources of type r that are connected to at least one pending task. Their embeddings are summarized as 
+
+¯hrτ = 1
+
+|A r (τ )|
+
+X  
+
+> j∈A r(τ)
+
+hrj , r ∈ { tx , comp }. (63) with a fallback to the mean over all nodes of that type if Ar (τ )
+
+is empty. The task embeddings are pooled as 
+
+¯htask  
+
+> τ
+
+= 1
+
+|V task  
+
+> τ
+
+|
+
+X
+
+> i∈V task
+> τ
+
+htask  
+
+> i
+
+. (64) The worker critic then estimates 
+
+V w 
+
+> ϕ
+
+(Gw 
+
+> τ
+
+) = MLP w
+
+> ϕ
+
+  ¯htask  
+
+> τ
+
+∥¯htx  
+
+> τ
+
+∥¯hcomp 
+
+> τ
+
+ . (65) The manager needs no such filter because its resource set contains only the UAVs and the HAPS; an empty task set is represented by a zero embedding so that graph batches stay aligned during training. 
+
+G. Hierarchical PPO Training 
+
+The manager and worker are trained jointly and on-policy with proximal policy optimization (PPO), each on its own timescale (one transition per macro-slot and per micro-slot, respectively) and with its own critic. 10 
+
+1) Advantage Estimation: For each agent x ∈ {m, w},generalized advantage estimation (GAE) is computed from its rewards and critic values. The temporal difference (TD) error is 
+
+δxξ = rxξ + γxV x Gxξ+1 
+
+ − V x Gxξ
+
+ , (66) and the corresponding advantage is 
+
+Axξ = 
+
+> Lξ−1
+
+X
+
+> l=0
+
+(γxλGAE )l δxξ+l, (67) where ξ denotes the decision index at the corresponding timescale, γx is the discount factor, λGAE is the GAE pa-rameter, and Lξ denotes the remaining rollout length. Since the worker produces several edge actions in one micro-slot, all actions generated from the same worker graph share the advantage of that slot: 
+
+Aw(i,j ),τ = Aw 
+
+> τ
+
+, (i, j ) ∈ E w 
+
+> τ
+
+. (68) so the worker critic works per micro-slot, while each edge action keeps its own likelihood ratio in the PPO update. 
+
+2) Reward Assignment from Manager to Worker: The man-ager reward rm 
+
+> t
+
+arrives once per macro-slot, while the worker makes Kslots decisions in that interval. To give the worker a training signal for every micro-slot, the manager reward is distributed in proportion to the useful work completed in each micro-slot: 
+
+rw 
+
+> t,τ
+
+= rm
+
+> t
+
+ωτ
+
+P  
+
+> τ′∈K t
+
+ωτ ′ + ε , (69) where Kt denotes the micro-slots contained in macro-slot t,and ε > 0 avoids division by zero. The completed work is measured as 
+
+ωτ = X
+
+> i∈B τ
+
+ ∆bi[τ ]10 6 + ∆ci[τ ]10 9
+
+
+
+, (70) where ∆bi[τ ] and ∆ci[τ ] are the bits transmitted and cycles processed during micro-slot τ . Equation (69) only distributes credit over time: since rm 
+
+> t
+
+already contains the success and energy terms, the worker inherits the same objective without a separate reward. 
+
+3) PPO Updates: For either agent, let πθ denote the current policy and πθold the policy used to collect the trajectory. The probability ratio for an action a is 
+
+rθ = πθ (a | G )
+
+πθold (a | G ) . (71) The clipped PPO loss is 
+
+LPPO = −E [min ( rθ A, clip ( rθ , 1 − ϵPPO , 1 + ϵPPO ) A)] ,
+
+(72) where A is the advantage at the corresponding timescale. For the worker, the ratio is evaluated for each active edge action and the loss is averaged over the active edges, so a micro-slot with more edges does not produce a larger loss. Because each policy changes the state distribution seen by the other, clipping and early stopping at a target Kullback–Leibler (KL) divergence limit the change per update. 
+
+4) Additional Training Terms for the Manager: All tasks admitted in the same macro-slot share the same advantage, although their splits may lead to different outcomes. The manager update therefore adds a credit term per task: once the outcomes are known, each task receives an adjustment relative 
+
+Algorithm 1 AeroGLIDER Training Episode 
+
+Require: Manager parameters θm, worker parameters θw, episode horizon T , energy budget E, dual step ηλ, dual cap λmax , and current dual variable λ. 
+
+> 1:
+
+Reset the environment and rollout buffers.  
+
+> 2:
+
+for t = 1 , . . . , T do  
+
+> 3:
+
+Admit new tasks and construct Gm 
+
+> t
+
+. 
+
+> 4:
+
+Generate (αi, β i, γ i) for each newly admitted task using the manager policy.  
+
+> 5:
+
+Assign the resulting workloads to the local, UAV, and HAPS processing paths.  
+
+> 6:
+
+for each τ ∈ K t do  
+
+> 7:
+
+Remove completed and deadline-expired tasks from the active sets.  
+
+> 8:
+
+Construct worker graph Gw 
+
+> τ
+
+. 
+
+> 9:
+
+Generate bandwidth, power, and CPU actions using the worker policy.  
+
+> 10:
+
+Enforce the bandwidth and CPU constraints through the softmax of each resource, and the transmit power con-straints through the projection.  
+
+> 11:
+
+Apply the resource allocations and update workloads, queues, energy consumption, and task states.  
+
+> 12:
+
+Record the completed work ωτ and worker transition.  
+
+> 13:
+
+end for  
+
+> 14:
+
+Compute rtask  
+
+> t
+
+and aggregate macro-slot energy Et. 
+
+> 15:
+
+Form the manager reward: rm 
+
+> t
+
+= rtask  
+
+> t
+
+− λ(Et − E) 
+
+> 16:
+
+Assign rm 
+
+> t
+
+to the worker micro-slots using (69).  
+
+> 17:
+
+Store the manager transition  
+
+> 18:
+
+Update the dual variable: λ ← λ + ηλ(Et − E)λmax  
+
+> 0
+> 19:
+
+end for  
+
+> 20:
+
+Compute manager GAE over the T macro-slot transitions.  
+
+> 21:
+
+Compute worker GAE over the Kslots T micro-slot transitions.  
+
+> 22:
+
+Associate each worker advantage with the active task-resource actions of its micro-slot.  
+
+> 23:
+
+Update the manager actor and critic using clipped PPO, early stopping at the target KL, and the additional manager terms.  
+
+> 24:
+
+Update the worker actor and critic using clipped PPO and early stopping at the target KL. 
+
+to the mean outcome of its admission group, centered to zero mean so that the common reward is unchanged. A second term, also used only in training, relies on the local feasibility feature ci of (37). For tasks whose local execution is clearly infeasible or clearly feasible, the deterministic local share is pulled toward the corresponding feasibility level: 
+
+Lcap ,i =  αdet  
+
+> i
+
+− min( ci, 0.85) 2 , (73) which is applied only when 
+
+ci ≤ 0.4 or ci ≥ 0.95 . (74) The intermediate range is left to RL. Both terms are used only during training. Algorithm 1 summarizes one training episode; the numerical hyperparameters are reported in Sec. V-A. 
+
+5) Curriculum, Horizon Matching, and Selection:  
+
+> •
+
+Curriculum over arrival rates. Episodes are split 
+
+10% /10% /80% into three phases that widen the sam-pled set of arrival rates L(e): Phase 1 trains on the lightest arrival rate only ( L(e)= {240 }), Phase 2 on the two lightest ( {240 , 300 }), and Phase 3 on the full set 
+
+L = {240 , 300 , . . . , 600 } tasks/min (Sec. V-A); each episode draws Λ uniformly from L(e). The easy phases are kept short so that 80% of the training budget is spent on the full mix, which gives the most exposure to the highest arrival rates ( 540 –600 tasks/min). 11  
+
+> •
+
+Horizon matching. Training episodes span the same horizon T as the evaluation simulator.  
+
+> •
+
+Checkpoint tracking and selection. During training, the success rate averaged over the last 25 episodes is tracked, and a checkpoint is saved whenever it reaches a new best (its history is reset when Phase 3 starts, so a policy specialized to light traffic is never locked in). Because this rolling success rate is measured with sampled ac-tions and can disagree with deterministic deployment, the deployed parameters θ⋆ are then chosen among the rolling best, snapshots at fixed episodes, and the final checkpoint by deterministic evaluation on the validation seeds (Sec. V-A). 
+
+H. Computational Complexity 
+
+The computational cost of AeroGLIDER is mainly deter-mined by the heterogeneous message-passing layers and the actor heads. Let dh denote the hidden embedding dimension, 
+
+L the number of message-passing layers, and H the number of attention heads. For a graph G = ( V, E), one forward pass through the GATv2 encoder has complexity 
+
+O  L  |V| d2 
+
+> h
+
++ H|E| dh
+
+ , (75) where the first term is the transformation of the node features and the second the attention over the edges. Since L, H, and 
+
+dh are fixed, the inference cost grows linearly with the number of nodes and edges. For the manager graph, let nm 
+
+> t
+
+= |B (t)| denote the number of newly admitted tasks. Its node count is 
+
+|V m 
+
+> t
+
+| = nm 
+
+> t
+
++ M + 1 . (76) so the manager cost grows linearly with the number of admitted tasks. For the worker graph, let nw 
+
+> τ
+
+= |V task  
+
+> τ
+
+| denote the number of pending tasks. Its node count is 
+
+|V w 
+
+> τ
+
+| = nw 
+
+> τ
+
++ ( M + 1) + ( N + M + 1) . (77) and |E w 
+
+> τ
+
+| grows linearly with nw 
+
+> τ
+
+(the reverse relation only changes the constant). The actor heads are evaluated once per admitted task or active edge and the critics pool node embeddings, so with fixed network dimensions the overall inference complexity is 
+
+O (|V| + |E| ) (78) with respect to the instantaneous graph size. Since the param-eters are shared across tasks and edges, a heavier workload increases the number of actor evaluations but not the number of learned parameters. Graph construction and the power projection add an overhead per step that also grows with the active graph; the measurements of Sec. V-F include them. V. S IMULATION RESULTS AND PERFORMANCE 
+
+EVALUATION 
+
+The experiments examine the success rate under increasing task arrival rate, the contribution of the main components, zero-shot generalization, and the inference cost at deployment against DRL baselines and a receding horizon linear program-ming (RH-LP) reference. 
+
+A. Simulation and Training Setup 1) Network and Task Configuration: We evaluate AeroGLIDER in the HAPS-UAV-IoT system of Sec. III, with 
+
+N = 100 IoT devices, M = 4 UAVs, and one HAPS, i.e., one cluster of four UAV cells served by one HAPS, the scale of the HALO evaluation [7]. Five placement configurations are used. In each, the devices follow four Gaussian traffic hotspots over an area of about 0.7 × 0.7 km, the truncated Gaussian hotspot model commonly used for clustered ground users [51], and each UAV is placed above a k-means centroid of the device locations, a standard placement rule driven by demand [52]. Across the five configurations, 14 –54 % of the devices lie in the overlap of two coverage disks, so the association auction has a real choice. The UAV altitude of 
+
+100 m stays below the 120 m ceiling for small unmanned aircraft [53], the coverage radius of 220 m keeps the elevation angle at the cell edge at 24 ◦, where the urban LoS probability of (12) is still above one half [43], and the HAPS is 20 km above the center of the area, the nominal stratospheric operating altitude [1], [54]. The serving UAV of each task is chosen by the auction of Sec. III-A. Tasks arrive according to a Poisson process with aggregate arrival rate Λ (Sec. III-B), which we express in tasks per minute. The training range is 
+
+Λ ∈ { 240 , 300 , 360 , 420 , 480 , 540 , 600 } tasks/min , (79) which corresponds to 4–10 tasks/s on average. Each task belongs to a small, medium, or large class with probabilities 
+
+0.6, 0.3, and 0.1; the size and deadline ranges of each class are given in Table III. The micro-slot duration is ∆t = 50 ms, with Kslots = 20 micro-slots per 1-s macro-slot; all remaining system and task parameters are listed in Table III. 
+
+2) Basis of the Simulation Settings: The physical-layer parameters in Table III follow commonly used 3GPP NTN and aerial-link settings, including the 2 GHz carrier, 23 dBm IoT transmit power, A2G propagation parameters, and UAV-HAPS link configuration. The computation capacities are selected to represent progressively stronger local, UAV-edge, and HAPS tiers, while the task-size and deadline ranges span workloads for which different execution tiers are beneficial. The 50 -ms micro-slot accommodates the measured worker inference latency in Sec. V-F, and the 1-s macro-slot matches the task-arrival timescale. The training range Λ = 240 -600 
+
+tasks/min spans moderate to strongly oversubscribed operating conditions; higher arrival rates are reserved for the zero-shot tests of Sec. V-E. 
+
+3) Training Configuration: AeroGLIDER is implemented in PyTorch [59] using PyTorch Geometric [60], and consists of a hidden dimension of 128 , two heterogeneous GATv2 message-passing layers, and four attention heads. The manager and worker are trained with PPO using the hyperparameters in Table IV. Standard PPO parameters follow established set-tings [11], [61], while AeroGLIDER-specific coefficients were selected using validation traffic on a deployment excluded from the evaluation. Test seeds were not used for hyperpa-rameter selection. Each training run contains 300 episodes of the 600 -s evaluation horizon and follows the curriculum and the checkpoint selection of Sec. IV-G5; the test traffic is never 12 
+
+TABLE III SIMULATION PARAMETERS AND THE BASIS OF EACH VALUE : ASUPPORTING REFERENCE , † A DESIGN CHOICE MOTIVATED IN SEC . V-A2,  
+
+> OR
+
+‡ A VALUE DERIVED FROM OTHER ENTRIES .                                                                                                                                  
+
+> Parameter Symbol Value Basis
+> Micro-slot duration ∆t50 ms †
+> Micro-slots per macro-slot Kslots 20 ‡
+> Macro-slot duration ∆T1s†
+> Episode length T600 s†
+> IoT devices N100 [7] UAVs M4[7] UAV altitude Hm100 m[53] UAV coverage radius Rcov 220 m‡, [43] HAPS altitude HH20 km [1], [54] IoT transmit power PIoT max 0.2W ( 23 dBm) [55], [56] UAV transmit power PUAV max 2.0W ( 33 dBm) [56], [57] IoT compute rate FIoT max 1.0Gcyc/s [48], [58] UAV compute rate FUAV max 4.0Gcyc/s †
+> HAPS compute rate FHAPS max 10 .0Gcyc/s †
+> Compute intensity C800 cycles/bit †, [58] Task classes (S/M/L) –60 /30 /10 % †
+> Task size per class DiU(0 .5,4) /(4 ,20) †, [21], [48]
+> /(20 ,80) Mbit Deadline per class Tmax
+> iU(2 ,10) /(2 .5,15) †
+> /(8 ,20) sIoT →UAV bandwidth WIU 3MHz [55] UAV →HAPS bandwidth WUH 5MHz [54] Carrier frequency fc2.0GHz [43], [54] Path-loss exp. (A2A) αAA 2.0[45] A2A antenna gain GA2A 40 dB [56] A2G LoS params (urban) a, b 9.61 ,0.16 [43] LoS/NLoS excess loss ηLoS , η NLoS 1,20 dB [44] Noise PSD ( kT + 7 dB NF) N0−167 dBm/Hz [45], [56] CMOS coefficient κ10 −28 [46], [58] Deployment configurations –5†
+> Per-step energy budget E15 J/step ( = 15 W) ‡
+
+used for checkpoint selection. All training runs use a single NVIDIA A100 GPU with 40 GB of memory. 
+
+4) Baselines and RH-LP Reference: We compare AeroGLIDER with three standard DRL baselines: PPO [11], DDPG [12], and SAC [13]. All three use fully connected networks with two hidden layers of 256 neurons and the same flat state and action interface. Their hyperparameters and training configurations are summarized in Table V. The flat interface holds at most nmax = 10 new tasks per macro-slot, the mean arrival count at the highest training rate. Further arrivals cannot be represented and are dropped at admission, and these drops count as failed tasks. Pending tasks are ordered by remaining slack, the policy controls the first nmax of each queue, and the rest wait in the simulator until they enter the controlled window. Each flat baseline outputs an nmax × 8 action matrix per macro-slot ( 80 outputs): for each task slot, the UAV and HAPS fractions (βi, γ i) with αi = 1 −βi −γi, and the transmit power, bandwidth, and CPU controls of the access and backhaul links. The flat policies act once per 1-s macro-slot and their allocations are reused over the Kslots = 20 micro-slots. For fairness, PPO, DDPG, and SAC use the same arrival rates, episode horizon, training budget, curriculum, deployment con-figurations, and checkpoint selection on validation seeds as AeroGLIDER. We also include a receding horizon linear programming (RH-LP) reference . At each macro-slot it observes the full system state (backlogs, residual workloads, deadlines), solves a linear program over the completion fractions and tier as-signments of the tasks under the comm., computation, and 
+
+TABLE IV AERO GLIDER HYPERPARAMETERS 
+
+Component Value 
+
+Hidden dim ( dh) 128 
+
+GATv2 message-passing layers 2
+
+GATv2 attention heads 4
+
+Feature scales ρz of (34): task size / distance 10 Mbit / 100 murgency 2 Mbit/s UAV backlog (tx / comp) 50 Mbit / 10 Gcycle HAPS backlog (tx / comp) 50 Mbit / 50 Gcycle workload (tx / comp) 1 Mbit / 1 Gcycle queue depth 10 
+
+Worker learning rate 3 × 10 −4
+
+Manager learning rate 2 × 10 −4
+
+Discount γ (worker/mgr) 0.95 / 0.99 
+
+GAE parameter λGAE 0.95 
+
+PPO clip ϵ 0.2
+
+PPO epochs 10 
+
+Target KL 0.02 
+
+Entropy coefficient (worker / manager) 0.03 / 0.003 
+
+Manager log-std init −1.0
+
+Dual variable ( λ0 / ηλ / λmax ) 0.1 / 10 −4 / 10 
+
+Task credit weight (per task) 1.0
+
+Feasibility anchor weight / band 4.0 / [0 .4, 0.95] 
+
+Minibatch size 512 
+
+Worker update interval 2400 steps Manager update interval 240 steps Curriculum (Phase 1/2/3) 10% / 10% / 80% 
+
+Total episodes (all methods) 300 †
+
+Optimizer Adam [62] Learning rate schedule Cosine, 5% warmup, floor 0.2× 
+
+> †One training run per method and deployment configuration. Checkpoints are selected using validation seeds only.
+
+TABLE V TRAINING CONFIGURATIONS OF THE DRL BASELINES .
+
+PPO DDPG SAC 
+
+Learning rate(s) ×10 −4 3 0.5 / 1 1 / 1
+
+Discount γ 0.99 0.99 0.99 
+
+Advantage / target MC return τ =0 .002 τ =0 .002 
+
+PPO clip ϵ / epochs 0.2 / 20 – –Update cadence (steps) 2000 every 2 every 2
+
+Replay size / batch – 10 5 / 256 10 5 / 256 
+
+Exploration ent. 0.02 noise 0.08 →0.005 α=0 .03 
+
+Action filter (train = deploy) – 0.90 0.90 
+
+energy limits, executes only the decisions of the current macro-slot, and solves again at the next one; it does not know the future arrivals. Its decisions run in the same simulator as AeroGLIDER. Since RH-LP needs an explicit system model and repeated online optimization, it serves as an achievable model-based reference, not as an optimum. 
+
+5) Evaluation Protocol and Metrics: Each method is trained once per deployment configuration (five runs per method, fixed training seed). The selected checkpoint of each run is evaluated deterministically on ten test traffic seeds per arrival rate, disjoint from the training and validation traffic, so each reported point averages 50 episodes unless stated otherwise; we report means with 95% confidence intervals. The primary metric is success rate, SR = Nsucc /N arr ×
+
+100% . For the flat baselines we additionally report the interface-induced admission-drop rate Rdrop = N int drop /N arr ×
+
+100% and success rate over admitted tasks SR adm =
+
+Nsucc /N adm × 100% . We further report the IoT and UAV 13 
+
+energy per macro-slot and per delivered megabit. Since only AeroGLIDER is trained under the energy constraint E, these values are the operating points reached by each method rather than a constrained comparison (Sec. V-G). 
+
+B. Main Performance Comparison 
+
+We first evaluate AeroGLIDER at the seven training arrival rates of (79), whose spacing and end points are motivated in Sec. V-A2. 
+
+1) Success Rate Under Increasing Task Arrival Rate: 
+
+Fig. 5(a) and Table VI compare the task success rate (SR) as the arrival rate increases. All methods lose SR under heavier traffic, but AeroGLIDER degrades far more slowly: its SR falls from 87 .7% at Λ = 240 to 77 .8% at Λ = 600 (9.9
+
+percentage points, pp), whereas PPO, DDPG, and SAC lose 
+
+20 .6-25 .6 pp, so the margin over the strongest baseline widens from 1.2 pp to 13 .9 pp. The margin is smallest when resources are lightly contested and largest when many tasks are active at the same time, which is consistent with a graph whose size follows the workload and with the reallocation of resources at every micro-slot; the ablation study in Sec. V-D isolates these contributions. 
+
+2) Interface Scalability and Decision Quality: Part of the overall gap is structural: as the arrival rate increases, more macro-slots contain more than nmax = 10 new tasks, and the admission drop rate of the flat baselines rises from 0.1% 
+
+at Λ = 240 to 12 .5% at Λ = 600 (Table VI), whereas AeroGLIDER admits every arrival. Table VI therefore also reports the baseline SR over admitted tasks only. Removing the admission drops narrows the gap but does not close it: at 
+
+Λ = 600 the margin over DDPG falls from 13 .9 pp overall to 
+
+4.7 pp over admitted tasks, so the split and allocation decisions of AeroGLIDER contribute beyond the interface effect. 
+
+3) Energy Consumption: AeroGLIDER consumes more en-ergy per macro-slot than the flat baselines because it completes more of the offered workload: 9.1-12 .9 J/step from Λ = 240 
+
+to 600 , against 8.8-9.1 and 10 .7-11 .6 J/step for the baselines. Fig. 5(b) therefore normalizes energy by the delivered work-load. AeroGLIDER uses the least energy per delivered Mbit at all three evaluated arrival rates, about 0.34 -0.36 J/Mbit against 
+
+0.41 -0.53 J/Mbit for the baselines. We do not claim an absolute energy advantage, since only AeroGLIDER is trained under 
+
+E; the results show that it stays within its energy budget on average while serving substantially more of the offered workload. 
+
+4) Work Distribution Across Computing Tiers: Table VII reports the workload fractions the manager routes to local, UAV, and HAPS execution. All three tiers remain in use at every arrival rate, so the manager does not collapse to a single tier, and the local share rises modestly ( 45 .0% to 48 .9% ) as contention on the shared aerial resources grows. How the split depends on the task at unseen arrival rates is examined in Sec. V-E. 
+
+C. Training Convergence 
+
+Fig. 5(c) reports the success rate averaged over the last 
+
+25 episodes during Phase 3 of the curriculum (Sec. IV-G5), the only phase in which the set of arrival rates is fixed; in Phases 1–2 the success rate depends mainly on the sampled arrival rate rather than on policy improvement. The flat baselines plateau early in Phase 3, at about 71% 
+
+(PPO), 72% (SAC), and 75% (DDPG), whereas AeroGLIDER keeps improving from about 74% to about 80% , overtaking the best baseline around episode 90. The flat policies thus gain little once the full range of arrival rates is introduced, while AeroGLIDER keeps refining its split and allocation decisions. The curves are measured with sampled actions (PPO, AeroGLIDER) or filtered exploration actions (DDPG, SAC); they indicate learning progress and do not reproduce the deterministic test results. 
+
+D. Ablation Studies 
+
+We evaluate three ablation variants to examine the contri-bution of the main design components of AeroGLIDER: the graph representation, the hierarchical control structure, and the congestion information in the state. Each variant removes one component from the complete framework and is retrained with the training and checkpoint selection procedure of Sec. V-A. 
+
+a) No Graph Representation: The No Graph variant replaces the manager and worker graphs with the flat interface of the baselines, including nmax = 10 admission slots and queue windows of 10 tasks, while keeping the two-timescale control, reward, energy constraint, and training procedure of AeroGLIDER. Since this slot interface is the one used by HALO [7], the variant also serves as a flat hierarchical reference in the style of HALO, trained under the same conditions as AeroGLIDER. 
+
+b) No Hierarchy: The No Hierarchy variant keeps the graph representations and network capacity but removes the split into manager and worker. The two decision levels are instead trained as a single PPO process with one reward, one discount factor, and one optimization stream. 
+
+c) No Congestion Awareness: The No Congestion variant keeps both the graph structure and the hierarchy but removes the congestion inputs: the resource backlogs and queue depths of the worker and the backlog features of the manager. The manager guidance that depends on congestion is also disabled. Fig. 5(d) compares the complete AeroGLIDER framework with the three ablation variants. The complete model achieves success rates of 87 .7% , 82 .4% , and 77 .8% at Λ = 240 , 420 ,and 600 tasks/min, respectively. All three ablations reduce performance, but they behave differently as the arrival rate increases. Removing the graph interface causes the largest loss under heavy traffic: relative to the complete model, the success rate gap grows from 3.2 pp at Λ = 240 to 16 .7 pp at Λ = 600 . This widening gap is consistent with the flat interface becoming more restrictive as the number of active tasks grows. Removing the hierarchy causes a large loss over the whole range of arrival rates: the success rate gap decreases from 
+
+6.8 pp at Λ = 240 to 4.9 pp at Λ = 600 . The two-timescale decomposition thus improves task performance. The differences of the No Graph and No Congestion variants grow outside the training range. At Λ = 900 tasks/min, the 14 240 360 480 600 
+
+Task arrival rate Λ (tasks/min) 
+
+> 60 65 70 75 80 85
+> Success rate (%)
+
+(a) Success rate vs. task arrival rate   
+
+> 240 420 600
+
+Task arrival rate Λ (tasks/min) 
+
+> 0.35 0.40 0.45 0.50 0.55
+> Energy (J/delivered Mbit)
+
+(b) Energy per delivered Mbit     
+
+> 100 150 200 250 300
+
+Training episode 
+
+> 65 70 75 80
+> Rolling-25 training SR (%)
+
+(c) Training convergence     
+
+> 240 420 600 720 900
+
+Task arrival rate Λ (tasks/min)  
+
+> 40 50 60 70 80 90
+> Success rate (%)
+> Full
+> No hierarchy No congestion No graph Unseen Λ
+
+(d) Ablation study    
+
+> 420 600 720 900
+
+Task arrival rate Λ (tasks/min)  
+
+> 72.5 75.0 77.5 80.0 82.5 85.0 87.5
+> Success rate (%)  −4.6 −4.9 −5.0 −5.1
+> Unseen Λ
+
+(e) Unseen task arrival rates 
+
+> 50+2
+> Λ = 210
+> 100+4
+> Λ = 420
+> (trained) 150+6
+> Λ = 630
+> 200+8
+> Λ = 840
+
+Topology (IoT+UAV), Λ ∝ UAV count 
+
+> 75 80 85 90
+> Success rate (%)
+
+(f) Unseen topology scales 
+
+AeroGLIDER PPO DDPG SAC RH-LP 
+
+Fig. 5. Performance evaluation of AeroGLIDER. (a) Success rate vs. task arrival rate over the training range. (b) Energy per delivered Mbit. (c) Training convergence during the final curriculum phase. (d) Ablation study. (e) Unseen task arrival rates, compared with the RH-LP reference. (f) Unseen topology scales, compared with the RH-LP reference. Shaded regions in (d) and (e) mark the unseen arrival rates beyond the training maximum Λ=600 . Results are averaged over five deployment configurations and ten test seeds unless otherwise stated. Error bars and shaded bands denote 95% confidence intervals. TABLE VI SUCCESS RATE , INTERFACE -INDUCED ADMISSION DROPS , AND ADMITTED -TASK SUCCESS RATE ACROSS TASK ARRIVAL RATES (MEAN ±95% CI OVER 
+
+50 TEST EPISODES ). Task arrival rate Λ (tasks/min) 
+
+Method 240 300 360 420 480 540 600 
+
+Success rate over all arrivals (%) 
+
+PPO 86.5 ±0.3 82.4 ±0.4 77.8 ±0.4 73.9 ±0.5 69.5 ±0.6 65.4 ±0.7 60.9 ±0.7 
+
+DDPG 84.5 ±0.6 81.6 ±0.5 78.4 ±0.4 75.8 ±0.5 72.1 ±0.4 68.3 ±0.4 63.9 ±0.4 
+
+SAC 83.3 ±0.4 79.3 ±0.7 75.4 ±0.7 72.2 ±0.8 67.8 ±0.9 63.8 ±0.9 59.4 ±1.0 
+
+AeroGLIDER 87.7 ±0.7 85.7 ±0.6 83.6 ±0.6 82.4 ±0.6 80.6 ±0.6 79.2 ±0.6 77.8 ±0.5 
+
+Admission drop rate of the flat interface (%) 0.1 ±0.0 0.4 ±0.0 1.4 ±0.1 2.8 ±0.1 5.3 ±0.1 8.7 ±0.2 12.5 ±0.2 
+
+Success rate over admitted tasks only (%; flat baselines) 
+
+PPO 86.6 ±0.3 82.7 ±0.4 78.9 ±0.4 76.1 ±0.5 73.4 ±0.6 71.6 ±0.7 69.6 ±0.8 
+
+DDPG 84.6 ±0.6 81.9 ±0.5 79.5 ±0.4 78.0 ±0.5 76.1 ±0.4 74.8 ±0.4 73.0 ±0.4 
+
+SAC 83.4 ±0.4 79.6 ±0.7 76.5 ±0.7 74.3 ±0.8 71.6 ±1.0 69.8 ±1.0 67.8 ±1.1 
+
+TABLE VII AERO GLIDER MANAGER WORKLOAD DISTRIBUTION ACROSS COMPUTING TIERS UNDER INCREASING TASK ARRIVAL RATE .Task arrival rate Λ (tasks/min) 
+
+Tier 240 300 360 420 480 540 600 Local 45.0 45.4 45.7 46.3 47.2 47.9 48.9 UAV 20.7 20.7 20.6 20.3 19.8 19.4 19.0 HAPS 34.3 33.9 33.8 33.4 33.0 32.7 32.1 
+
+complete model keeps a success rate of 71 .7% , while the No Hierarchy variant falls to 67 .6% , a gap of 4.1 pp. The No Congestion variant reaches 63 .0% , a gap of 8.7 pp, and the No Graph variant falls to 41 .3% . Overall, the ablations support three observations. The graph interface matters most when many tasks are active, the hierarchical decomposition improves performance, and explicit congestion information becomes more valuable as resource contention grows. 
+
+E. Generalization 
+
+All experiments in this subsection reuse the selected check-points without retraining and consider higher task arrival rates and different network scales. 
+
+1) Generalization to Unseen Task Arrival Rates: 
+
+AeroGLIDER is trained with arrival rates up to Λ = 600 15                                  
+
+> TABLE VIII MODEL SIZE AND INFERENCE LATENCY OF THE AERO GLIDER MANAGER AND WORKER AT DEPLOYMENT .
+> Manager Worker
+> Decision rate 1Hz 20 Hz Latency budget per decision 1s50 ms Parameters 318 .7K327 .5KCheckpoint size on disk 2.6MB total Input graph nodes arrivals + 5 pending tasks + 110
+> Graph construction (CPU) —0.3–0.4ms Forward, 8-thread Xeon CPU 3.9–4.1ms 4.5–5.1ms Forward, NVIDIA A100 5.5ms 6.0–6.4ms Flat baseline forward (CPU, ref.) ∼0.1ms
+
+tasks/min. We evaluate the same deployed policies at Λ = 720 
+
+and Λ = 900 tasks/min, i.e., 20% and 50% above the max-imum training arrival rate. Fig. 5(e) compares AeroGLIDER with the RH-LP reference at both the trained and the unseen arrival rates. The mean success rate of AeroGLIDER decreases from 77 .8% at the highest training arrival rate to 75 .3% at 
+
+Λ = 720 and 71 .7% at Λ = 900 , a further loss of only 6.0 pp for 50% more traffic than seen in training. The gap to the RH-LP reference stays at 4.6-4.9 pp over the training range and 5.0-5.1 pp at the two unseen rates, so the loss follows that of the model-based reference rather than diverging from it. The manager also keeps adapting the split to each task at Λ = 900 : the correlation between task size and local fraction is ρ = −0.86 , i.e., larger tasks are shifted toward the shared UAV and HAPS resources instead of collapsing to a fixed split. 
+
+2) Generalization to Unseen Network Scales: The same checkpoints, trained on 100 devices and 4 UAVs, are evaluated on three unseen topologies, (50 , 2) , (150 , 6) , and (200 , 8) 
+
+devices and UAVs, i.e., 0.5× to 2× the training scale at the same 25 devices per UAV. To keep the traffic per UAV about the same, the arrival rate is scaled with the number of UAVs as Λ = 105 × M tasks/min. This gives Λ = 210 , 630 , and 840 
+
+tasks/min for the three unseen topologies, while the original topology with 100 devices and 4 UAVs is evaluated at the matching Λ = 420 . Device locations are regenerated and the association auction is repeated for each topology. Fig. 5(f) shows that the unchanged weights keep working at all scales: the mean success rate is 84 .5% with 50 devices and 2 UAVs, 
+
+82 .4% on the training topology at the matching rate, and 
+
+75 .3% with 200 devices and 8 UAVs. The transfer is possible because a different network size changes only the graph, not the learned parameters; the flat baselines, whose layers are tied to the training topology, cannot be applied without retraining. 
+
+F. Scalability and Inference Cost 
+
+Table VIII summarizes the deployment profile of the man-ager and worker: decision rates, latency budgets, parame-ter counts ( 646 K in total, 2.6 MB), graph sizes, and mea-sured CPU/GPU inference latencies. The near-equal parameter counts reflect two design assumptions. Both policies run on a single controller that observes the queue states of all three tiers, and they share the same encoder configuration ( dh = 128 ,two GATv2 layers, four attention heads), so their parameter counts are set by the hidden dimension and the number of node and relation types, not by the decision rate. What differs by a factor of 20 is the number of decisions per second and hence the latency budget per decision. The cost of one decision is set by the input graph: the manager graph holds only the tasks admitted in the current macro-slot plus M + 1 resource nodes, whereas the worker graph holds all pending tasks plus 
+
+N + 2 M + 2 resource nodes. The 50 -ms budget of the worker is therefore the binding one. It is met with a margin of about nine, so the 20 worker decisions of a macro-slot use about 
+
+11 % of the evaluated CPU, while the manager uses less than 
+
+0.5 % of its 1-s budget. On an 8-thread Xeon CPU, manager inference takes 3.9-4.1 ms against its 1-s budget, and the complete worker decision (graph construction plus forward pass) averages 4.8-5.5 ms against the 50 -ms micro-slot. CPU inference is slightly faster than the A100 GPU at these graph sizes, so GPU acceleration is not required. 
+
+G. Scope and Limitations 
+
+Three points define the scope of the evaluation. First, AeroGLIDER is trained under the average energy constraint 
+
+E whereas the DRL baselines are not, so the reported energy values are the operating points reached by each method rather than a constrained comparison, and the single Lagrange multi-plier regulates energy over the training distribution rather than for each arrival rate. Second, the device-UAV association is fixed by the auction of Sec. III-A and is not learned. Third, the experiments use static deployments, synthetic Poisson traffic, and the statistical channel model of Sec. III; mobility and measured channels are outside the present scope, although the zero-shot tests of Sec. V-E cover unseen arrival rates and network scales. VI. C ONCLUSION 
+
+This paper proposed AeroGLIDER , a hierarchical DRL framework on heterogeneous graphs for joint task offloading and resource allocation in HAPS-assisted HAPS-UAV-IoT networks. A manager splits each task across local, UAV, and HAPS execution once per macro-slot, and a worker reallocates communication and computation resources at every micro-slot. A graph whose size follows the workload, GATv2 message passing, critics on the graph, and hierarchical PPO let the control policy adapt to changing task populations and resource congestion without a predefined maximum task count. Across different task arrival rates and deployment configu-rations, AeroGLIDER achieves higher task success rates than PPO, DDPG, and SAC, with the margin over the strongest baseline increasing from 1.2 to 13 .9 percentage points as the arrival rate rises from 240 to 600 tasks/min. The advantage remains when only the admitted baseline tasks are counted, and the ablations confirm the importance of the graph inter-face, the hierarchical control, and the congestion information in the state. Without retraining, AeroGLIDER also keeps a 
+
+71 .7% success rate at an arrival rate 50% beyond the training maximum and transfers to unseen network scales from 0.5×
+
+to 2× the training topology. Moreover, the worker needs only 4.8–5.5 ms per decision on a CPU, well within the 
+
+50 -ms micro-slot. These results show that AeroGLIDER is a 16 
+
+scalable and adaptive control framework for dynamic HAPS-UAV-IoT edge computing systems. Future work will extend AeroGLIDER to mobile UAVs, multi-HAPS coordination, and distributed graph-policy training. ACKNOWLEDGEMENT 
+
+This work was supported in part by the Natural Sciences and Engineering Research Council Canada (NSERC) Discovery and CREATE TRAVERSAL Programs, and in part by the On-tario Research fund-Research Excellence (ORF-RE) program under Project no. ORF-RE012-026. REFERENCES [1] G. K. Kurt et al. , “A vision and framework for the high altitude platform station (HAPS) networks of the future,” IEEE Commun. Surv. Tut. ,vol. 23, no. 2, pp. 729–779, 2021. [2] Z. Lou, B. E. Youcef Belmekki, and M.-S. Alouini, “HAPS in the Non-Terrestrial Network Nexus: Prospective Architectures and Performance Insights,” IEEE Wireless Commun. , vol. 30, no. 6, pp. 52–58, 2023. [3] X. Wang et al. , “Convergence of edge computing and deep learning: A comprehensive survey,” IEEE Commun. Surv. Tut. , vol. 22, no. 2, pp. 869–904, 2020. [4] X. Chen, H. Zhang, C. Wu, S. Mao, Y. Ji, and M. Bennis, “Optimized computation offloading performance in virtual edge computing systems via deep reinforcement learning,” IEEE Internet of Things Journal ,vol. 6, no. 3, pp. 4005–4018, 2019. [5] M. Tang and V. W. S. Wong, “Deep reinforcement learning for task offloading in mobile edge computing systems,” IEEE Transactions on Mobile Computing , vol. 21, no. 6, pp. 1985–1997, 2022. [6] J. Wu, Y. Zou, X. Zhang, J. Liu, W. Sun, and G. Du, “Dependency-aware task offloading strategy via heterogeneous graph neural network and deep reinforcement learning,” IEEE Internet of Things Journal , vol. 12, no. 13, pp. 22 915–22 933, 2025. [7] X. Cai, P. Lohan, S. R. Trankatwar, and B. Kantarci, “HALO: Hierarchi-cal auction-assisted learning for offloading in SAGIN,” in Proc. IEEE GLOBECOM , 2026, accepted, Preprint available: arXiv:2606.26293. [8] V. Mnih et al. , “Human-level control through deep reinforcement learn-ing,” Nature , vol. 518, no. 7540, pp. 529–533, 2015. [9] L. Huang, S. Bi, and Y.-J. A. Zhang, “Deep reinforcement learning for online computation offloading in wireless powered mobile-edge computing networks,” IEEE Trans. Mob. Comput. , vol. 19, no. 11, pp. 2581–2593, 2020. [10] X. Chen, H. Zhang, C. Wu, S. Mao, Y. Ji, and M. Bennis, “Perfor-mance optimization in mobile-edge computing via deep reinforcement learning,” in Proc. IEEE Veh. Technol. Conf. (VTC-Fall) , 2018, pp. 1–6. [11] J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, “Prox-imal policy optimization algorithms,” arXiv preprint arXiv:1707.06347 ,2017. [12] T. P. Lillicrap, J. J. Hunt, A. Pritzel, N. Heess, T. Erez, Y. Tassa, D. Silver, and D. Wierstra, “Continuous control with deep reinforcement learning,” in Proc. Int. Conf. Learn. Representations (ICLR) , 2016. [13] T. Haarnoja, A. Zhou, P. Abbeel, and S. Levine, “Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor,” in Proc. Int. Conf. Mach. Learn. (ICML) , 2018, pp. 1861–1870. [14] N. Cheng, F. Lyu, W. Quan, C. Zhou, H. He, W. Shi, and X. Shen, “Space/aerial-assisted computing offloading for iot applications: Alearning-based approach,” IEEE J. Sel. Areas Commun. , vol. 37, no. 5, pp. 1117–1129, 2019. [15] L. Zhang and N. Ansari, “Latency-aware IoT service provisioning in UAV-aided mobile-edge computing networks,” IEEE Internet Things J. ,vol. 7, no. 10, pp. 10 573–10 580, 2020. [16] M. Min, L. Xiao, Y. Chen, P. Cheng, D. Wu, and W. Zhuang, “Learning-based computation offloading for IoT devices with energy harvesting,” 
+
+IEEE Transactions on Vehicular Technology , vol. 68, no. 2, pp. 1930– 1941, 2019. [17] A. S. Vezhnevets, S. Osindero, T. Schaul, N. Heess, M. Jaderberg, D. Silver, and K. Kavukcuoglu, “Feudal networks for hierarchical reinforcement learning,” in Proc. Int. Conf. Mach. Learn. (ICML) , 2017. [18] O. Nachum, S. S. Gu, H. Lee, and S. Levine, “Data-efficient hierar-chical reinforcement learning,” in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS) , 2018. [19] H. Zhou, Y. Long, S. Gong, K. Zhu, D. T. Hoang, and D. Niyato, “Hi-erarchical multi-agent deep reinforcement learning for energy-efficient hybrid computation offloading,” IEEE Transactions on Vehicular Tech-nology , vol. 72, no. 1, pp. 986–1001, 2023. [20] W. Wu, W. Feng, Y. Fang, Z. Lin, and X. Lu, “Multi-HAP-Assisted Computation Offloading in Space–Air–Ground–Sea Integrated Net-work,” IEEE Internet of Things Journal , vol. 12, no. 12, pp. 21 806– 21 818, Jun. 2025. [21] Z. Jia, Q. Wu, C. Dong, C. Yuen, and Z. Han, “Hierarchical Aerial Computing for Internet of Things via Cooperation of HAPs and UAVs,” 
+
+IEEE Internet of Things Journal , vol. 10, no. 7, pp. 5676–5688, Apr. 2023. [22] A. Nabi and S. Moh, “Joint Offloading Decision, User Association, and Resource Allocation in Hierarchical Aerial Computing: Collaboration of UAVs and HAP,” IEEE Transactions on Mobile Computing , vol. 24, no. 8, pp. 7267–7282, Aug. 2025. [23] Y. Wang, C. Zhang, T. Ge, and M. Pan, “Computation Offloading via Multi-Agent Deep Reinforcement Learning in Aerial Hierarchical Edge Computing Systems,” IEEE Transactions on Network Science and Engineering , vol. 11, no. 6, pp. 5253–5266, Nov. 2024. [24] J. Yang, J. Shi, Y. Sun, and A. Men, “Task Prediction-Based Edge Computing Offloading of Satellite-HAP-Terrestrial Integrated Network,” 
+
+IEEE Networking Letters , vol. 7, no. 3, pp. 185–189, Sep. 2025. [25] F. Tang, C. Wen, L. Luo, M. Zhao, and N. Kato, “Blockchain-Based Trusted Traffic Offloading in Space-Air-Ground Integrated Networks (SAGIN): A Federated Reinforcement Learning Approach,” IEEE Jour-nal on Selected Areas in Commun. , vol. 40, no. 12, pp. 3501–3516, Dec. 2022. [26] S. M. Waqas, A. Liang, X. Xue, F. Huang, W. Liu, J. Hu, M.-E. Wu, S. Raza, and F. Abbas, “Perception-aware offloading with collaborative ground–space beamforming for resilient sagin communications,” IEEE Internet of Things Journal , vol. 13, no. 9, pp. 18 044–18 059, 2026. [27] Y. Zhang, X. Wang, Y. Gang, H. Tian, and D. Niyato, “Evolutionary Game Resource Distribution Strategy for 6G SAGIN,” IEEE Transac-tions on Vehicular Technology , vol. 75, no. 6, pp. 11 234–11 249, 2026. [28] M. Hevesli, A. Mohammed Seid, A. Erbad, and M. Abdallah, “Multi-Agent DRL for Queue-Aware Task Offloading in Hierarchical MEC-Enabled Air-Ground Networks,” IEEE Transactions on Cognitive Com-mun. and Networking , vol. 12, pp. 217–236, 2026. [29] J. You, Z. Jia, C. Cui, C. Dong, Q. Wu, and Z. Han, “Hierarchical task offloading and trajectory optimization in low-altitude intelligent networks via auction and diffusion-based marl,” IEEE Transactions on Cognitive Commun. and Networking , vol. 12, pp. 5161–5175, 2026. [30] Z. Sun, Y. Mo, and C. Yu, “Graph-reinforcement-learning-based task offloading for multiaccess edge computing,” IEEE Internet of Things Journal , vol. 10, no. 4, pp. 3138–3150, 2023. [31] M. Eisen and A. Ribeiro, “Optimal wireless resource allocation with random edge graph neural networks,” IEEE Trans. Signal Process. ,vol. 68, pp. 2977–2991, 2020. [32] Y. Shen, Y. Shi, J. Zhang, and K. B. Letaief, “Graph neural networks for scalable radio resource management: Architecture design and theoretical analysis,” IEEE Journal on Selected Areas in Commun. , vol. 39, no. 1, pp. 101–115, 2021. [33] T. N. Kipf and M. Welling, “Semi-supervised classification with graph convolutional networks,” in Proc. Int. Conf. Learn. Representations (ICLR) , 2017. [34] P. Veliˇ ckovi´ c, G. Cucurull, A. Casanova, A. Romero, P. Lio, and Y. Bengio, “Graph attention networks,” in Proc. Int. Conf. Learn. Representations (ICLR) , 2018. [35] K. Xu, W. Hu, J. Leskovec, and S. Jegelka, “How powerful are graph neural networks?” in Proc. Int. Conf. Learn. Representations (ICLR) ,2019. [36] W. L. Hamilton, R. Ying, and J. Leskovec, “Inductive representation learning on large graphs,” in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS) , 2017. [37] M. Schlichtkrull, T. N. Kipf, P. Bloem, R. v. d. Berg, I. Titov, and M. Welling, “Modeling relational data with graph convolutional net-works,” in Proc. Eur. Semantic Web Conf. (ESWC) , 2018, pp. 593–607. [38] X. Wang, H. Ji, C. Shi, B. Wang, Y. Ye, P. Cui, and P. S. Yu, “Heterogeneous graph attention network,” in The World Wide Web Conference (WWW) , 2019, pp. 2022–2032. [39] E. Khalil, H. Dai, Y. Zhang, B. Dilkina, and L. Song, “Learning combinatorial optimization algorithms over graphs,” in Adv. Neural Inf. Process. Syst. (NeurIPS) , vol. 30, 2017, pp. 6348–6358. [40] C. Zhang, W. Song, Z. Cao, J. Zhang, P. S. Tan, and C. Xu, “Learning to dispatch for job shop scheduling via deep reinforcement learning,” in 
+
+Adv. Neural Inf. Process. Syst. (NeurIPS) , vol. 33, 2020, pp. 1621–1632. 17 
+
+[41] H. Mao, M. Schwarzkopf, S. B. Venkatakrishnan, Z. Meng, and M. Al-izadeh, “Learning scheduling algorithms for data processing clusters,” in Proc. ACM SIGCOMM , 2019, pp. 270–288. [42] D. P. Bertsekas, “The auction algorithm: A distributed relaxation method for the assignment problem,” Annals of Operations Research , vol. 14, no. 1, pp. 105–123, 1988. [43] A. Al-Hourani, S. Kandeepan, and S. Lardner, “Optimal LAP altitude for maximum coverage,” IEEE Wireless Commun. Lett. , vol. 3, no. 6, pp. 569–572, 2014. [44] A. Al-Hourani, S. Kandeepan, and A. Jamalipour, “Modeling air-to-ground path loss for low altitude platforms in urban environments,” in 
+
+Proc. IEEE Global Commun. Conf. (GLOBECOM) , 2014, pp. 2898– 2904. [45] A. Goldsmith, Wireless Communications . Cambridge University Press, 2005. [46] T. D. Burd and R. W. Brodersen, “Processor design for portable systems,” J. VLSI Signal Process. , vol. 13, pp. 203–221, 1996. [47] F. Wang, J. Xu, X. Wang, and S. Cui, “Joint offloading and computing optimization in wireless powered mobile-edge computing systems,” 
+
+IEEE Transactions on Wireless Commun. , vol. 17, no. 3, pp. 1784–1797, 2018. [48] X. Chen, L. Jiao, W. Li, and X. Fu, “Efficient multi-user computation offloading for mobile-edge cloud computing,” IEEE/ACM Trans. Netw. ,vol. 24, no. 5, pp. 2795–2808, 2016. [49] S. Paternain, L. F. O. Chamon, M. Calvo-Fullana, and A. Ribeiro, “Constrained reinforcement learning has zero duality gap,” in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS) , 2019. [50] S. Brody, U. Alon, and E. Yahav, “How attentive are graph attention networks?” in Proc. Int. Conf. Learn. Representations (ICLR) , 2022. [51] M. Mozaffari, W. Saad, M. Bennis, and M. Debbah, “Wireless com-munication using unmanned aerial vehicles (UAVs): Optimal transport theory for hover time optimization,” IEEE Trans. Wireless Commun. ,vol. 16, no. 12, pp. 8052–8066, 2017. [52] B. Galkin, J. Kibiłda, and L. A. DaSilva, “Deployment of UAV-mounted access points according to spatial user locations in two-tier cellular networks,” in Proc. Wireless Days (WD) , Toulouse, France, 2016, pp. 1–6. [53] M. Mozaffari, W. Saad, M. Bennis, Y.-H. Nam, and M. Debbah, “A tutorial on uavs for wireless networks: Applications, challenges, and open problems,” IEEE Commun. Surv. Tut. , vol. 21, no. 3, pp. 2334– 2360, 2019. [54] 3GPP, “Study on new radio (NR) to support non-terrestrial networks,” 3rd Generation Partnership Project (3GPP), Tech. Rep. TR 38.811, 2020, v15.4.0. [55] ——, “Evolved universal terrestrial radio access (E-UTRA); user equip-ment (UE) radio transmission and reception,” 3rd Generation Partnership Project (3GPP), Tech. Spec. TS 36.101, 2022, release 17. [56] ——, “Solutions for NR to support non-terrestrial networks (NTN),” 3rd Generation Partnership Project (3GPP), Tech. Rep. TR 38.821, 2021, v16.1.0. [57] ——, “Evolved universal terrestrial radio access (E-UTRA); base station (BS) radio transmission and reception,” 3rd Generation Partnership Project (3GPP), Tech. Spec. TS 36.104, 2022, release 17. [58] Y. Mao, J. Zhang, and K. B. Letaief, “Dynamic computation offloading for mobile-edge computing with energy harvesting devices,” IEEE J. Sel. Areas Commun. , vol. 34, no. 12, pp. 3590–3605, 2016. [59] A. Paszke et al. , “PyTorch: An imperative style, high-performance deep learning library,” in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS) ,2019. [60] M. Fey and J. E. Lenssen, “Fast graph representation learning with PyTorch Geometric,” in ICLR Workshop on Representation Learning on Graphs and Manifolds , 2019. [61] L. Engstrom et al. , “Implementation matters in deep RL: A case study on PPO and TRPO,” in Proc. Int. Conf. Learn. Representations (ICLR) ,2020. [62] D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,” in Proc. Int. Conf. Learn. Representations (ICLR) , 2015.

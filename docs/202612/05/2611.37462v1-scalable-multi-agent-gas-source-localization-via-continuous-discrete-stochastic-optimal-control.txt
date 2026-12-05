@@ -1,0 +1,1570 @@
+Title: Scalable Multi-Agent Gas Source Localization via Continuous-Discrete Stochastic Optimal Control
+
+URL Source: https://arxiv.org/pdf/2611.37462v1
+
+Published Time: Mon, 30 Nov 2026 05:14:36 GMT
+
+Number of Pages: 37
+
+Markdown Content:
+# Scalable Multi-Agent Gas Source Localization via Continuous-Discrete Stochastic Optimal Control 
+
+## Achim Basermann 1 Andr´ e Carlon 2,4 ∗ Philipp Knechtges 1
+
+## Ra´ ul Tempone 3 Felix Terhag 1,2 
+
+> 1
+
+Institute of Software Technology, High-Performance Computing, German Aerospace Center (DLR), Cologne, Germany 
+
+> 2
+
+Chair of Mathematics for Uncertainty Quantification, RWTH Aachen University, Aachen, Germany 
+
+> 3
+
+Computer, Electrical and Mathematical Sciences and Engineering Division (CEMSE), King Abdullah University of Science and Technology (KAUST), Thuwal, Saudi Arabia 
+
+> 4
+
+Center for Optimization and Reliability Engineering, UFSC, Florian´ opolis, Brazil 
+
+Abstract 
+
+Localizing a gas source with multiple unmanned aerial vehicles (UAVs) requires coordinating informative measurements while controlling motion cost. We present a stochastic control frame-work that combines continuous-time feedback with discrete Bayesian updates of source location and log-intensity. A Hamilton–Jacobi–Bellman (HJB) equation balances wind-relative control effort, crosswind patrolling, and collision and no-fly-zone penalties between measurements. At measurement times, a linearized-Gaussian approximation supplies an expected information gain reward and a predicted covariance update. A Bellman fixed point over one measurement inter-val accounts for repeated cycles under this reduced belief model, and the policy is recomputed after each actual observation. To limit computational cost, we combine one-body or pairwise HJB solutions and use wind-aligned covariance coordinates, yielding five- or seven-dimensional subproblems independent of team size. In repeated simulation trials, one-body HJB control achieves success rates within four percentage points of a greedy information-gain baseline while using less control effort. In a challenging three-UAV scenario, pairwise planning increases the fraction of trials localized within 5 m from 71% to 93%, at approximately 16 times the median runtime. Weaker discounting improves accuracy at increased motion cost, and experiments with two to four UAVs demonstrate reuse of the fixed-dimensional pairwise planner. These re-sults establish practical accuracy–effort–computation trade-offs within the tested steady-plume model. 
+
+Keywords: stochastic optimal control; information gain; multi-robot planning; Hamilton–Jacobi– Bellman 
+
+# 1 Introduction 
+
+Gas source localization (GSL) is a fundamental task in environmental monitoring and industrial safety, including pollutant monitoring and leak detection [10]. UAVs provide a natural platform 
+
+> ∗
+
+Correspondence to Andr´ e Carlon at carlon@uq.rwth-aachen.de or agcarlon@gmail.com .
+
+1arXiv:2611.37462v1 [math.OC] 27 Nov 2026 for this task: they can rapidly cover large areas, adapt trajectories online, and reach otherwise inaccessible or dangerous environments. Despite significant progress, GSL remains a challenging estimation and control problem. Mea-surements are sparse, noisy, and indirect, and wind-driven advection introduces strong spatial structure. When source intensity is unknown, different combinations of location and intensity can produce similar concentrations at a measurement position. The choice of measurement locations therefore affects how well the two can be distinguished. The problem becomes substantially more complex in multi-agent scenarios. While multiple UAVs offer increased sensing coverage, the con-troller must choose each drone’s motion while accounting for the information collected by the other drones. The state dimension grows linearly with the number of agents and makes grid-based HJB planning exponentially more expensive as the team size increases. Information-driven search addresses the sensing problem by maintaining a posterior over source parameters and steering toward informative measurement locations [28, 11, 7]. Continuous tra-jectory optimization and informative path planning also support source localization and related sensing tasks [6, 13, 12]. The difficulty addressed here is to combine continuous feedback, repeated Bayesian updates, joint inference of source location and intensity, and computationally manageable coordination of several UAVs. Our approach separates continuous motion from discrete learning. Between measurements, a Hamilton–Jacobi–Bellman (HJB) equation balances motion and operational costs against the information expected at the next observation. At measurement times, an information reward and a predicted covariance update connect consecutive planning intervals. A Bellman fixed point over one interval represents repeated cycles without prescribing a finite terminal horizon. This architecture follows the continuous-time control and discrete-observation viewpoint of Bayer et al. [2]. The central computational choice is to use a reduced belief model for planning while updating source location and log-intensity jointly from actual measurements through a Laplace approxima-tion [27, 19]. The planner holds the current parameter estimates fixed and predicts future covariance changes using a block-diagonal Fisher approximation. One-body or pairwise HJB subproblems then provide feedbacks that can be reused across the team, and a wind-aligned covariance parameter-ization removes a further grid dimension. The resulting controller is an approximation to joint belief-state control; its purpose is to retain useful information-driven feedback at a manageable computational cost. The main contributions of this work are: 1. A continuous-time stochastic control formulation for multi-drone GSL with discrete informa-tion reward and Bayesian update while inferring source location and log-intensity jointly. 2. A Bellman fixed point that approximates repeated replanning beyond the next measurement without imposing a finite terminal horizon. 3. Fixed-dimensional one-body and pairwise feedback surrogates, together with a wind-aligned belief parameterization, that reduce the dimensionality of online HJB replanning. 4. A simulation study quantifying the accuracy, control-effort, and runtime trade-offs of these approximations, including comparisons with patrol and greedy EIG control and sensitivity to discount rate and team size. 22 Related Work 
+
+Many strategies have been proposed to address the challenges of gas source localization, ranging from biologically inspired heuristics to formal stochastic control frameworks [10]. 
+
+## 2.1 Bio-Inspired and Heuristic Search 
+
+Research on GSL has long been inspired by biological observations. Flying insects navigating toward wind-borne odors often proceed upwind using counterturning patterns: when signal is absent, they perform extended “casting” or shorter “zigzagging” crosswind maneuvers [15]. Many robotic algorithms directly adopt these strategies, for example crosswind zigzagging [17] or chemotaxis [24]. Purely reactive versions are attractive for their simplicity and scalability, but do not explicitly represent source uncertainty. 
+
+## 2.2 Information-Theoretic Planning 
+
+A more principled class of approaches maintains a Bayesian belief over the source and selects actions to maximize expected information gain (EIG), a classical criterion in Bayesian optimal experimental design [18, 5]. A prominent example is Infotaxis [28], which combines a Bayesian posterior with an entropy-reduction reward while retaining the biological intuition of zigzagging and casting. Many follow-ups use related criteria such as Kullback–Leibler divergence between prior and posterior [11], or cast the problem as a partially observed Markov decision process (POMDP) with information rewards [21]. Several prominent schemes evaluate a discrete set of candidate moves in a greedy one-step lookahead fashion, which can miss longer-term strategies and may stall when the immediate information reward is zero. Chen et al. [7] introduce a Dual Control for Exploitation and Exploration (DCEE) approach that explicitly balances moving toward the current source estimate against reducing uncertainty; while more principled, it still discretizes the action space and uses a myopic horizon. Continuous alternatives include trajectory refinement for active information gathering [6], sense-in-motion source seeking [13], and cumulative informative path planning for gas-source localization [12]. The continuous-time stochastic control framework with discrete-time partial observations of Bayer et al. [2] is closely related in control architecture: it formulates partially observed control through belief-state dynamics, Bayesian updates at observation times, and HJB equations between observations. Our work uses the same continuous-time/discrete-observation viewpoint, but specializes it to gas-source localization with a differentiable plume model, a Fisher-information approximation to EIG, joint source-location/intensity inference, and low-order multi-UAV planning surrogates. 
+
+## 2.3 Learning-Based Methods 
+
+Deep reinforcement learning has also been applied to GSL. Zhao et al. [32] train a DQN-based policy for single-robot search in a turbulent plume. In adjacent source-localization settings, Le et al. [16] propose a multi-agent RL framework with value decomposition networks to encourage cooperation, albeit in a different sensing modality from gas-plume localization. Data-driven policies can handle complex environmental physics learned from experience, but they require extensive training data and do not provide problem-specific optimality or safety guarantees in the setting considered here. 32.4 Multi-Robot Coordination 
+
+In the multi-robot setting, a wide range of coordination strategies have been explored. A first distinction is between centralized strategies, which fuse all robots’ measurements into a common posterior, and decentralized ones, where each agent maintains its own belief and shares information intermittently. Heuristic approaches often minimize team travel distance or balance spatial coverage while sharing measurements, without explicitly maximizing joint information gain [22]. Formation-based methods maintain a fixed agent geometry [23], while swarm-inspired coordination draws on bio-inspired behaviors such as particle swarm optimization [4] or ant-colony optimization [20]. On the information-theoretic side, more recent approaches exploit mutual information between sensor measurements and source estimates to coordinate multiple robots [25], but often rely on distributed or approximate coordination rather than solving a fully joint continuous-time planning problem over the coupled team state. Bourne et al. [3] develop decentralized, trajectory-based information-theoretic control for multi-agent gas-leak localization, while Wiedemann et al. [29] combine probabilistic, model-based localization with cooperative experiments and explicit model uncertainty. Related distributed source-seeking methods also provide rigorous coordination analyses in adjacent sensing settings [31]. Our distinction from these methods lies primarily in the control formulation; it uses a centralized belief and approximate low-order HJB feedbacks. The proposed framework combines centralized joint estimation with continuous HJB feedback and a repeated-cycle information reward. Its computational reduction comes from solving one-body or two-body control problems and reusing their feedbacks across the team. The comparisons below therefore assess the complete approximate controller, including the cost of retaining pairwise interactions. 
+
+# 3 Problem Formulation 
+
+We now specify the plume, sensing, belief, and motion models used by the proposed control frame-work. We consider the problem of localizing an unknown pollutant source using a team of M
+
+drones whose nominal operating region is a bounded 2-D domain Ω ⊂ R2. The source is fixed at an unknown location θ ∈ Ω and emits pollutant at rate q > 0. A steady wind w = ws[cos α, sin α]⊤
+
+advects the plume with speed ws and direction α, where α is measured counterclockwise from the positive x1-axis. Thus, w points downwind and −w points upwind. 
+
+## 3.1 Concentration Model 
+
+Rather than using a full atmospheric-dispersion model, we use an analytically tractable sliced screened plume surrogate derived from an advection-diffusion-decay equation with a point source. Let ds > 0 denote the pollutant diffusivity, let τs > 0 denote its decay lifetime, and write the unknown source rate as q = qref eζ , where qref > 0 is a fixed reference rate and ζ = log( q/q ref )is dimensionless. For a horizontal position x ∈ R2, define its three-dimensional embedding ex := (x⊤, 0) ⊤, and define eθ and ew analogously. Starting from the steady three-dimensional equation 
+
+−ds∆C + ew · ∇ C + τ −1 
+
+> s
+
+C = qref eζ δ3(ex − eθ) in R3, (1) where δ3 denotes the three-dimensional Dirac distribution. Writing y = ex − eθ and C = e ew·y/(2 ds)U
+
+reduces the operator to −ds∆U + ( τ −1 
+
+> s
+
++ ∥w∥2 /(4 ds)) U . Its decaying point-source solution is 4U (y) = q exp( −κ ∥y∥)/(4 πd s ∥y∥); see [26] for general dispersion-modeling background. Restricting to the horizontal plane and choosing a core regularization of the radial terms gives the surrogate 
+
+C(x, θ, ζ ) = qref eζ
+
+4πd src(x, θ) exp( −κr c(x, θ)) exp 
+
+ w · (x − θ)2ds
+
+
+
+, (2) where εc > 0 is a core-regularization length and 
+
+rc(x, θ) = 
+
+q
+
+∥x − θ∥2 + ε2 
+
+> c
+
+, κ2 = 1
+
+dsτs
+
++ ∥w∥2
+
+4d2
+
+> s
+
+. (3) Thus, rc is the regularized source distance and κ > 0 is the inverse screening length. This steady surrogate captures the wind-aligned anisotropy used by the planner while neglecting fine-scale turbulent fluctuations, and it provides closed-form concentration evaluation, analytic sensitivities with respect to θ and ζ, and inexpensive vectorized evaluation for repeated Fisher-information and HJB computations. Analogous closed-form steady plume surrogates could be substituted without changing the estimator or planner pipeline. The experiments express the source rate q in grams per second and use qref = 1 g s −1. Because 
+
+q is difficult to measure independently, we infer the log-intensity ζ jointly with the source location (see Section 4.2). At planning time t, the current intensity estimate is ˆ qt = qref eˆζt , so C(x, θ, ˆζt) = 
+
+eˆζt C(x, θ, 0). 
+
+## 3.2 Sensing and Dynamics 
+
+Measurements are collected at times tk = t0 + k∆, k = 0 , 1, . . . , with interval ∆ > 0. The reported experiments include the observation at t0. At each tk drone i records 
+
+yik = C(xi(tk), θ, ζ ) + ϵik , ϵik ∼ N (0 , σ 2 
+
+> e
+
+), (4) independently across drones and time steps, where both the source location θ and the log-intensity 
+
+ζ are unknown. The cumulative dataset after this observation is Dk = {(xi(tj ), y ij ) : i =1, . . . , M, j = 0 , . . . , k }, with D−1 = ∅ before the initial observation. Between measurements, each drone evolves in R2 as dxi = ui dt + σd dWi, ∥ui∥ ≤ vmax , (5) where σd ≥ 0 is a diffusion coefficient and Wi are independent standard Brownian motions. We assume a filtered probability space carrying the mutually independent Brownian motions and mea-surement errors, with drone positions observed continuously and without error. Let A denote the set of admissible controls: controls that are progressively measurable with respect to the filtration generated by the continuously observed positions and measurements received up to the current time, and that satisfy ∥ui(t)∥ ≤ vmax almost surely. The source parameters are static, d θ = 0 and d ζ = 0, and are random only through the Bayesian prior and simulation ensemble. Here ui is commanded ground velocity and vmax is a ground-speed bound; consequently, ∥ui − w∥2 below is a heuristic air-relative control-effort proxy rather than a complete actuator model. The bounded set Ω denotes the nominal operating region. Trajectories are initialized in Ω. We do not impose reflecting or absorbing boundary conditions in the physical SDE. The HJB is solved on a bounded computational box with projection of off-grid semi-Lagrangian foot points; in simulation, physical 5positions are projected back into Ω only as a safeguard. The frequency and duration of physical projection are treated as numerical diagnostics in the experiments. The diffusion coefficient σd serves a dual purpose. At face value it models physical perturbations such as wind gusts or actuator noise. It also introduces a diffusion term in the HJB equation that smooths the value function over position. This smoothing may make the policy less sensitive to sharp gradients of the predicted concentration field and can therefore be interpreted as a form of regularization against model mismatch. We do not, however, claim or test a quantitative robustness guarantee with respect to σd.
+
+## 3.3 Gaussian Belief and Control Objective 
+
+Define the stacked team position and control by 
+
+Xt = [ x1(t)⊤, . . . , xM (t)⊤]⊤ ∈ R2M , ut = [ u1(t)⊤, . . . , uM (t)⊤]⊤ ∈ R2M . (6) The centralized estimator maintains a Gaussian approximation to the posterior over the full param-eter vector ξ = ( θ, ζ ) ∈ R3. The location and log-intensity components ( μt, ˆζt) of the constrained joint maximum a posteriori (MAP) estimate are the means of this Gaussian approximation. Its location covariance and log-intensity variance are Σt and σ2
+
+> ζ,t
+
+, respectively. The estimator retains location–intensity dependence when computing these marginals; the planner uses a further factor-ization described in Section 4.3. These marginal quantities are refreshed at each tk and held fixed between updates. We seek a feedback control policy u⋆(X, t ) that drives the UAVs to localize θ
+
+quickly while balancing motion cost, patrolling, collision avoidance, and zone constraints. Conceptually, the mission-level localization objective is to get μt as close as possible to the true source θ. The belief covariance trace tr( Σt) measures the local concentration of the Gaussian approximation around its MAP center. A small trace indicates high local posterior confidence, but does not by itself imply that the MAP estimate is close to the true source. We therefore combine the trace with measurement-fit and intensity-uncertainty checks in the stopping rule (Section 5.1.2). We assume ws, α, ds, and τs are known and constant (known plume physics), and that all drones share the same σ2 
+
+> e
+
+(homogeneous sensors). The assumption of constant, spatially uniform wind is an idealization. The Gaussian belief over θ should be interpreted as an unconstrained approximation, even though the physical operating region is bounded. All agents communicate without delay (centralized control). 
+
+## 3.4 Expected Information Gain as a Control Objective 
+
+Let π− 
+
+> t
+
+denote the current belief over ξ, and let Yk+1 denote the measurement batch that would be collected at a candidate team configuration X. After observing Yk+1 , Bayes’ rule gives the posterior 
+
+π+ 
+
+> t
+
+(· | Yk+1 , X). The cycle-wise expected information gain associated with X is EIG( X; π− 
+
+> t
+
+) := EYk+1 |X,π −
+
+> t
+
+DKL 
+
+ π+ 
+
+> t
+
+(· | Yk+1 , X) ∥ π−
+
+> t
+
+ . (7) Equivalently, EIG( X; π− 
+
+> t
+
+) is the mutual information between the unknown source parameters and the prospective measurement batch, conditioned on the current belief and candidate configura-tion. It therefore rewards configurations whose measurements are expected to distinguish between parameter values that remain plausible under the current belief. We use EIG as a discrete reward at measurement times. This connects estimation and con-trol: the UAVs are encouraged to reach informative configurations while balancing the motion 6and operational costs introduced below. For a fixed X, EIG is a deterministic design criterion because the expectation in (7) averages over the prospective measurement outcomes. Exact eval-uation is nevertheless generally intractable for the nonlinear plume model. Section 4.3 introduces the linearized-Gaussian approximation used to obtain a closed-form planner reward and predicted covariance update. 
+
+# 4 Method 
+
+The proposed controller treats the interval between two consecutive measurement times as one cycle of a continuous-discrete stochastic optimal control problem. Within a cycle, the UAV positions evolve continuously according to (5), while the current belief is held fixed. At the next measurement time, the candidate team configuration determines the EIG reward defined in (7), and the incoming measurements update the belief used in the next cycle. We account for continuation beyond that measurement through a repeated-cycle Bellman for-mulation. Between measurements, the value function satisfies an HJB equation associated with the continuous UAV dynamics and a running cost. At measurement time, a jump condition combines the EIG reward, a predicted covariance update, and the value of continuing from the post-measurement state. A fixed point of this one-cycle Bellman map therefore represents repeated replanning without prescribing a finite terminal horizon. To reduce the state-space dimensionality, we use a reduced approximation of a full belief-state control problem. The current MAP estimates are treated as cycle-dependent parameters, while selected covariance descriptors are included in the numerical HJB state. Each retained scalar covariance descriptor adds one dimension to the Cartesian HJB grid, which motivates the belief factorizations and parameter reductions introduced in Section 4.3. The distinction between prediction and inference is essential: the fixed point propagates covari-ance summaries under the current nominal parameter estimates, whereas each actual measurement triggers a new joint estimate and a new HJB solve. The following subsections define the running cost, the measurement update, and the approximate information reward before assembling the Bellman problem and the multi-agent feedbacks. 
+
+## 4.1 Running Cost and Planning Objective 
+
+Because UAV endurance is limited, energy expenditure is a practical bottleneck in prolonged search missions. We therefore seek policies that localize the source efficiently not only in accuracy and time, but also in cumulative control effort relative to the ambient wind. For a mission horizon 
+
+T > 0, we use the quadratic functional 
+
+E := 
+
+> M
+
+X
+
+> i=1
+
+Z T
+
+> 0
+
+∥ui(t) − w∥2 dt. (8) We interpret E as a wind-relative control-effort proxy related to propulsion energy expenditure, not as a physical power or battery model. It has units m 2 s−1. This proxy directly motivates the first term in the running cost below. Over each interval between consecutive measurement times, 7the team accumulates the running cost 
+
+L(X, u, t ) = 
+
+> M
+
+X
+
+> i=1
+
+c1
+
+2 ∥ui − w∥2
+
+| {z }
+
+> wind-relative control effort
+
++
+
+> M
+
+X
+
+> i=1
+
+c2
+
+2 ∥ui − up(xi, t )∥2
+
+| {z }
+
+> patrol deviation
+
++ c3
+
+X
+
+> 1≤i<j ≤M
+
+f (∥xi − xj ∥)
+
+| {z }
+
+> collision
+
++ c4
+
+X
+
+> i,ℓ
+
+gℓ(xi)
+
+| {z }
+
+> no-fly zones
+
+,
+
+(9) where c1, c 2 > 0 and c3, c 4 ≥ 0 are user-specified weights; zero penalty weights disable the corre-sponding terms. We scale the objective to be dimensionless, so L has units s −1: c1 and c2 have units s m −2, while c3 and c4 have units s −1 when the logistic potentials are dimensionless. The coefficient c1 scales the wind-relative control-effort proxy (8) relative to the other objective terms; it should not be interpreted as a calibrated conversion from velocity to physical energy. The patrol field up encourages systematic crosswind patrolling. We use a sinusoidal path rotated to the wind direction, 
+
+up(x, t ) = R(α)
+
+−p1 − ρ2
+
+ρ sin( ωt )
+
+
+
+vmax , R(α) = 
+
+cos α − sin α
+
+sin α cos α
+
+
+
+, (10) with ρ ∈ (0 , 1) and ω = 2 π/T p. This choice keeps ∥up∥ ≤ vmax , gives a constant upwind component p1 − ρ2vmax opposite to w, and superimposes a sinusoidal crosswind component of amplitude 
+
+ρv max .The collision potential f is logistic with amplitude γmax > 0: 
+
+f (d) = γmax 
+
+1 + ead −b , f ′(d) = −γmax a ead −b
+
+(1 + ead −b)2 < 0, (11) calibrated from radii 0 ≤ dmin < d max and confidence pc ∈ (1 /2, 1): 
+
+a = 2 ln( pc/(1 − pc)) 
+
+dmax − dmin 
+
+, b = a dmax + dmin 
+
+2 . (12) The radii bracket the transition band: f (dmin ) = pcγmax and f (dmax ) = (1 −pc)γmax . For pc close to one, the penalty is nearly saturated inside dmin and small beyond dmax . The no-fly penalties gℓ use the same logistic form, evaluated at a signed distance from the boundary of zone Zℓ. Define sℓ(x) = dist( x, Zℓ) for x /∈ Z ℓ and sℓ(x) = − dist( x, ∂ Zℓ) for x ∈ Z ℓ; then gℓ(x) = γℓ/(1+exp( aℓsℓ(x)−bℓ)), calibrated analogously to (12). The collision and no-fly terms are finite soft penalties and do not provide hard safety guarantees. 
+
+## 4.2 Laplace Belief Update 
+
+The full parameter vector is ξ = ( θ, ζ ) ∈ R3. We use independent Gaussian prior factors N (μ0, Σ0)for θ and N (¯ζ0, ¯σ2
+
+> ζ, 0
+
+) for ζ, restricted to the search box below. Here the subscript 0 on the prior parameters denotes their fixed values before the first observation; time-indexed quantities such as 
+
+Σt0 denote the updated belief. 8Because C(·, θ, ζ ) is nonlinear in ξ, the posterior is non-Gaussian. For the Gauss–Newton Laplace-type update [27], we find ξMAP = ( θMAP , ζ MAP ) by minimizing the negative log-posterior 
+
+J (ξ) = 12 (θ − μ0)⊤Σ−10 (θ − μ0) + (ζ − ¯ζ0)2
+
+2¯ σ2
+
+> ζ, 0
+
++ 12σ2
+
+> e
+
+X
+
+> i,j
+
+(yij − C(xi(tj ), θ, ζ )) 2 , (13) where the sum includes all drones and measurement times in Dk. We solve 
+
+ξMAP ∈ argmin 
+
+> θ∈Ω, ζ ∈[ζmin ,ζ max ]
+
+J (θ, ζ ). (14) The prior normalizing constants are fixed and can be omitted from the constrained minimization. At the MAP estimate, let JC ∈ RM (k+1) ×3 be the Jacobian whose rows are ∇ξC(xi(tj ), ξMAP )⊤,and define the prior covariance P0 := diag( Σ0, ¯σ2
+
+> ζ, 0
+
+). The Gauss–Newton precision matrix is 
+
+HGN = P −10 + 1
+
+σ2
+
+> e
+
+J⊤ 
+
+> C
+
+JC , (15) which retains the θ–ζ cross-terms from the likelihood. Because P0 ≻ 0 and J⊤ 
+
+> C
+
+JC ⪰ 0, the matrix 
+
+HGN is positive definite and therefore invertible. The marginal covariance blocks are consequently 
+
+Σtk =  H−1GN 
+
+ 
+
+> θθ
+
+, σ2 
+
+> ζ,t k
+
+=  H−1GN 
+
+ 
+
+> ζζ
+
+. (16) The joint Gaussian covariance surrogate H−1GN retains the location–intensity dependence. It is evaluated at the constrained MAP estimate. The Gaussian remains untruncated even when a bound is active, so its covariance omits the effects of the bounds on the posterior shape. The marginal covariance blocks are passed to the planner. The planner then uses a block-diagonal Fisher approximation to predict the effect of prospective future measurements (see Section 4.3). 
+
+## 4.3 Linearized-Gaussian EIG and Planner Belief Jump 
+
+To evaluate the information objective (7) inside the control problem, the planner uses the factored Gaussian prior 
+
+π− 
+
+> t
+
+= N (μt, Σt) × N (ˆζt, σ 2
+
+> ζ,t
+
+), (17) and a first-order linearization of the measurement model. This approximation yields a closed-form EIG and a predicted covariance update that can be evaluated without integrating over prospective measurement outcomes. At the current nominal parameter ξ⋆ := ( μt, ˆζt) ∈ R3, the exact 3 × 3 Fisher information of the joint measurement model has cross-terms between θ and ζ,
+
+F 3×3(X) = 1
+
+σ2
+
+> eM
+
+X
+
+> i=1
+
+∇ξC(xi, ξ⋆) ∇ξC(xi, ξ⋆)⊤, (18) where ξ⋆ is the current joint MAP estimate (cf. (13)). A symmetric 3 × 3 joint covariance has six independent entries. To avoid carrying all six covariance coordinates in the numerical control state, we adopt the following block-diagonal approximation: 9• (B1) Independent prior: consistent with the marginalized planner prior π− 
+
+> t
+
+, the joint prior covariance is approximated by Ξ := diag( Σt, σ 2
+
+> ζ,t
+
+), i.e. θ and ζ are treated as a priori independent at each planning cycle. 
+
+• (B2) Block-diagonal Fisher information: the cross-terms Fθj ,ζ = σ−2
+
+> e
+
+P
+
+> i
+
+(∂θj C)( ∂ζ C)are dropped from F 3×3.The resulting factored representation retains the three independent entries of the 2 × 2 location covariance and the intensity variance, but discards the two location–intensity cross-covariances. It therefore reduces the number of scalar covariance coordinates from six to four. After (B2) removes the cross-information terms, the surrogate precision is block-diagonal and the cycle-wise EIG factorizes: 
+
+Proposition 1 (block-diagonal linearized-Gaussian planner EIG) . Under a first-order Taylor lin-earization of C(·, ξ) about the current nominal parameter ξ⋆ = ( μt, ˆζt), additive Gaussian measure-ment noise, and the block-diagonal approximation (B1)–(B2), the cycle-wise EIG of the resulting Gaussian planner surrogate is 
+
+EIG( X; π− 
+
+> t
+
+) = 12 log det  I2 + Σt Fθ (X)| {z }
+
+> location IG
+
++ 12 log  1 + σ2 
+
+> ζ,t
+
+Fζ (X)| {z }
+
+> intensity IG
+
+, (19) 
+
+where 
+
+Fθ (X) = 1
+
+σ2
+
+> eM
+
+X
+
+> i=1
+
+∇θ C(xi, μt, ˆζt) ∇θ C(xi, μt, ˆζt)⊤ ∈ R2×2, (20) 
+
+Fζ (X) = 1
+
+σ2
+
+> eM
+
+X
+
+> i=1
+
+ ∂C ∂ζ (xi, μt, ˆζt)
+
+2
+
+∈ R. (21) A derivation for the location term is given in Section A; the intensity term follows identically by treating ζ as a one-dimensional parameter. For the plume model in Section 3.1, C(x, θ, ζ ) = 
+
+eζ C(x, θ, 0), hence ∂ζ C(x, θ, ζ ) = C(x, θ, ζ ). Therefore Fζ = σ−2
+
+> e
+
+P 
+
+> i
+
+C(xi, μt, ˆζt)2: the intensity Fisher information is the summed squared predicted signal divided by the noise variance, and the intensity EIG grows logarithmically with this quantity. Retaining the θ–ζ cross-information terms, while still using the independent prior Ξ of (B1), gives the linearized-Gaussian expression EIG full = 12 log det 
+
+
+
+I3 + Ξ1/2F 3×3Ξ1/2
+
+. (22) Equation (19) is the planner surrogate used here after applying assumptions (B1)–(B2). It has a definite directional bias. Indeed, writing Ξ1/2F 3×3Ξ1/2 =  A CC⊤ B
+
+ ⪰ 0, the Schur-complement identity gives det( I3 +Ξ1/2F 3×3Ξ1/2) = det( I+A) det  I + B − C⊤(I + A)−1C ≤ det( I+A) det( I+B). (23) Thus, deleting the cross-information block makes the factored planner EIG an upper bound on EIG full and can overvalue configurations in which location and intensity are strongly confounded. The comparison isolates (B2), since both sides use the same independent prior Ξ; it does not bound 10 the effect of (B1), because the Laplace belief H−1GN generally has nonzero θ–ζ cross-covariances and no such ordering holds once the prior itself is correlated. The factored form (19) has two important consequences. First, the closed form depends only on the candidate drone positions and current covariance summaries, so it can be evaluated without sampling future measurement realizations and inserted directly as the jump reward in the HJB. Second, the belief state splits accordingly: under (B1)–(B2) the location and intensity uncertainties evolve independently at each jump, 
+
+Σ+ =  Σ−1 
+
+> t
+
++ Fθ
+
+−1, σ2 
+
+> ζ, +
+
+=  σ−2 
+
+> ζ,t
+
++ Fζ
+
+−1, (24) so the planner can represent the intensity variance by one scalar covariance coordinate without coupling it to Σ. Equation (24) is the planner’s local Gaussian/Fisher jump model used to predict the effect of a prospective measurement. After a real measurement arrives, the actual belief is recomputed by the Laplace update (13)–(16) using the accumulated dataset. 
+
+## 4.4 Repeated-Cycle HJB and Bellman Fixed Point 
+
+Since measurements arrive at the fixed interval ∆, and the planner is re-invoked after every real observation, we consider a discounted one-cycle control problem conditioned on the current nominal belief means ( μt, ˆζt). This should be interpreted as a tractable reduced approximation of the full belief-state control problem, rather than as propagation of the full conditional law between observation times. 
+
+4.4.1 Control Formulation and Feedback 
+
+For a cycle beginning at tk, we use the local time τ = t − tk ∈ [0 , ∆] and write Lk(X, u, τ ) := 
+
+L(X, u, t k + τ ). The planning problem repeats this interval’s patrol waveform in every virtual cycle, while actual replanning advances to the next physical-time interval. The value function below belongs to the current problem k, whose index is suppressed; this waveform replay is an additional planning approximation. Let r > 0 be an exponential discount rate, with units s −1, and let 
+
+Sτ := ( Xτ , Σ, σ 2 
+
+> ζ
+
+), τ ∈ [0 , ∆) , (25) denote the reduced cycle-state process, where only the drone-position component Xτ evolves contin-uously between measurements while Σ and σ2 
+
+> ζ
+
+are held fixed over the cycle. For a given cycle-start state s = ( X, Σ, σ 2 
+
+> ζ
+
+), the post-measurement state is 
+
+S+∆ := ( X∆, Σ+, σ 2
+
+> ζ, +
+
+), (26) with ( Σ+, σ 2
+
+> ζ, +
+
+) given by (24). Let V (τ, s ) denote the value at local cycle time τ and reduced state 
+
+s. Its cycle-start trace satisfies the self-referential Bellman equation 
+
+V (0 , s ) = inf  
+
+> u∈A
+
+E
+
+"Z ∆0
+
+e−rτ Lk(Xτ , uτ , τ ) d τ + e−r∆
+
+V (0 , S +∆) − EIG( X∆; π− 
+
+> tk
+
+)
+
+
+
+S0 = s
+
+#
+
+, (27) where the expectation is taken over the drone-motion noise on the interval [0 , ∆]. The EIG reward appears with a minus sign because the controller minimizes cost: informative measurements lower 11 the objective, while motion cost and continuation also influence the chosen control. The occurrence of V (0 , S +∆) on the right-hand side accounts for continuation after the next measurement. On 0 ≤ τ < ∆, the same value function satisfies the Hamilton–Jacobi–Bellman PDE, interpreted in the viscosity sense [8], 
+
+−∂τ V = min 
+
+> ∥ui∥≤ vmax
+
+h
+
+Lk(X, u, τ ) + ( ∇XV )⊤u + 12 σ2
+
+> d
+
+∆XV − rV 
+
+i
+
+, (28) where ∆XV := 
+
+> M
+
+X
+
+> i=1
+
+∆xi V =
+
+> M
+
+X
+
+> i=1 2
+
+X
+
+> m=1
+
+∂2 
+
+> xi,m xi,m
+
+V (29) is the Laplacian over the full team-position variable, and the diffusion term accounts for drone motion noise (5). The backward PDE is closed by the terminal jump condition 
+
+V (∆ −, s ) = V  0, I(s) − 12 log det  I2 + Σ Fθ (X) − 12 log  1 + σ2 
+
+> ζ
+
+Fζ (X), (30) where I(s) = ( X, Σ+, σ 2
+
+> ζ, +
+
+) is the deterministic planner jump defined by (24). The factor e−r∆ in (27) is generated by the discount term −rV during backward integration and therefore does not appear again in (30). Because L is quadratic in each ui, the minimizer is available in closed form, 
+
+u⋆i = Π vmax 
+
+ c1w + c2up(xi, t k + τ )
+
+c1 + c2
+
+− ∇xi V (τ, s )
+
+c1 + c2
+
+
+
+, (31) where Π vmax denotes Euclidean projection onto the closed velocity ball, Πvmax (a) = 
+
+
+
+a, ∥a∥ ≤ vmax ,vmax 
+
+∥a∥ a, ∥a∥ > v max . (32) 
+
+4.4.2 Numerical Solution 
+
+We pose the continuous spatial problem on R2M , with bounded-value behavior inherited from the bounded controls, running cost, and jump reward. Numerically, the relative spatial box is 
+
+Dz = (Ω − μt)M : each coordinate endpoint is the corresponding physical-domain endpoint minus the current mean. Thus a drone inside Ω lies inside its relative spatial grid. Absolute no-fly penalties are evaluated at xi = zi + μt. Off-grid interpolation foot points are clipped to the computational box; this numerical closure is distinct from projecting simulated physical positions into Ω and from clamping covariance coordinates. For a fixed cycle k, let Bk denote the map that takes a candidate cycle-start trace to the new time-zero trace produced by one backward solution of (28) with the jump (30). We again suppress 
+
+k when discussing one such solve. For the continuous reduced control problem with well-defined transitions and bounded running cost and jump reward, the Bellman map is a sup-norm contraction with factor e−r∆ < 1, so its Picard iteration 
+
+Vn+1 = B[Vn], V0 = 0 , n = 0 , 1, 2, . . . (33) converges geometrically to the cycle-start trace V (0 , ·). Here Vn approximates the cycle-start trace, and V0 = 0 initializes the fixed-point iteration. The backward PDE uses the jump condition (30) at 12 the end of each cycle. Each Bellman application requires one backward HJB solve on a Cartesian grid over [0 , ∆]. For a numerical step of length h, let W be the next-time array, Qh clipped multilinear interpolation, Dh the spatial discrete Laplacian, and uh the control (31) evaluated using finite-difference gradients of W . The implemented update is 
+
+W − = e−rh Qh[W ]( s + h(uh, 0)) + 1 − e−rh 
+
+r
+
+ Lk(X, uh, τ ) + 12 σ2
+
+> d
+
+DhW  . (34) Belief coordinates remain fixed in this step, and the control is selected from the value gradient. The continuous contraction result does not directly establish contraction of this discrete update; its residual is used as an iteration stopping criterion. The finite-difference and feedback-evaluation conventions are specified in Section 5.1.4. In practice, Picard iteration can be replaced by Anderson acceleration applied to the residuals Rn := B[Vn] − Vn, using a short window of previous iterates to extrapolate the next update while targeting the same Bellman fixed point [1]. That is, after computing several residuals Rn, the next iterate is formed from a small least-squares combination of recent Bellman images rather than from the raw Picard step alone. Anderson acceleration with depth m = 3 is used in all reported experiments (see Section 5.1). The implemented acceptance statistic is the normalized Bellman residual 
+
+ρn := ∥B [Vn] − Vn∥∞
+
+1 + ∥Vn∥∞
+
+. (35) A solve is accepted when ρn < 10 −3; otherwise it is retried from scratch with ∆ tHJB /2 and the same iteration cap. An Anderson proposal is accepted only if it is finite and does not increase ρn relative to the raw Picard proposal. If the retry also fails, the implementation records nonconvergence and returns its final iterate; such cases are not accepted in the reported comparisons. After each real measurement at tk, the Laplace update (13) produces updated belief parameters (μtk , Σtk , σ 2 
+
+> ζ,t k
+
+). The fixed-point (33) is then resolved from scratch with the new belief, and the resulting policy is applied until tk+1 .
+
+4.4.3 State Representation 
+
+During one HJB solve, covariance descriptors vary across the grid and change through the predicted measurement jumps; they remain constant along each between-measurement trajectory. The ob-served covariances determine the cycle-start state and grid extent, while the current parameter estimates, wind, plume parameters, and cost weights remain fixed throughout the solve. Positions are represented relative to the current location estimate, zi = xi − μt. The covariance Σ is encoded by its log-eigenvalues (log λ1, log λ2) and principal angle ϕ; together with the log-intensity variance log σ2 
+
+> ζ
+
+, this yields the reduced numerical HJB state 
+
+s =  z1, . . . , zM , log λ1, log λ2, ϕ, log σ2
+
+> ζ
+
+ ∈ R2M +4 . (36) At the measured belief, λ1 ≥ λ2 > 0 are its ordered eigenvalues and ϕ is the principal-eigenvector angle relative to the x1-axis, understood modulo π. These descriptors define the covariance coor-dinates; their numerical grid and interpolation conventions are given in Section 5.1.4. We refer to the four scalar covariance descriptors log λ1, log λ2, ϕ, and log σ2 
+
+> ζ
+
+as the belief axes of the Cartesian HJB grid. 13 4.5 Scalability Approximations 
+
+The 2 M + 4-dimensional HJB state of the joint M -agent factored planner is tractable only for small 
+
+M . Rather than solving this joint problem, we introduce two complementary approximations that restrict the solve to low-dimensional subproblems independent of M .
+
+4.5.1 Wind-Aligned Belief Parameterization 
+
+We parameterize the posterior covariance by its two eigenvalues and its principal-axis angle ϕ. A natural approximation, illustrated in Figure 1, is to fix ϕ = α (the plume-axis direction), removing the angle axis and reducing state dimension from 2 M + 4 to 2 M + 3. This eliminates one grid di-mension from the HJB, saving a factor of nb in compute (the number of grid points along that axis). Initialization uses the measured covariance’s ordered eigenvalues with the fixed wind orientation. At each predicted jump, the planner decodes the covariance, forms the Fisher blocks, applies (24), extracts the ordered updated eigenvalues, and reorients them onto the wind axes. This spectral reorientation differs from deleting off-diagonal entries in the wind basis. The resulting covariance is then encoded for continuation interpolation using the grid conventions in Section 5.1.4. The align-ment is an empirical approximation; Section 5.2 measures its effect on localization and planning time. −4 −3 −2 −1 0 1 2 3 4x[m] 
+
+> −4
+> −3
+> −2
+> −101234y[m]
+> Confidence ellipses and the wind
+> 1σ
+> Wind
+
+Figure 1: Successive 1 σ belief contours after repeated observations, together with an arrow indi-cating the wind direction. The dominant direction of uncertainty is visibly aligned with the wind. This is exploited to reduce the dimensionality of the HJB. 14 4.5.2 One-Body and Pairwise Planning Surrogates 
+
+Rather than solving the full M -agent HJB, we define two low-dimensional surrogate policies whose per-cycle HJB subproblem dimension is independent of team size. Both policies control the full team using a shared belief. One-body planning evaluates each drone’s prospective measurements independently within the HJB subproblem. Pairwise planning evaluates two drones together, al-lowing their combined information and interaction costs to influence the feedback. Aggregating the pairwise value gradients then gives each drone a command that depends on the positions of the other team members. 
+
+One-body planning. A single (2 + db)-dimensional fixed-point problem is solved, with db = 3 accounting for the two log-eigenvalues and the log-intensity variance (the principal angle is fixed by the wind-aligned approximation). From its solution we obtain a feedback u(1) (zi, Σ, σ 2 
+
+> ζ
+
+) that is reused for every drone independently. Because the one-body HJB describes only a single drone, pairwise collision structure is absent; it must be reintroduced via an explicit gradient correction, 
+
+ui ← Πvmax 
+
+u(1)  
+
+> i
+
+(zi, Σ, σ 2 
+
+> ζ
+
+) − τcol 
+
+c3
+
+c1 + c2
+
+∇xi
+
+X 
+
+> j̸=i
+
+f (∥xi − xj ∥)
+
+ , (37) where τcol > 0 is a time scale, independent of the simulation and HJB timesteps, making the correction a velocity. The nominal feedback is projected first, then corrected and projected again; the minus sign gives repulsion because f ′(d) < 0. For numerical evaluation, the pair gradient uses 
+
+f ′(rϵ)( xi −xj )/r ϵ, with rϵ = max( ∥xi − xj ∥ , 10 −8 m). The correction vanishes at exact coincidence, and the safeguard does not guarantee separation. 
+
+Pairwise planning. A (4 + db)-dimensional two-agent HJB problem is solved, yielding a pair feedback u(2) (zi, zj , Σ, σ 2 
+
+> ζ
+
+) ∈ R4. Let V (2) denote the corresponding pairwise value function and define the aggregated value gradient for drone i by ¯gi := 1
+
+M − 1
+
+X 
+
+> j̸=i
+
+∇zi V (2) (zi, zj , Σ, σ 2 
+
+> ζ
+
+), ui = Π vmax 
+
+ c1w + c2up(xi, t )
+
+c1 + c2
+
+− ¯gi
+
+c1 + c2
+
+
+
+. (38) Thus, the implementation averages pairwise value gradients and applies the quadratic Hamiltonian minimizer and velocity projection once; it does not average already projected pair controls. Collision and no-fly penalties enter ¯ gi through the two-agent HJB, and the final multi-agent command uses the same runtime safeguard (37), with τcol = 1 s for both controllers in the reported experiments. Equation (38) is a heuristic aggregation of two-agent feedbacks, not the exact minimizer of a globally defined M -agent HJB. The one-body and pairwise policies are fixed-dimensional feed-back surrogates whose empirical behavior is evaluated in Section 5; they are not error-controlled approximations of the full M -agent value function. For both surrogates, the per-cycle HJB subproblem dimension is independent of M : the one-body subproblem is always (2 + db)-dimensional (5-dimensional in the experiments reported here) and the pairwise subproblem is always (4+ db)-dimensional (7-dimensional), regardless of team size. The HJB table dimension and the cost of constructing one table are independent of M . At online evaluation, one-body table queries cost O(M ) and pairwise table queries cost O(M 2). The all-pairs collision correction makes evaluation of either complete command O(M 2). These costs are separate from joint data assimilation, whose dataset grows with team size and mission duration. 15 Algorithm 1 Closed-loop repeated-cycle HJB controller  
+
+> 1:
+
+Initialize belief parameters ( μ0, Σ0, ˆζ0, σ 2
+
+> ζ, 0
+
+), drone positions {xi(0) }Mi=1 , and accumulated dataset D−1 = ∅. 
+
+> 2:
+
+if the initial time precedes the first scheduled observation then  
+
+> 3:
+
+Solve using the prior and propagate feedback until that observation or T . 
+
+> 4:
+
+end if  
+
+> 5:
+
+for each scheduled measurement time tk ≤ T , including the initial time if configured do  
+
+> 6:
+
+Collect yik ; compute (43) with the pre-update estimates; form Dk. 
+
+> 7:
+
+Solve (13) and form the updated covariance via (16).  
+
+> 8:
+
+if the full stopping rule in Section 5.1.2 is met, or tk = T then  
+
+> 9:
+
+break  
+
+> 10:
+
+end if  
+
+> 11:
+
+Build the relative grid; fix nominal means, wind, plume, costs, and this cycle’s patrol wave-form.  
+
+> 12:
+
+Solve (27)–(33) with the documented retry convention.  
+
+> 13:
+
+Propagate feedback to the next observation or T . 
+
+> 14:
+
+end for 
+
+## 4.6 Closed-Loop Procedure 
+
+Algorithm 1 summarizes the complete closed-loop repeated-cycle HJB controller. 
+
+# 5 Experiments 
+
+The experiments examine the computational and mission-level trade-offs introduced by the reduced controller. We first measure the cost and accuracy of wind alignment, then compare one-body HJB control with patrol and greedy EIG policies. The remaining studies test whether pairwise feedback improves cooperative localization, how discounting changes the accuracy–effort trade-off, and how the pairwise controller behaves as the team grows from two to four drones. 
+
+## 5.1 Experimental Setup 
+
+5.1.1 Simulation Scenarios 
+
+We use two simulation scenarios. The first is a baseline scenario designed to compare one-body HJB replanning against non-adaptive patrol and greedy one-step EIG. The second is a more challenging cooperative scenario designed to test pairwise planning and discount sensitivity and is illustrated in Figure 2. Both scenarios use three drones unless stated otherwise, the sliced screened plume model from Equation (2), joint source-location/log-intensity inference, Anderson-accelerated fixed-point iteration, and the diagnostic stopping structure described in Section 5.1.2. Their numerical param-eters are summarized in Table 1. In each scenario the source coordinates are sampled independently and uniformly over the stated source box. In the baseline scenario, the source intensity q is chosen analytically so that the source-point signal-to-noise ratio 
+
+SNR 0 := C(θ, θ, ζ )
+
+σe
+
+(39) 16 −300 −200 −100 0 100 200 300 x [m] 
+
+> −300
+> −200
+> −100 0100 200 300 y [m] No-fly zone Source location box Initial drones Illustrative source Wind
+
+123
+
+> −6
+> −5
+> −4
+> −3
+> −2log 10  concentration
+
+Figure 2: Challenging cooperative scenario geometry. The figure shows the initial drone positions, the source-spawn box, the no-fly zones, the weak vertical wind, and plume contours for an illustrative source at the center of the source box. 17 Table 1: Simulation scenarios used in the numerical experiments. Units are included in the quantity column; shared entries are merged across the two scenario columns. 
+
+Quantity Baseline Challenging cooperative Purpose Baseline comparisons (one-body HJB, greedy EIG, patrol) One-body vs. pairwise planning; discount sensitivity Drones M = 3 M = 3 Domain coordinates [m] [−500 , 500] 2 [−360 , 360] 2
+
+Initial drone positions [m] (−450 , 400) , (−400 , −100) ,
+
+(−450 , −400) (−220 , 90) , (−220 , 0) ,
+
+(−220 , −90) Source-box coordinates [m] [150 , 400] × [−250 , 250] [200 , 310] × [−110 , 110] Source intensity chosen to match SNR 0 ∈ { 50 , 100 , 150 , 200 }
+
+q = 60 Prior mean [m] (0 , 0) (255 , 0) Prior covariance [m 2] 300 2I2 diag(90 2, 110 2)Log-intensity prior and bounds 
+
+N (log 30 , 5.0) on [2 , 10] N (log 45 , 1.0) on [log 10 , log 500] Wind [m s −1] (−5, 1.5) (0 , 0.5) Plume parameters ds = 80 m 2 s−1, τ s = 3000 s , ε c = 5 m ds = 90 m 2 s−1, τ s = 2600 s , ε c = 22 m Measurement noise std. σe = 5 × 10 −5 σe = 2 × 10 −5
+
+No-fly zones [m] none circles ( −95 , 0) , R = 55, (35 , 120) , R = 50, (35 , −120) , R = 50 Collision model [m] dmin = 50 , d max = 70 , γ max =100 , p c = 0 .99 
+
+dmin = 45 , d max = 90 , γ max =80 , p c = 0 .99 Cost weights c1 = c2 = 10 −4, c 3 = 10 −2, c 4 = 0 c1 = 10 −4, c 2 = 10 −5, c 3 =10 −2, c 4 = 1 .8Collision time scale τcol = 1 s Patrol parameters Tp = 200 s , ρ = 0 .8 Tp = 220 s , ρ = 0 .82 Velocity bound [m s −1] vmax = 12 vmax = 10 Measurement interval [s] ∆ = 5 ∆ = 30 Simulation timestep [s] ∆t = 0 .05 ∆t = 0 .1Horizon [s] T = 400 T = 600 Dynamics noise std. [m s −1/2]
+
+σd = 0 .5 σd = 0 .3Discount rate [s −1] r = 0 .3 s −1 r = 0 .3 s −1 for pairwise showcase; swept in discount study Fixed-point solver Anderson m = 3, tolerance 10 −3,maximum 40 iterations Anderson m = 3, tolerance 10 −3,maximum 12 iterations HJB discretization nominal ∆ x = 50 m (20 nodes; actual 52 .63 m), nominal coarse spacing 100 m (10 nodes; actual 111 .11 m), ∆tHJB = 0 .1 s nominal ∆ x = 60 m (12 nodes; actual 65 .45 m), nominal coarse spacing 120 m (6 nodes; actual 144 m), ∆ tHJB = 1 s, 3 belief grid points per uncertainty axis 
+
+18 matches the requested level. For the sliced screened plume (2), evaluating at x = θ gives 
+
+C(θ, θ, ζ ) = eζ
+
+4πd sεc
+
+exp( −κε c), (40) so SNR 0 is linear in q = qref eζ and can be inverted directly when constructing each randomized scenario. The challenging cooperative scenario places the source away from the initial drone positions and introduces obstacles along the search region. It tests whether pairwise planning and weaker discounting help the team reach informative measurement locations while managing motion cost and operational penalties. 
+
+5.1.2 Outcome Metrics and Stopping Criterion 
+
+To measure control effort, we approximate the continuous functional E from (8) by the discrete quantity E. The drone dynamics are integrated over Nt time steps of size ∆ t, and the velocity command uni is held fixed over the n-th simulation step, giving the Riemann sum 
+
+E =
+
+> M
+
+X
+
+> i=1
+> Nt−1
+
+X
+
+> n=0
+
+∥uni − w∥2 ∆t. (41) Thus, E is the numerical approximation reported for E, and both quantities have units m 2 s−1.Reported travel distance is the sum P 
+
+> i,n
+
+xn+1  
+
+> i
+
+− xni over simulated position increments, including noise and physical-domain projection, at the fixed timestep in Table 1. Early termination in the numerical experiments is not triggered solely by the location covariance becoming small. The stopping rule combines the residual of the new batch, predicted using the pre-assimilation estimates at t− 
+
+> k
+
+, with the location and intensity variances after assimilation. Its three conditions are tr( Σtk ) < ϵ σ , (42) 1
+
+M
+
+> M
+
+X
+
+> i=1
+
+yik − C(xi(tk), μt−
+
+> k
+
+, ˆζt−
+
+> k
+
+)
+
+σe
+
+!2
+
+< ϵ res , (43) 
+
+σ2 
+
+> ζ,t k
+
+< ϵ ζ . (44) Each condition serves a distinct purpose. The trace criterion (42) measures whether the source-location belief has contracted enough for the localization task itself. The residual criterion (43) checks the new batch against the predicted concentrations. The intensity-variance criterion (44) ensures that the joint inference problem has not left the source strength essentially undetermined even though the location covariance alone appears small. Together, these three checks define a heuristic diagnostic stopping rule that is more restrictive than a location-covariance threshold alone. The baseline scenario uses 
+
+ϵσ = 10 m 2, ϵres = 3 , ϵζ = 0 .5, (45) after at least 20 measurement updates and for 3 consecutive satisfied checks. The challenging cooperative scenario uses the less restrictive thresholds 
+
+ϵσ = 40 m 2, ϵres = 8 , ϵζ = 2 , (46) 19 after at least 6 measurement updates and for 2 consecutive satisfied checks. In the experiments below, a run may terminate early if this diagnostic criterion is met; otherwise it continues until the fixed horizon T . In the baseline comparison, a trial is successful if the final source-location estimate μfinal satisfies 
+
+∥μfinal − θ∥ ≤ 50 m , (47) and unsuccessful otherwise. For the cooperative studies, we report final localization error directly together with success rates at several tighter error thresholds. 
+
+5.1.3 Statistical Protocol 
+
+All randomized comparisons use a paired seed protocol whenever multiple methods are evaluated on the same scenario: a common seed fixes the source location and measurement-noise realization, so differences between methods are due to the feedback policy. For a given seed, source sampling and the simulation-noise stream are initialized identically across methods; the deterministic MAP-start generator is indexed by the same seed and measurement time. Thus, paired methods share source draws, noise draws, and MAP candidate sets, although their different trajectories evaluate the common noise sequence at different positions. For binomial rates, we report two-sided Wilson score 95% confidence intervals [30]. For medians and medians of paired seed-level differences, we report two-sided bias-corrected and accelerated (BCa) bootstrap 95% confidence intervals [9], using 10 ,000 resamples of the independent seeds. The shaded 10th–90th percentile bands in the figures show distributional spread across trials and should not be interpreted as inferential confidence intervals. 
+
+5.1.4 Computational Settings 
+
+The MAP problem is solved by constrained multi-start quasi-Newton optimization (L-BFGS-B) over the source-location and log-intensity bounds. The optimizer is initialized from 256 uniformly sampled candidate source locations in Ω, augmented by the current belief mean and the initial prior mean, with the log-intensity always initialized from the current estimate. The negative log-posterior is evaluated at all candidates; only the 8 best are refined by the local optimizer, and the lowest resulting optimum is retained. If all top candidates yield non-finite results, the single best initial guess is refined as a fallback. Optimizer status is recorded; a finite best result or the fallback’s returned estimate is used even when the optimizer reports failure. At every real measurement time the Bellman fixed point is recomputed from scratch with the updated belief; no value table is reused across measurement cycles or parameter values. The HJB grid is built over the translated spatial box (Ω − μt)M described in Section 4.4. For multi-drone HJB grids, the first drone’s spatial axes use the primary node count, while all other drone spatial axes use the listed coarse node count. The log-eigenvalue and log-intensity-variance axes each span a factor of 1 .5 below their current value, that is, [log( λ/ 1.5) , log λ] for a covariance eigenvalue λ and likewise for log σ2 
+
+> ζ
+
+.Predicted measurement jumps that leave a log-variance interval are clamped to its endpoints before multilinear interpolation of the continuation value. The information reward still uses the untruncated Fisher update, so it need not equal the entropy reduction of the represented covariance transition; positive reward may persist at a variance floor. This is a finite-grid approximation to continuation, separate from the actual Laplace update after each observation. The two variance coordinates are decoded directly at Cartesian grid nodes, including com-binations with reversed ordering, and sorted again after a predicted measurement update. In 20 the full-angle comparison, the angle grid has the same node count as a belief axis and spans [ϕ0 − π/ 4, ϕ 0 + π/ 4], where ϕ0 is the measured principal angle. Updated angles are wrapped mod-ulo π from the lower endpoint and clamped to this local interval. Spatial derivatives use centered interior and one-sided boundary differences; Dh applies the first-derivative operation twice along each spatial axis, using second-order edge formulas when at least three nodes are available. Spatial interpolation foot points are clipped at the computational boundary. One-body feedback differentiates a space–time multilinear value interpolant with per-turbations of 0 .01 grid spacings and clipped endpoints; pairwise feedback interpolates stored spatial gradients in space and time before aggregation. Residual evaluation and the final backward solve require additional Bellman applications beyond the reported solver iterations. The archived run configurations, trajectories, and reproduction instructions are available in the v0.1.0 computational archive 1. The reported results were generated with revision f1ff89c , whose source is included in the archive alongside the revised controller and regression tests for the explicit collision time scale. The computations were performed on an Apple M2 Max workstation with 12 physical and logical CPU cores and 64 GiB RAM, running macOS on arm64. 
+
+## 5.2 Wind-Aligned Belief Parameterization: Computational Savings 
+
+The wind-aligned approximation ϕ = α (Section 4.5.1) fixes the principal axis of the posterior covariance to the plume direction, eliminating ϕ as a state variable. For one-body planning this reduces the HJB grid from 6-D to 5-D; for pairwise planning, from 8-D to 7-D. Since the fixed-point iteration scales linearly in the grid volume, every eliminated dimension saves a factor of nb
+
+operations (the number of grid points along the belief axes, typically 3–5). The approximation is motivated empirically, not analytically. The Fisher information geometry depends on the drone–source geometry, so the reduction may affect both planning time and mission performance. To verify this, we run one-body planning on 100 seeds of the challenging cooperative scenario and compare two belief parameterizations: a 5-D wind-aligned HJB solve, in which ϕ is fixed to α, and a 6-D full-angle HJB solve, in which ϕ is retained as an additional belief coordinate. All other parameters are identical, including three grid points per belief uncertainty axis and ∆ = 30 s. Results across 100 seeds are shown in Figure 3. The median distance to the source is 2 .92 m with wind alignment and 2 .37 m without, while the diagnostic-stop rates are 85% and 91%, respectively. The median control efforts are nearly equal, 1 .54 × 10 4 m2s−1 for both parameterizations. By contrast, the median planning time per call is 0 .24 s with wind alignment versus 1 .06 s without, a 4.4× speedup. The grid-volume ratio is exactly nb = 3, while the observed timing ratio is somewhat larger. Thus, wind alignment provides a substantial computational saving at a modest observed loss in localization performance in this experiment. 
+
+> 1https://github.com/agcarlon/drone-soc-paper/tree/v0.1.0.
+
+21 Wind-aligned (5-D HJB) No alignment (6-D HJB) 10 −1  
+
+> 10 0
+> 10 1
+> 10 2
+> Distance to source [m]
+> Localization accuracy
+> Wind-aligned (5-D HJB) No alignment (6-D HJB) 10000 15000 20000 25000
+> E [m 2s−1]
+> Control-effort proxy
+> Wind-aligned (5-D HJB) No alignment (6-D HJB) 0.20.40.60.81.0Avg. planning time per call [s]
+> Planning cost ( ×4.4 without alignment) One-body HJB: wind-aligned vs no alignment
+
+Figure 3: One-body planning: wind-aligned (5-D HJB, 3,888 grid points) versus no alignment (6-D HJB, 11,664 grid points), across 100 seeds of the challenging cooperative scenario. Left and center: wind alignment gives a slightly larger median distance to the source, while the control-effort proxy E
+
+is nearly unchanged. Right: the median planning time per call is 4 .4× smaller with wind alignment. Horizontal bars indicate medians. 
+
+## 5.3 Baseline Comparisons 
+
+This numerical study compares the one-body repeated-cycle controller against two baselines to assess the benefit of belief-driven adaptation and to compare it with a practical myopic information-seeking controller. The non-adaptive patrol controller follows the fixed wind-aligned sinusoidal patrol field from Equation (10) and represents a hand-designed crosswind exploration strategy in the spirit of bio-inspired plume tracing [15, 17]. The patrol parameters in Table 1 define the reference field used in the one-body HJB running cost. For the non-adaptive controller, which follows its reference field for the complete mission without belief feedback, we instead use the domain-scaled parameters Tp = 40 s and ρ = 0 .99. They reduce the constant upwind speed to vmax 
+
+p1 − ρ2 =1.69 m s −1 and the maximum crosswind excursion over one period to ρv max Tp/π = 151 m. This configuration was selected from the domain geometry to avoid sustained boundary saturation. The 
+
+greedy one-step EIG controller is a myopic information-theoretic planner that captures the one-step-lookahead philosophy of classical information-driven search [28, 11]. Rather than reimplementing those methods, the greedy controller uses the same estimator, plume model, and EIG surrogate as our method. At each measurement time, it directly solves the static one-step target-selection problem (48), without constructing or evaluating an HJB value function. At each planning time tk
+
+it solves 
+
+X⋆ = argmax   
+
+> X:∥xi−xi(tk)∥≤ vmax ∆
+
+EIG( X; π− 
+
+> tk
+
+), (48) choosing target positions that maximize the EIG of a single upcoming measurement batch within the reachable ball, then steers each drone straight toward its target at vmax with the same pairwise collision-avoidance correction as the one-body controller (37). Problem (48) is solved by SLSQP with the Euclidean reachable-ball constraints and physical-domain bounds imposed directly, using multiple feasible random restarts; it requires no HJB solve. The experiment therefore compares the complete control-effort-aware HJB controller with a practical policy based on myopic EIG target selection. All three controllers are evaluated on the baseline scenario from Table 1. For each SNR 0 ∈
+
+22 {50 , 100 , 150 , 200 }, we generate 50 randomized source configurations and run all three methods on the same seeds. A trial is successful if the final source-location estimate lies within 50 m of the true source, regardless of early stopping. We report success rate and the cumulative wind-relative control-effort proxy E from Section 5.1. Final effort includes the stopping rule’s effect on run duration; it measures the completed operational policy, not uniform superiority at every common time or effort budget. Across the 200 passive-patrol trials, every trajectory briefly contacts a y-boundary and none contacts an x-boundary. The median fraction of mission time with at least one drone on a boundary is 6 .6%, while the median fraction over all drone-time is 2 .2%. Thus, boundary contact is systematic because one initial position lies 100 m from the upper boundary, but it occupies a small fraction of the simulated trajectories. Figure 4 summarizes the aggregate outcomes. Against patrol, the adaptive controllers improve both reported outcomes: at SNR 0 = 50 the success rate rises from 0 .46 to 0 .86 for one-body HJB and 0 .90 for greedy EIG, while the median control-effort proxy drops from 1 .42 × 10 5 to 8 .63 × 10 4
+
+and 9 .37 × 10 4, respectively. The patrol success rate reaches 0 .84 at SNR 0 = 200, whereas both adaptive controllers reach 1 .00 by SNR 0 = 150. 60 80 100 120 140 160 180 200 Target initial SNR 0       
+
+> 0.00.20.40.60.81.0Success rate
+> One-body HJB Greedy one-step EIG Non-adaptive patrol 60 80 100 120 140 160 180 200 Target initial SNR 0
+> 40000 60000 80000 100000 120000 140000 160000 180000 Cumulative control-effort  E [m 2 s−1]
+
+Figure 4: Baseline comparison over 50 seeds per SNR level in the three-drone baseline scenario. Left: success rate versus SNR 0, with Wilson 95% confidence intervals. Right: median cumulative control-effort proxy with 10th–90th percentile bands. Both adaptive methods achieve higher success rates and lower median control effort than non-adaptive patrol; one-body HJB uses the least control effort among the adaptive controllers. Against greedy EIG, the one-body HJB controller achieves comparable reliability—the success rates differ by at most four percentage points across the sweep—but consistently uses less control effort. At SNR 0 = 50, one-body HJB reduces the median proxy by about 8% relative to greedy EIG; at SNR 0 = 200 the gap widens to roughly 26% (4 .88 × 10 4 versus 6 .59 × 10 4). Thus, the integrated HJB controller achieves a better empirical reliability–control-effort trade-off than this myopic EIG target-selection policy, especially as the signal level increases. Because the two controllers differ in more than their planning horizon, this result should not be attributed to multi-step continuation alone. Figure 5 examines the accuracy–control-effort trade-off in more detail. Across the tested signal levels, patrol requires more cumulative control effort to reduce localization error than either adaptive method. Both adaptive controllers reduce distance to source much earlier along the trajectory, and one-body HJB generally reaches a given error level at lower control effort than greedy EIG. Together, 23 0 20000 40000 60000 80000 100000 120000 Cumulative control-effort E [m 2 s−1]10 2
+
+> Source-location error [m]
+
+SNR 0 = 50 .0
+
+0 20000 40000 60000 80000 100000 120000 Cumulative control-effort E [m 2 s−1]10 1
+
+10 2
+
+> Source-location error [m]
+
+SNR 0 = 100 .0
+
+0 20000 40000 60000 80000 100000 120000 Cumulative control-effort E [m 2 s−1]10 0
+
+10 1
+
+10 2
+
+> Source-location error [m]
+
+SNR 0 = 150 .0
+
+0 20000 40000 60000 80000 100000 120000 Cumulative control-effort E [m 2 s−1]10 −1
+
+10 0
+
+10 1
+
+10 2
+
+10 3
+
+> Source-location error [m]
+
+SNR 0 = 200 .0
+
+One-body HJB Greedy one-step EIG Non-adaptive patrol Figure 5: Distance to source ( ∥μt − θ∥) versus cumulative wind-relative control effort at SNR 0 =50 , 100 , 150 , and 200. Solid curves show medians and shaded bands the 10th–90th percentiles over the recorded effort interval shared by all runs within each method; stopped runs are not extended, and support can differ between methods. Both adaptive methods bring the source-location estimate closer to the source at lower control effort than patrol, with one-body HJB using less control effort than greedy EIG. 24 these results establish that belief-driven replanning outperforms passive crosswind sweeping in this scenario and that the complete HJB controller attains comparable reliability to greedy EIG with lower wind-relative control effort. 
+
+## 5.4 One-Body vs. Pairwise Planning 
+
+The baseline comparisons in Section 5.3 show that one-body HJB replanning outperforms passive patrol and uses less control effort than greedy one-step EIG at comparable localization reliability. We now compare the complete one-body and pairwise surrogate controllers: does the pairwise construction produce more reliable cooperative localization when both use the same estimator, plume model, no-fly zones, runtime collision safeguard, stopping rule, and discount r = 0 .3 s −1?The pairwise construction changes both the information reward, by retaining two-sensor terms, and the feedback approximation, by considering pair interactions in two-agent HJB subproblems. All runs use the challenging cooperative scenario from Table 1, whose geometry is shown in Figure 2. We run 100 independent paired trials. For each seed, the same source location, simulation-noise stream, and MAP candidate sets are used for the one-body and pairwise controllers. No collision or no-fly-zone violation is observed in these simulated runs. Table 2 summarizes the aggregate outcomes. Pairwise planning produces more reliable localization across the tested trials: the fraction of runs ending within 5 m of the source rises from 71% to 93%. The lower median and 90th-percentile errors in Table 2 show improvements in both typical outcomes and the upper tail of the error distribution. Among runs that met the stopping rule, 23 of 85 one-body runs and 6 of 99 pairwise runs ended more than 5 m from the source. The trade-off is computation: the median wall-clock runtime increases from 16 .7 s to 263 .5 s per run, approximately a 16 × increase in this experiment. These whole-run times are not per-cycle latency measurements or evidence of real-time feasibility. Figure 6 presents the same final-outcome comparison distributionally, including thresholded success rates. Pairwise planning reaches lower final localization error and covariance trace than one-body planning, while increasing success rate for different error thresholds. One-body Pairwise 10 −1    
+
+> 10 0
+> 10 1
+> 10 2
+> Distance to source [m]
+> Localization error
+> One-body Pairwise 10 0
+> 10 1
+> 10 2
+> tr(Σ) [m 2]
+> Posterior uncertainty
+> 12510 Error threshold [m] 0.00.20.40.60.81.0Success rate
+> Robust accuracy
+> One-body Pairwise
+
+Figure 6: Aggregate pairwise-showcase outcomes over 100 paired seeds. The first two panels show the distributions of final localization error and final posterior trace on log scales. The third panel shows success rate as a function of the final-error threshold, with Wilson 95% confidence intervals. Finally, Figures 7 and 8 show an illustrative paired trial. Here, one-body planning reaches the horizon with final error 10 .18 m, tr( Σ) = 40 .39 m 2, cumulative control effort 1 .85 × 10 4 m2s−1, and 25 Table 2: Pairwise showcase results over 100 paired seeds at r = 0 .3 s −1. Stopped denotes satisfaction of the full diagnostic stopping rule by the time horizon, including the final check. The success columns report fractions with final error at or below each threshold; error, trace, effort, and runtime are medians, except the explicitly labeled 90th-percentile error.                                
+
+> Method Stopped ≤2 m ≤5 m Error [m] 90th-percentile error [m] tr( Σ) [m 2]E[m 2s−1]Runtime [s] One-body 0.85 0.36 0.71 2.92 17 .88 12 .57 1.54 ×10 416 .7Pairwise 0.99 0.69 0.93 1.44 4.17 2.70 1.16 ×10 4263 .5
+
+Table 3: Paired differences in the pairwise showcase over 100 paired seeds. Differences are one-body minus pairwise, so positive values favor pairwise planning because smaller values are better for all three metrics. Intervals are BCa bootstrap 95% confidence intervals.                   
+
+> Metric Median difference Seeds favoring one-body Seeds favoring pairwise Error [m] 1.54 [0 .59 ,1.99] 33 67 tr( Σ) [m 2]7.23 [2 .58 ,12 .73] 24 76
+> E[m 2s−1]2.95 [2 .56 ,4.08] ×10 313 87
+
+travel distance 4248 m. In contrast, pairwise planning satisfies the diagnostic stopping criterion at t = 330 s, with final error 1 .42 m, tr( Σ) = 2 .79 m 2, cumulative control effort 1 .12 × 10 4 m2s−1,and travel distance 2410 m. The path plots suggest more complementary sensing paths around the obstacle field under pairwise feedback, followed by rapid movement of the source-location estimate toward the source. This single trial illustrates a possible coordination mechanism; the aggregate comparisons establish the difference in localization outcomes. The convergence plots show that this is accompanied by simultaneous reduction of source-location error, posterior trace, and intensity error. 26 −300 −200 −100 0 100 200 300 x [m] 
+
+> −300
+> −200
+> −100 0100 200 300 y [m]
+
+Drone Trajectories 
+
+> Drone 1 Drone 1 Measurement Drone 2 Drone 2 Measurement Drone 3 Drone 3 Measurement No-fly zone Source Wind
+> −6
+> −5
+> −4
+> −3
+> −2log 10  concentration
+
+(a) One-body −300 −200 −100 0 100 200 300 x [m] 
+
+> −300
+> −200
+> −100 0100 200 300 y [m]
+
+Drone Trajectories  
+
+> Drone 1 Drone 1 Measurement Drone 2 Drone 2 Measurement Drone 3 Drone 3 Measurement No-fly zone Source Wind
+> −6
+> −5
+> −4
+> −3
+> −2log 10  concentration
+
+(b) Pairwise 
+
+Figure 7: Illustrative trajectories for one-body (left) and pairwise (right) planning for one paired trial. The concentration of pollutant is presented in different shades of green. Both panels show the same source and no-fly-zone geometry. 10 0
+
+10 1
+
+> Distance [m]
+
+One-body Pairwise 
+
+10 1
+
+10 2
+
+10 3
+
+10 4
+
+> tr(Σ) [m 2]
+
+0 100 200 300 400 500 600 Time [s] 10 0
+
+10 1
+
+> |ˆq − q| [g/s]
+
+0 100 200 300 400 500 600 Time [s] 
+
+Figure 8: Belief convergence for one-body (left) and pairwise (right) planning for the illustrative paired trial. The pairwise controller reduces source-location error, posterior trace, and intensity error earlier, and satisfies the stopping criterion before the horizon. 27 5.5 Discount Sensitivity 
+
+The previous experiment fixes the discount rate at r = 0 .3 s −1. We now ask how sensitive the planning is to this choice. In the Bellman fixed point (27), r discounts both the next information reward and the continuation value relative to costs incurred earlier in the cycle. A larger r therefore makes the policy more myopic: distant benefits of moving into informative configurations are dis-counted more heavily, and the controller should be less willing to spend control effort on exploratory positioning. The corresponding dimensionless per-cycle factor is β = e−r∆, which multiplies the complete measurement-time jump term V (0 , S +∆) − EIG( X∆; π− 
+
+> tk
+
+) in (27). We use the challenging cooperative scenario from Table 1, with ∆ = 30 s, and run the same 100 paired seeds for one-body and pairwise planning at 
+
+r ∈ { 0.1, 0.2, 0.3, 0.5, 0.7} s−1. (49) The associated per-cycle factors are listed in Table 4. Table 4: Discount rates and corresponding per-cycle factors for ∆ = 30 s. Discount rate r [s −1] Per-cycle factor β = e−30 r
+
+0.1 4.98 × 10 −2
+
+0.2 2.48 × 10 −3
+
+0.3 1.23 × 10 −4
+
+0.5 3.06 × 10 −7
+
+0.7 7.58 × 10 −10 
+
+Relative to r = 0 .3 s −1, the rates r = 0 .1 and 0 .2 s −1 increase β by factors of approximately 400 and 20, respectively, while preserving the physical and numerical setting. For each seed and rate, the methods use the same source location and noise realizations. No collision or no-fly-zone violation is observed in these simulated runs. All accepted fixed-point solutions satisfy the normalized Bellman-residual criterion in (35). At r = 0 .1 s −1, nine pairwise trials require at least one successful retry with ∆ tHJB /2. Table 5 summarizes the results. Pairwise planning maintains reliable localization over a wider range of discount rates than one-body planning. Pairwise localization remains reliable through r = 0 .5 s −1, whereas the one-body outcomes vary more strongly across the intermediate rates. At r = 0 .7 s −1, both methods deteriorate, with the failure especially pronounced for one-body planning, whose median final error rises to 20 .41 m. This deterioration is consistent with heavy discounting reducing the incentive to move toward informative measurement locations. Because the next information reward and continuation value are discounted together, the sweep does not identify which component drives the change. For pairwise planning, reducing r from 0 .3 to 0 .2 s −1 reduces control effort and travel distance, while the paired changes in error and posterior trace are not statistically resolved. Reducing the rate further to 0 .1 s −1 decreases the pairwise median error by 28%, but increases median control effort by 87% and median travel distance by 30%. The same qualitative accuracy–effort trade-off appears for one-body planning. Pairwise planning is substantially more expensive computationally throughout the sweep, so its wider range of reliable discount rates comes at a clear runtime cost. Although the largest tested per-cycle factor is only 0 .0498, the observed changes establish sensitivity to discounting of 28 0.1 0.2 0.3 0.5 0.7Discount rate r [s −1]0.00.20.40.60.81.0Diagnostic-stop rate             
+
+> One-body Pairwise 0.10.20.30.50.7Discount rate r[s −1]10 0
+> 10 1
+> Final error [m]
+> 0.10.20.30.50.7Discount rate r[s −1]10 0
+> 10 1
+> 10 2
+> 10 3
+> Final tr(Σ) [m 2]
+
+Figure 9: Localization outcomes as a function of discount rate r; the corresponding per-cycle factors are listed in Table 4. The left panel shows diagnostic-stop rates with Wilson 95% intervals. The middle and right panels show medians with BCa bootstrap 95% intervals. Every point uses 100 trials. 0.1 0.2 0.3 0.5 0.7Discount rate r [s −1]2200 2400 2600 2800 3000 3200 3400 3600 3800 Travel distance [m] 
+
+One-body Pairwise 0.1 0.2 0.3 0.5 0.7Discount rate r [s −1]12000 14000 16000 18000 20000 22000 Control-effort proxy  E [m 2 s−1]
+
+0.1 0.2 0.3 0.5 0.7Discount rate r [s −1]0100 200 300 400 Runtime [s] 
+
+Figure 10: Travel distance, cumulative wind-relative control-effort proxy, and wall-clock runtime as functions of r. Markers show medians and error bars show BCa bootstrap 95% intervals over 100 trials per point. 29 Table 5: Discount-sensitivity results in the challenging cooperative scenario. Stopped denotes satisfaction of the diagnostic stopping rule by the time horizon. Error, tr( Σ), control effort, travel distance, and runtime are medians. Every row contains 100 trials.                                                                                                             
+
+> r[s −1]Method Stopped ≤5 m Error [m] tr( Σ) [m 2]E[m 2s−1]Distance [m] Runtime [s] 0.1 One-body 0.98 0.93 1.10 2.14 1.99 ×10 42825 8.5Pairwise 1.00 0.94 0.94 1.68 2.16 ×10 42920 178 .10.2 One-body 0.97 0.76 1.44 4.08 1.68 ×10 42861 12 .6Pairwise 1.00 0.93 1.30 2.58 1.15 ×10 42251 214 .80.3 One-body 0.85 0.71 2.92 12 .57 1.54 ×10 43186 16 .7Pairwise 0.99 0.93 1.44 2.70 1.16 ×10 42431 263 .50.5 One-body 0.73 0.72 2.74 9.09 1.36 ×10 43513 25 .0Pairwise 0.96 0.93 1.24 2.95 1.20 ×10 43029 376 .00.7 One-body 0.13 0.32 20 .41 1.42 ×10 31.20 ×10 43551 27 .4Pairwise 0.34 0.56 3.99 10 .84 1.18 ×10 43488 473 .1
+
+the complete measurement-time jump, which scales immediate EIG and continuation together. At these discounts, a small Bellman residual does not by itself demonstrate a substantial contribution from continuation. 
+
+## 5.6 Scaling with Team Size 
+
+Both the one-body and pairwise planning surrogates keep the per-cycle HJB subproblem at a fixed dimension independent of team size M : one-body planning always solves a 5-dimensional sub-problem (two position coordinates plus three belief coordinates), while pairwise planning solves a 7-dimensional one. One-body and pairwise table queries cost O(M ) and O(M 2), respectively, while the all-pairs collision correction makes both complete commands O(M 2) in the present implementa-tion. We use the pairwise surrogate because it produced more reliable localization in the preceding cooperative comparison. We examine how localization accuracy and control effort per drone change with team size, using the challenging cooperative scenario from Table 1 with M ∈ { 2, 3, 4}.For each M , we use the same source box, prior, plume model, no-fly zones, collision model, and stopping criterion ( r = 0 .3 s −1, 50 seeds). The starting positions are evenly spaced along x =
+
+−220 m: ( −220 , ±90) for M = 2; ( −220 , 90), ( −220 , 0), ( −220 , −90) for M = 3; and ( −220 , 90), (−220 , 30), ( −220 , −30), ( −220 , −90) for M = 4. We report E/M to compare control effort per drone across team sizes. Figure 11 summarizes the resulting stop rate, final localization error, and per-drone control effort as M increases. Localization reliability is already near saturation at M = 2 and remains high for the larger teams. The 5 m success rate is not monotone in M , however, so the experiment does not support a uniform improvement in every thresholded outcome. The clearer trend is in median final error, which decreases from 1 .63 m at M = 2 to 1 .12 m at M = 4. The control effort per drone falls by roughly 30% from M = 2 to M = 3 and then changes little at M = 4. Because total team effort increases with team size, this pattern indicates a redistribution of effort across more agents rather than a reduction in aggregate mission cost. Thus, the experiment shows that the fixed 7-D pairwise HJB subproblem can be reused as the team grows from two to 30 2 3 4Team size M                  
+
+> 0.00.20.40.60.81.0Diagnostic-stop rate 234Team size M
+> 10 0
+> 3×10 −1
+> 4×10 −1
+> 6×10 −1
+> 2×10 0
+> 3×10 0
+> 4×10 0
+> Final error [m]
+> 234Team size M
+> 4000 5000 6000 7000 Control-effort proxy per drone  E/M  [m 2s−1]
+
+Figure 11: Team-size scaling over 50 seeds with the pairwise surrogate, M ∈ { 2, 3, 4}. Left: diagnostic-stop rate (fraction of trials that meet the stopping rule by the time horizon), with Wilson 95% confidence intervals. Center: distribution of final localization error (median line, 10th–90th percentile band). Right: distribution of the control-effort proxy per drone E/M (same bands). four drones while maintaining reliable localization and avoiding growth in per-agent effort. 31 6 Conclusion 
+
+We presented a framework for multi-UAV gas source localization that combines continuous HJB feedback with discrete Bayesian updates of source location and intensity. A repeated-cycle Bellman problem balances motion cost against expected information gain, while reduced belief coordinates and reusable one-body or pairwise subproblems limit the dimension of the HJB solve. The experiments show that the choice of planning surrogate trades computational cost against localization performance. One-body HJB control uses less control effort than patrol and greedy EIG in the baseline scenario, with success rates close to those of greedy EIG. Pairwise planning improves localization reliability in the challenging cooperative scenario, but requires substantially more computation. Wind alignment reduces planning time at a modest observed loss in localization performance in the one-body comparison, while the team-size study demonstrates reuse of the same pairwise HJB subproblem for two to four drones. Together, these results support using reduced HJB feedback to balance sensing performance, motion cost, and available computation. The discount sweep exposes a further accuracy–effort trade-off: weaker discounting can improve localization at increased motion cost. The main limitations arise from the approximations used for tractability and from the scope of the simulations. The block-diagonal Fisher-information model and the one-body and pairwise feedback constructions are not error-controlled approximations of the full joint belief-state problem. Moreover, the experiments use a steady plume surrogate, a proxy for propulsion energy, known wind, homogeneous sensors, centralized estimation, and perfect communication. Future work should focus on quantifying the planner approximations, testing the controller with time-varying dispersion and imperfect communication in high-fidelity or field experiments, and evaluating larger teams with a decomposition of HJB solution, feedback evaluation, and data-assimilation costs. 
+
+# Acknowledgments and Funding 
+
+This work was partly performed as part of the Helmholtz School for Data Science in Life, Earth and Energy (HDS-LEE) and received funding from the Helmholtz Association of German Research Centres. Andr´ e Carlon carried out most of his contribution while a researcher at the Chair of Mathematics for Uncertainty Quantification, RWTH Aachen University, with funding from the Alexander von Humboldt Foundation. Ra´ ul Tempone acknowledges support from an Alexander von Humboldt Professorship, KAUST baseline funding, and KAUST award CRG2025-1862, “Efficient Hierarchical Approximations for Partially Observed Stochastic Optimal Control with Applications.” 
+
+# A Expected Information Gain for the Linearized-Gaussian Model 
+
+This appendix derives the linearized-Gaussian EIG used in Proposition 1. We first derive the location component of the block-diagonal planner surrogate, then give the one-dimensional intensity analogue, and finally combine the two components under approximations (B1)–(B2). 
+
+Linearized location model. Fix one planning cycle and consider the location subproblem in-duced by (B2), holding the log-intensity fixed at its current nominal value ζ = ˆζt and linearizing 32 at θ = μt. For a candidate team configuration X = ( x1, . . . , xM ), the next measurement batch 
+
+Y ∈ RM is approximated by 
+
+Y ≈ h0(X) + H(X)( θ − μt) + ε, ε ∼ N (0 , σ 2 
+
+> e
+
+IM ), (50) where 
+
+h0(X) = 
+
+
+
+C(x1, μt, ˆζt)...
+
+C(xM , μt, ˆζt)
+
+ , H(X) = 
+
+
+
+∇θ C(x1, μt, ˆζt)⊤
+
+...
+
+∇θ C(xM , μt, ˆζt)⊤
+
+ ∈ RM ×2. (51) The cycle-start marginal prior for the location parameter is 
+
+π− 
+
+> θ,t
+
+= N (μt, Σt). (52) 
+
+Posterior moments under the Gaussian surrogate. Marginalizing θ under the prior gives the predictive distribution 
+
+Y | X, π − 
+
+> θ,t
+
+∼ N  h0(X), SY
+
+, SY := H(X)ΣtH(X)⊤ + σ2 
+
+> e
+
+IM . (53) For the linear-Gaussian model (50), the location posterior is Gaussian with moments available in closed-form [14]. The location posterior is 
+
+π+
+
+> θ,t
+
+(· | Y, X) = N (μ+, Σ+), (54) with mean 
+
+μ+ = μt + K Y − h0(X), K := ΣtH(X)⊤S−1 
+
+> Y
+
+, (55) and covariance 
+
+Σ+ =  Σ−1 
+
+> t
+
++ H(X)⊤(σ2 
+
+> e
+
+IM )−1H(X)−1
+
+=
+
+
+
+Σ−1 
+
+> t
+
++ 1
+
+σ2
+
+> e
+
+H(X)⊤H(X)
+
+−1
+
+= Σt − ΣtH(X)⊤S−1 
+
+> Y
+
+H(X)Σt.
+
+(56) The last equality is the Woodbury matrix identity. Since 1
+
+σ2
+
+> e
+
+H(X)⊤H(X) = 1
+
+σ2
+
+> eM
+
+X
+
+> i=1
+
+∇θ C(xi, μt, ˆζt) ∇θ C(xi, μt, ˆζt)⊤, (57) we recover exactly the Fisher matrix Fθ (X) from (20), and therefore 
+
+Σ+ =  Σ−1 
+
+> t
+
++ Fθ (X)−1. (58) 
+
+Gaussian KL divergence. For Gaussian measures N (m1, Σ1) and N (m2, Σ2) in dimension d,
+
+DKL (N (m1, Σ1) ∥ N (m2, Σ2)) = 12
+
+h
+
+log det( Σ2Σ−11 )−d+tr( Σ−12 Σ1)+( m1 −m2)⊤Σ−12 (m1 −m2)
+
+i
+
+.
+
+(59) Applying (59) with ( m1, Σ1) = ( μ+, Σ+) and ( m2, Σ2) = ( μt, Σt) yields 
+
+DKL 
+
+
+
+π+
+
+> θ,t
+
+(· | Y, X) ∥ π−
+
+> θ,t
+
+
+
+= 12
+
+h
+
+log det( ΣtΣ−1+ )−2+tr( Σ−1 
+
+> t
+
+Σ+)+( μ+ −μt)⊤Σ−1 
+
+> t
+
+(μ+ −μt)
+
+i
+
+. (60) 33 Expectation over the incoming measurement batch. The location EIG is the expectation of (60) with respect to the prior predictive distribution of Y conditional on X and π−
+
+> θ,t
+
+. For fixed 
+
+X, equation (56) shows that Σ+ does not depend on the realized value of Y ; only μ+ is random before the batch is observed. From the predictive distribution and (55), 
+
+EY |X,π −
+
+> θ,t
+
+[μ+] = μt (61) and 
+
+EY |X,π −
+
+> θ,t
+
+(μ+ − μt)( μ+ − μt)⊤ (62) = KS Y K⊤ = ΣtH(X)⊤S−1 
+
+> Y
+
+H(X)Σt = Σt − Σ+, (63) where the final equality follows from the Woodbury form in (56). Equivalently, 
+
+Σt = EY |X,π −
+
+> θ,t
+
+(μ+ − μt)( μ+ − μt)⊤ + Σ+. (64) This is the law of total covariance written explicitly for the linear-Gaussian surrogate: the prior covariance is the sum of the covariance remaining after the measurement and the covariance, over prospective measurements, of the posterior mean. Taking the trace after multiplication by Σ−1
+
+> t
+
+yields 
+
+EY |X,π −
+
+> θ,t
+
+(μ+ − μt)⊤Σ−1 
+
+> t
+
+(μ+ − μt) = tr  Σ−1 
+
+> t
+
+(Σt − Σ+) = 2 − tr( Σ−1 
+
+> t
+
+Σ+). (65) Substituting (65) into the expectation of (60) cancels the last three terms and gives EIG θ (X; π−
+
+> θ,t
+
+) = EY |X,π −
+
+> θ,t
+
+h
+
+DKL 
+
+
+
+π+
+
+> θ,t
+
+(· | Y, X) ∥ π−
+
+> θ,t
+
+i 
+
+= 12 log det( ΣtΣ−1+ ). (66) 
+
+Expression through the Fisher matrix. Using (58), 
+
+ΣtΣ−1+ = Σt
+
+ Σ−1 
+
+> t
+
++ Fθ (X) = I2 + ΣtFθ (X). (67) By Sylvester’s determinant identity, det  I2 + ΣtFθ (X) = det  I2 + Σ1/2 
+
+> t
+
+Fθ (X)Σ1/2
+
+> t
+
+. (68) Therefore, using the manifestly symmetric form, EIG θ (X; π−
+
+> θ,t
+
+) = 12 log det  I2 + Σ1/2 
+
+> t
+
+Fθ (X)Σ1/2
+
+> t
+
+, (69) which is the location term in (19). 
+
+One-dimensional intensity term. The intensity contribution follows by the same argument for the marginal prior π− 
+
+> ζ,t
+
+= N (ˆζt, σ 2
+
+> ζ,t
+
+), holding θ = μt. Its scalar Fisher information is 
+
+Fζ (X) = 1
+
+σ2
+
+> eM
+
+X
+
+> i=1
+
+ ∂C ∂ζ (xi, μt, ˆζt)
+
+2
+
+. (70) The corresponding posterior variance is 
+
+σ2 
+
+> ζ, +
+
+=  σ−2 
+
+> ζ,t
+
++ Fζ (X)−1, (71) and the EIG is EIG ζ (X; π−
+
+> ζ,t
+
+) = 12 log  1 + σ2
+
+> ζ,t
+
+Fζ (X). (72) 34 Block-diagonal joint surrogate. Under (B1)–(B2), define the surrogate prior covariance and Fisher information by 
+
+Ξ = diag( Σt, σ 2
+
+> ζ,t
+
+), FBD (X) = diag  Fθ (X), F ζ (X). (73) Applying the Gaussian EIG identity to this deliberately block-diagonal surrogate gives EIG BD (X; π− 
+
+> t
+
+) = 12 log det 
+
+
+
+I3 + Ξ1/2FBD (X)Ξ1/2
+
+(74) = 12 log det 
+
+
+
+I2 + Σ1/2 
+
+> t
+
+Fθ (X)Σ1/2
+
+> t
+
+
+
++ 12 log  1 + σ2
+
+> ζ,t
+
+Fζ (X) . (75) Using Sylvester’s identity in the location term yields exactly (19). 
+
+# References 
+
+[1] Donald G Anderson. Iterative procedures for nonlinear integral equations. Journal of the ACM (JACM) , 12(4):547–560, 1965. [2] Christian Bayer, Boualem Djehiche, Eliza Rezvanova, and Raul Fidel Tempone. Continuous time Stochastic optimal control under discrete time partial observations , 2024. arXiv preprint arXiv:2407.18018. [3] Joseph R Bourne, Matthew N Goodell, Xiang He, Jake A Steiner, and Kam K Leang. De-centralized multi-agent information-theoretic control for target estimation and localization: finding gas leaks. The International Journal of Robotics Research , 39(13):1525–1548, 2020. [4] Joseph R. Bourne, Eric R. Pardyjak, and Kam K. Leang. Coordinated bayesian-based bioin-spired plume source term estimation and source seeking for mobile robots. IEEE Transactions on Robotics , 35(4):967–986, 2019. [5] Kathryn Chaloner and Isabella Verdinelli. Bayesian experimental design: A review. Statistical Science , 10(3):273–304, 1995. [6] Benjamin Charrow, Gregory Kahn, Sachin Patil, Sikang Liu, Ken Goldberg, Pieter Abbeel, Nathan Michael, and Vijay Kumar. Information-theoretic planning with trajectory optimiza-tion for dense 3d mapping. In Proceedings of Robotics: Science and Systems , Rome, Italy, 2015. [7] Wen-Hua Chen, Callum Rhodes, and Cunjia Liu. Dual control for exploitation and exploration (dcee) in autonomous search. Automatica , 133:109851, 2021. [8] Michael G. Crandall, Hitoshi Ishii, and Pierre-Louis Lions. User’s guide to viscosity solutions of second order partial differential equations. Bulletin of the American Mathematical Society ,27(1):1–67, 1992. [9] Bradley Efron. Better bootstrap confidence intervals. Journal of the American Statistical Association , 82(397):171–185, 1987. [10] Adam Francis, Shuai Li, Christian Griffiths, and Johann Sienz. Gas source localization and mapping with mobile robots: A review. Journal of Field Robotics , 39(8):1341–1373, 2022. 35 [11] Michael Hutchinson, Cunjia Liu, and Wen-Hua Chen. Information-based search for an at-mospheric release using a mobile robot: Algorithm and experiments. IEEE Transactions on Control Systems Technology , 27(6):2388–2402, 2019. [12] Wanting Jin, Hugo Leroy, Nicolaj B¨ osel-Schmid, and Alcherio Martinoli. Cumulative informa-tive path planning for efficient gas source localization with mobile robots. In 2025 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , pages 18088–18094, 2025. [13] Wanting Jin and Alcherio Martinoli. Sense in motion with belief clustering: Efficient gas source localization with mobile robots. In 2024 IEEE International Conference on Robotics and Automation (ICRA) , pages 14909–14916, 2024. [14] Jari P. Kaipio and Erkki Somersalo. Statistical and Computational Inverse Problems , volume 160 of Applied Mathematical Sciences . Springer, 2005. [15] J. S. Kennedy. Zigzagging and casting as a programmed response to wind-borne odour: areview. Physiological Entomology , 8(2):109–120, 1983. [16] Thanh Dat Le, Lyuzhou Ye, and Yan Huang. Rolocme: A robust multi-agent source localization system with learning-based map estimation. In James Kwok, editor, Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence, IJCAI-25 , pages 152–160. International Joint Conferences on Artificial Intelligence Organization, 8 2025. [17] Wei Li, Jay A. Farrell, and Ring T. Card. Tracking of fluid-advected odor plumes: Strategies inspired by insect orientation to pheromone. Adaptive Behavior , 9(3-4):143–170, 2001. [18] Dennis V. Lindley. On a measure of the information provided by an experiment. The Annals of Mathematical Statistics , 1956. [19] Quan Long, Marco Scavino, Ra´ ul Tempone, and Suojin Wang. Fast estimation of expected in-formation gains for bayesian experimental designs based on laplace approximations. Computer Methods in Applied Mechanics and Engineering , 259:24–39, 2013. [20] Q.-H. Meng, J.-C. Li, F. Li, and M. Zeng. Mobile robots odor localization with an improved ant colony algorithm. In Proceedings of the 2006 IEEE International Conference on Robotics and Biomimetics , pages 959–964, Kunming, China, 2006. IEEE. [21] Faezeh Rahbar, Ali Marjovi, and Alcherio Martinoli. An algorithm for odor source local-ization based on source term estimation. In 2019 International Conference on Robotics and Automation (ICRA) , pages 973–979, 2019. [22] Faezeh Rahbar and Alcherio Martinoli. A distributed source term estimation algorithm for multi-robot systems. In 2020 IEEE International Conference on Robotics and Automation (ICRA) , pages 5604–5610, 2020. [23] Branko Ristic, Daniel Angley, Bill Moran, and Jennifer L. Palmer. Autonomous multi-robot search for a hazardous source in a turbulent environment. Sensors , 17(4), 2017. [24] R. Andrew Russell, Alireza Bab-Hadiashar, Rod L. Shepherd, and Gordon G. Wallace. A com-parison of reactive robot chemotaxis algorithms. Robotics and Autonomous Systems , 45(2):83– 97, 2003. 36 [25] Benjamin Shaffer, Victoria Edwards, Brooks Kinch, Nathaniel Trask, and M. Ani Hsieh. Multi-robot multi-source localization in complex flows with physics-preserving environment models. 
+
+arXiv preprint arXiv:2509.14228 , 2025. [26] John M. Stockie. The mathematics of atmospheric dispersion modeling. SIAM Review ,53(2):349–372, 2011. [27] Luke Tierney and Joseph B. Kadane. Accurate approximations for posterior moments and marginal densities. Journal of the American Statistical Association , 81(393):82–86, 1986. [28] Massimo Vergassola, Emmanuel Villermaux, and Boris I. Shraiman. ‘infotaxis’ as a strategy for searching without gradients. Nature , 445(7126):406–409, 2007. [29] Thomas Wiedemann, Dmitriy Shutin, and Achim J. Lilienthal. Model-based gas source lo-calization strategy for a cooperative multi-robot system—a probabilistic approach and exper-imental validation incorporating physical knowledge and model uncertainties. Robotics and Autonomous Systems , 118:66–79, 2019. [30] Edwin B. Wilson. Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association , 22(158):209–212, 1927. [31] Tao Zhang, V. Qin, Y. Tang, and Na Li. Distributed information-based source seeking. IEEE Transactions on Robotics , 39(6):4749–4767, 2023. [32] Yong Zhao, Bin Chen, XiangHan Wang, Zhengqiu Zhu, Yiduo Wang, Guangquan Cheng, Rui Wang, Rongxiao Wang, Ming He, and Yu Liu. A deep reinforcement learning based searching method for source localization. Information Sciences , 588:67–81, 2022. 37

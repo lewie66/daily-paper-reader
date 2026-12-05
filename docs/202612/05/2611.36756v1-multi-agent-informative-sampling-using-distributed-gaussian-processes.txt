@@ -1,0 +1,982 @@
+Title: Multi-Agent Informative Sampling using Distributed Gaussian Processes
+
+URL Source: https://arxiv.org/pdf/2611.36756v1
+
+Published Time: Mon, 30 Nov 2026 04:01:56 GMT
+
+Number of Pages: 6
+
+Markdown Content:
+# Multi-Agent Informative Sampling using Distributed Gaussian Processes 
+
+Sanket A. Salunkhe George P. Kontoudis 
+
+Abstract — Multi-agent informative sampling aims to coordi-nate a team of agents to efficiently estimate latent fields. Gaus-sian Processes (GPs) provide a principled way for surrogate modeling due to their prediction and uncertainty quantification capabilities, but suffer from high complexity and scalability. In this paper, we propose a Multi-Agent Informative Sampling framework that integrates distributed GP learning, coordi-nated informative sampling, and trajectory planning in an iterative learning-planning loop. Each agent constructs a com-pact pseudo-dataset that enables team-level probabilistic belief sharing via distributed consensus-based GP training. Moreover, we introduce a distributed optimization of Cohn’s utility to coordinate multi-agent informative sampling. We evaluate our framework using real-world NASA SRTM elevation datasets across varying fleet sizes, and compare against coverage plan-ners and GP-based sampling baselines. The results demonstrate improved sample efficiency, faster error reduction, and better uncertainty calibration, highlighting the benefits of coupling distributed learning with multi-agent planning. 
+
+I. I NTRODUCTION 
+
+Cooperative multi-agent systems are essential for au-tonomous exploration [1] and long-duration environmental monitoring [2] missions. Distributing sensing and decision-making across multiple agents improves fault tolerance and scales to large environments beyond single-agent capabilities. Most of the prior exploration work has focused on geometric coverage objectives such as frontier-based exploration [3] and coverage path-planning strategies [4], which achieve complete or near-complete coverage. While coverage-based approaches are effective for mapping, they can be sample-inefficient. In such applications, Multi-agent Informative Sampling explicitly optimizes measurement locations to maximize information gained about the latent phenomenon per unit cost, often outperforming coverage-based explo-ration under limited sensing and operational budgets [5]. Informative sampling reformulates exploration as an information-maximization problem, where agents select fea-sible sampling waypoint sequences that maximize informa-tion gain about an unknown environment [6]. The sampling locations are chosen using acquisition functions based on information-theoretic criteria such as expected entropy reduc-tion, Fisher information, or integrated posterior variance [7], [8]. Gaussian Processes (GPs) have been used as surrogate models for informative sampling, because they provide a nonparametric prior with closed-form posterior predictions and calibrated uncertainty through the posterior predictive covariance [9]. Information metrics such as mutual infor-mation, entropy, and variance reduction can be computed              
+
+> The authors are with the Colorado School of Mines, Golden, CO 80401, USA. email: {sanket_salunkhe, george.kontoudis}@mines.edu .
+
+directly from the predictive covariance structure [10]. Recent works in Multi-agent Informative Sampling for GP-based exploration have advanced scalable GP approxima-tions, motion-constrained planning, and decentralized coordi-nation under limited communication [11]–[13]. Notably, [11] introduced a sparse GP-based informative sampling frame-work with continuous gradient-based path optimization under routing and sensing constraints, providing a strong baseline method for multi-agent sampling and planning. A comple-mentary line of work links sampling and routing decisions to reconstruction accuracy or posterior uncertainty [14], [15]. To address communication constraints, decentralized strategies often localize information exchange and enable asynchronous coordination. Newaz et al. [12] exploit spatial structure to limit transmission of low-novelty data, while asynchronous variants combine Bayesian optimization, dis-tributed control, and online hyperparameter learning to opti-mize resources [13]. Beyond target selection, [16] integrates adaptive sampling with informative routing by selecting subgoals from mixtures of local GPs. Despite these advances, existing approaches rarely main-tain a globally consistent probabilistic belief while coordi-nating across agents. Consequently, agents either plan from partially consistent local beliefs or exchange large amounts of data, which creates scalability bottlenecks. To address this gap, we propose a unified Multi-agent Informative Sampling framework that couples distributed GP learning via compact pseudo-dataset exchange, coordinated informative sample selection, and trajectory planning. 
+
+Contribution: First, we formulate a Multi-agent Informa-tive Sampling (MIS) method that integrates distributed GP modeling, coordinated informative sampling, and trajectory planning in a single learning-planning iterative loop. Second, we develop a distributed optimization of Cohn’s utility to enable coordinated sampling across agents. II. P ROBLEM FORMULATION 
+
+Consider a team of M agents operating in a bounded space 
+
+X ⊂ RD , characterized by an unknown latent spatial field 
+
+f : X → R. The objective of multi-agent informative sampling is to collectively sample locations that maximize the expected informative gain. The latent field f is modeled as a continuous function over the input domain X [17]. Gaussian Processes (GPs) provide a data-efficient method for estimating latent fields while simultaneously quantifying the predictive uncertainty. However, exact GP inference scales cubically O(n3) with dataset size n [9], [18]. This challenge is amplified in multi-agent systems where onboard computational resources are limited. arXiv:2611.36756v1 [cs.RO] 27 Nov 2026 A. Gaussian Processes 
+
+Let us model the observations as y(x) = f (x) + ϵ, where 
+
+x ∈ RD is the input location of dimension D, y(x) ∈
+
+R the corresponding noisy scalar measurement, and ϵ ∼N (0 , σ 2 
+
+> ϵ
+
+) represents zero-mean Gaussian measurement noise with variance σ2 
+
+> ϵ
+
+. The unknown latent function is modeled as a zero-mean GP, f (x) ∼ GP (0 , k θ (x, x′)) , where kθ (x, x′)
+
+is the covariance parameterized by hyperparameters θ. Given a dataset D = {X, y}, where X = {xi}ni=1 ∈ Rn×D
+
+are the input locations and y = {yi}ni=1 ∈ Rn the noisy observations (or outputs), the hyperparameters θ are trained by minimizing the negative marginal log-likelihood function 
+
+L(θ) up to additive constants, 
+
+ˆθ = arg min  
+
+> θ
+
+{L (θ)} = arg min  
+
+> θ
+
+{y⊺C−1 
+
+> θ
+
+y + log |Cθ |} , (1) where Cθ = K + σ2 
+
+> ϵ
+
+In ∈ Rn×n is the covariance matrix, and K = kθ (X, X) ∈ Rn×n the kernel matrix. Once we obtain an estimate of the hyperparameters ˆθ, then the mean and variance of the posterior at a test input x∗ becomes, 
+
+μ(x∗) = k⊺ 
+
+> ∗
+
+C−1 
+
+> θ
+
+y (2) 
+
+σ2(x∗) = k∗∗ − k⊺ 
+
+> ∗
+
+C−1 
+
+> θ
+
+k∗, (3) where k∗ = kθ (X, x∗) ∈ Rn and k∗∗ = kθ (x∗, x∗) ∈ R.
+
+B. Distributed Gaussian Process 
+
+In multi-agent systems, measurements are typically parti-tioned across agents. This partitioning renders global GP training on the aggregated dataset D = SMi=1 Di computa-tionally and communication-wise prohibitive. Distributed GP 
+
+methods instead aim to collectively estimate a global hyper-parameter vector ˆθ while maintaining a shared team-level be-lief through local computations and limited communication. By distributing the dataset across M agents, the per-agent computational cost of GP training is reduced from O(n3)
+
+to approximately O(( n/M )3). The factorized GP training (factGP) [19] approximates the global objective L(θ) as a sum of local objectives L ≈ PMi=1 Li, a common approach in distributed optimization [20]. Each agent i first computes a local hyperparameter vector θi by performing GP training (1) on their local dataset Di.To mitigate these limitations, the generalized approximate proximal GP (gapxGP) [21], [22] and proximal inexact pseudo GP (pxpGP) [23], augment local datasets Di using shared data summaries, either by randomly sampling local datasets D+i or by optimizing for pseudo-datasets D⋆
+
+> +i
+
+. Con-sensus over hyperparameters is enforced using the alternating direction method of multipliers (ADMM) [24], [25]. The distributed optimization problem yields, 
+
+ˆθ = arg min 
+
+> θ
+> M
+
+X
+
+> i=1
+
+y⊺ 
+
+> i
+
+C−1 
+
+> θi
+
+yi + log |Cθi | (4) s.t. θi = z, ∀i = 1 , 2, · · · , M, 
+
+where z is a shared slack variable. Next, each agent com-putes the local mean μi(x∗) (2) and variance σ2 
+
+> i
+
+(x∗) (3). 
+
+C. Informative Sampling 
+
+Informative Sampling couples probabilistic exploration with planning by selecting measurement locations that maximize the expected information gain about an unknown latent field [6], [17]. At each informative sampling iteration t,the GP posterior, parameterized by the current hyperparam-eter estimate ˆθt and conditioned on dataset Dt, induces a predictive variance σ2 
+
+> t
+
+(x) over the input domain X . The informative sampling formulation employs an acquisition function J and selects the next sampling location as, 
+
+x∗ 
+
+> t+1
+
+= arg max  
+
+> x∈X
+
+J( ˆθt, Dt; x). (5) We employ the Cohn’s acquisition function [26], [27] that is defined as the expected reduction in variance over the entire input domain, 
+
+Jcohn ( ˆθt, Dt; x) := 
+
+Z
+
+> X
+
+∆σ2(x) d x, (6) where ∆σ2(x) = σ2 
+
+> t
+
+(x) − ˜σ2
+
+> t+1
+
+(x) denotes the variance reduction. Here, σ2 
+
+> t
+
+(x) is the variance under the GP model conditioned on the current dataset Dt, and ˜σ2
+
+> t+1
+
+(x) is the approximated variance after augmenting Dt with the next potential location Dt+1 = Dt ∪ (xt+1 , y t+1 ), while using the current hyperparameters ˆθt.The integral in (6) is generally intractable over a contin-uous domain X . Following [27], [28], a quadrature approx-imation is used with a finite reference set Xref ∈ RNref ×D ,where Nref denotes the number of reference points used to discretize X . Thus, the optimization (5) using (6) becomes, 
+
+x∗ 
+
+> t+1
+
+≈ arg min 
+
+> x∈X
+
+(
+
+− 1
+
+Nref 
+
+> Nref
+
+X
+
+> r=1
+
+σ2 
+
+> t
+
+(xr ) − ˜σ2
+
+> t+1
+
+(x, xr )
+
+)
+
+. (7) The predictive variances are given by, 
+
+σ2 
+
+> t
+
+(xr ) = kr − k⊺ 
+
+> n,r
+
+C−1 
+
+> n
+
+kn,r (8) 
+
+˜σ2
+
+> t+1
+
+(x, xr ) = kr − k⊺ 
+
+> n+1 ,r
+
+C−1
+
+> n+1
+
+kn+1 ,r (9) where kr = kˆθ (xr , xr ) ∈ R, kn,r = kˆθ (xr , Xn) ∈ Rn,
+
+kn+1 ,r = kˆθ (xr , Xn+1 ) ∈ Rn+1 , Cn = kˆθ (Xn, Xn) + 
+
+σ2 
+
+> ϵ
+
+In ∈ Rn×n, and Cn+1 = kˆθ (Xn+1 , Xn+1 ) + σ2 
+
+> ϵ
+
+In+1 ∈
+
+R(n+1) ×(n+1) with Xn+1 = X⊺ 
+
+> n
+
+x⊺ ∈ R(n+1) ×D the augmented input set. Using the rank-one update of the GP variance reduction [27], (7) can be written as, 
+
+x∗ 
+
+> t+1
+
+= arg min 
+
+> x∈X
+
+(
+
+− 1
+
+Nref 
+
+> Nref
+
+X
+
+> r=1
+
+(k⊺ 
+
+> n,r
+
+C−1 
+
+> n
+
+kn+1 − kˆθ (x, xr )) 2
+
+kn+1 ,n +1 − k⊺
+
+> n+1
+
+C−1 
+
+> n
+
+kn+1 
+
+)
+
+,
+
+(10) where kn+1 ,n +1 = kˆθ (x, x) ∈ R, kn+1 = kˆθ (x, Xn) ∈ Rn.
+
+Problem 1: Consider a team of M agents operating in a bounded domain X ⊂ RD characterized by an unknown latent field f : X → R. At iteration t, given the current local datasets Dt = ∪Mi=1 Di,t and the corresponding GP surrogate model parametrized by ˆθt, determine a coordinated set of input locations St+1 = {x∗
+
+> 1,t +1
+
+, · · · , x∗
+
+> M,t +1
+
+} ⊂ X such that the joint measurements collected by the team maximize the expected uncertainty reduction over the entire domain X .III. P ROPOSED APPROACH 
+
+We propose a Multi-Agent Informative Sampling framework that integrates: (i) distributed GP modeling of an unknown field, and (ii) distributed optimization of Cohn’s acquisition function for coordinated sample selection. At each sampling iteration, the agents update a globally consistent GP belief via distributed hyperparameter optimization and they coop-eratively select a batch of informative sampling points using a distributed acquisition utility. 
+
+A. Distributed GP Training 
+
+To evaluate acquisition utilities under a globally consistent GP belief over f , we employ pxpGP [23]. Each agent con-structs a compact pseudo-dataset D∗ 
+
+> i,t
+
+from its local measure-ments and optimizes hyperparameters via a consensus-based, scaled proximal-inexact ADMM (pxADMM) with conver-gence guarantees [29]. We select the Separable Squared Exponential (SSE) kernel, 
+
+k(x, x′) = σ2 
+
+> f
+
+exp 
+
+(
+
+− 12
+
+> D
+
+X
+
+> d=1
+
+(xd − x′
+
+> d
+
+)2
+
+l2
+
+> d
+
+)
+
+, (11) with hyperparameters θ = [ l1, l 2, · · · , l D , σ f , σ ϵ]⊺ ∈ RD+2 ,where σf > 0 and ld > 0 denote the signal variance and the 
+
+d-th lengthscale, respectively. During initialization, each agent i fits a local sparse varia-tional GP (SVGP) [30], [31] to its local seed dataset Di, 0
+
+yielding a compact pseudo-summary D∗ 
+
+> i, 0
+
+of P pseudo-points. This is achieved by minimizing the negative Evi-dence Lower Bound (ELBO) over the variational distribution 
+
+q(fP ) = N (μP , AP ) and inducing locations XP ,
+
+q(fP ) = min  
+
+> q(fP),XP
+
+−LELBO 
+
+= min  
+
+> q(fP),XP
+
+−  Eq(f ) [log p(y|f )] − KL (q(f P ) || p(f P ))  ,
+
+(12) where KL (·∥· ) denotes the Kullback-Leibler divergence from the GP prior p(f P ) to q(f P ). To prevent unconstrained inducing points from drifting outside data bounds or clus-tering in dense regions, we incorporate the boundary ( Lb)and repulsive penalty ( Lr), 
+
+XP = arg min  
+
+> q(fP),XP
+
+−LELBO + Lb + Lr . (13) In the scaled pxADMM formulation, the augmented La-grangian is locally linearized around the shifted variable, yielding the distributed GP hyperparameter updates. Each local model warm-starts using previous converged hyper-parameters during initialization. Convergence is monitored using primal r(s+1)  
+
+> i
+
+and dual s(s+1)  
+
+> i
+
+residuals, employing adaptive penalty balancing ρi and an Armijo backtracking line search for the Lipschitz parameter L(s+1)  
+
+> i
+
+[23]. 
+
+B. Proposed Distributed Cohn’s Acquisition Function 
+
+At each sampling iteration t, the distributed GP update provides a shared posterior uncertainty. Although the team reaches consensus on ˆθt, each agent conditions on its own augmented dataset D+i,t . Therefore, local objectives Ji,t +1 
+
+differ and require consensus over x. We leverage this team-level belief to extend the single-agent Cohn criterion (10) to the multi-agent setting. Sample selection is coupled, since the value of one sample depends on which samples have already been selected. Instead of a single optimization returning an 
+
+M -batch point set, we construct the sample set St+1 =
+
+{x∗
+
+> m,t +1
+
+}Mm=1 sequentially . Thus, we solve the following optimization problem M times, 
+
+x∗ 
+
+> m,t +1
+
+= arg min 
+
+> x∈X
+> M
+
+X
+
+> i=1
+
+−
+
+Z
+
+> X
+
+∆σ2 
+
+> i
+
+(x) d x. (14) We construct the sample set St+1 using a conditioned sequential greedy procedure. For example, at greedy step 
+
+m = 3 , the next sample x∗ 
+
+> 3,t +1
+
+is selected by using (14), con-ditioned on all previously selected samples {x∗
+
+> m,t +1
+
+}2
+
+> m=1
+
+.After each selection, all agents update their GP posterior using a covariance-only update to account for the newly cho-sen sample. This update mitigates redundant selections and prevents duplicate selections. Since the batch size matches the fleet size |V| = M , we obtain an one-to-one assignment between M agents and M sampling locations {x∗
+
+> m,t +1
+
+}Mm=1 .Directly solving Cohn’s utility (14) over the continuous domain is intractable and requires approximating the domain integral. Thus, we use a finite reference set Xref  
+
+> t
+
+to approx-imate the integral, and a candidate set Xcand  
+
+> t
+
+to initialize optimization in multiple start locations. Each agent i draws local samples Xref  
+
+> i,t
+
+and Xcand  
+
+> i,t
+
+using the Latin Hypercube Sampling (LHS) method [18] within its local region, while excluding previous augmented dataset D+i,t and enforcing a minimum separation. Thus, the distributed objective (14) becomes, 
+
+x∗ 
+
+> m,t +1
+
+= arg min 
+
+> x∈X
+
+( MX
+
+> i=1
+
+− 1
+
+Nref 
+
+> Nref
+
+X
+
+> r=1
+
+∆σ2 
+
+> i
+
+(x, xr )
+
+!) 
+
+,
+
+(15) where ∆σ2 
+
+> i
+
+(x, xr ) = σ2
+
+> i,t
+
+(xr ) − ˜σ2
+
+> i,t +1
+
+(x, xr ) is the predicted variance reduction at reference location xr ∈
+
+Xref  
+
+> t
+
+. Using the standard rank-one GP variance-reduction form, (15) yields, 
+
+∆σ2 
+
+> i
+
+(x, xr ) = (k⊺
+
+> n+1 ,r ;t
+
+C−1
+
+> n;t
+
+kn+1; t − kˆθt (x, xr )) 2
+
+kn+1 ,n +1; t − k⊺
+
+> n+1; t
+
+C−1
+
+> n;t
+
+kn+1; t
+
+,
+
+where kn+1 ,r ;t = kˆθt (xr , Xn+1 ) ∈ Rn+1 , Cn;t =
+
+kˆθt (Xn, Xn) + σ2 
+
+> ϵ
+
+In ∈ Rn×n, kn+1; t = kˆθt (x, Xn) ∈ Rn,and kn+1 ,n +1; t = kˆθt (x, x) ∈ R.To solve (15) in a distributed manner, we employ the scaled pxADMM (Section III-A). Each agent evaluates Cohn’s criterion locally Ji,t +1 (x), and the team solves (15). The pxADMM linearizes an augmented Lagrangian of Ji,t +1 
+
+around a stationary point ci = e − hi that yields, 
+
+L (xi, e, ci) = 
+
+> M
+
+X
+
+> i=1
+
+Ji,t +1 (ci) + ∇⊺
+
+> x
+
+Ji,t +1 (ci) ( xi − ci)+ Li;J + ρi;J
+
+2 ∥xi − ci∥2 , (16) with local Lipschitz parameter Li;J > 0 and penalty param-eter ρi;J . The resulting iterative synchronous updates are, 
+
+x(s+1)  
+
+> i
+
+= c(s) 
+
+> i
+
+− 1
+
+L(s) 
+
+> i;J
+
++ ρ(s)
+
+> i;J
+
+∇xJi,t +1 
+
+
+
+c(s)
+
+> i
+
+
+
+(17a) 
+
+e(s+1) = 1
+
+M
+
+> M
+
+X
+
+> i=1
+
+
+
+x(s+1)  
+
+> i
+
++ h(s)
+
+> i
+
+
+
+(17b) 
+
+h(s+1)  
+
+> i
+
+= h(s) 
+
+> i
+
++ x(s+1)  
+
+> i
+
+− e(s+1) . (17c) We initialize x(0)  
+
+> i
+
+from the candidate set Xcand  
+
+> t
+
+and clamp iterates to the workspace X bounds. Convergence is monitored using the primal p(s+1)  
+
+> i
+
+= x(s+1)  
+
+> i
+
+− e(s+1) 
+
+and dual residuals d(s+1)  
+
+> i
+
+= ρi;J
+
+ e(s+1) − e(s). We further employ residual balancing to update ρi;J and an Armijo-style backtracking rule for L(s+1)  
+
+> i;J
+
+. After selecting a batch of M
+
+samples, i.e., St+1 , agents find an one-to-one assignment with minimum travel cost. We use a sequential greedy distance-based task assignment, based on the agents’ current poses pi,t , yielding a unique sample gi,t +1 to each agent. 
+
+C. Trajectory Planning 
+
+Given an assigned goal gi,t +1 , agent i plans a straight-line trajectory τ i,t +1 parameterized by a trapezoidal velocity pro-file subject to velocity and acceleration limits. The trajectory module returns the trajectory duration Ti,t +1 , path length 
+
+Pi,t +1 and a continuous reference path {xtraj ,ℓ i,t +1 }Tℓ=1 . After executing locally planned trajectories each agent updates its augmented dataset D+i,t with its samples (x∗
+
+> i,t +1
+
+, y ∗
+
+> i,t +1
+
+).The agent team then retrains the shared GP via distributed pxADMM, warm-started from the previous round’s hyperpa-rameters ˆθ(0)  
+
+> i,t +1
+
+= ˆθi,t . The updated team-level posterior is employed in the next sampling iteration. 
+
+D. Algorithm Overview 
+
+Algorithm 1 summarizes the proposed Multi-agent Informa-tive Sampling framework. During initialization, each agent collects a small seed dataset Di, 0, typically via a short local exploration pass. It then fits a local sparse variational GP and compresses the seed data into a compact pseudo-summary D∗
+
+> i, 0
+
+. To ensure a shared starting belief among all agents, each agent exchanges these pseudo-summaries with the team and forms a local augmented dataset D+i, 0 =
+
+Di, 0 ∪
+
+nSMj=1 D∗
+
+> j, 0
+
+o
+
+, j̸ = i. Using D+i,t , the team performs distributed GP training with pxpGP to obtain a global GP belief (Section III-A). At each sampling iteration t,agents construct a local reference set Xref  
+
+> i,t
+
+and candidate set Xcand  
+
+> i,t
+
+using LHS and then aggregate a global refer-ence set Xref  
+
+> t
+
+= SMi=1 Xref  
+
+> i,t
+
+and a candidate set Xcand  
+
+> t
+
+=
+
+SMi=1 Xcand  
+
+> i,t
+
+. Using the current GP surrogate model ˆθ and 
+
+(Xref  
+
+> t
+
+, Xcand  
+
+> t
+
+), the team selects a set of next M informa-tive samples St+1 = {x∗
+
+> 1,t +1
+
+, · · · , x∗
+
+> m,t +1
+
+} sequentially by repeatedly optimizing Cohn’s acquisition function (15) and updating the GP posterior after each selected sample. Each minimization is solved using (17). The global sample set St+1 is then assigned to agents one-to-one via a sequen-
+
+Algorithm 1 Multi-agent Informative Sampling 
+
+Input: ADMM (ρi, L i), Seed-data Di, 0, Robot Pose pi,t , ITER 
+
+Output: ˆθ, D+i,t +1  
+
+> 1:
+
+D∗ 
+
+> i, 0
+
+← trainSparseGP (Di, 0) ▷ Initialization  
+
+> 2:
+
+Communicate D∗ 
+
+> i, 0
+
+to all agents  
+
+> 3:
+
+D+i, 0 = Di, 0 ∪
+
+nSMj=1 D∗
+
+> j, 0
+
+o 
+
+> 4:
+
+for t = 1 , . . . , ITER do  
+
+> 5:
+
+St+1 ← ∅  
+
+> 6:
+
+for all i = 1 , . . . , M do ▷ Distributed GP Training  
+
+> 7:
+
+C−1 
+
+> θ,i
+
+, ˆθi,t ← pxpGP (D+i,t ) 
+
+> 8:
+
+(Xref  
+
+> t
+
+, Xcand  
+
+> t
+
+) ← condLHS (D+i,t ) 
+
+> 9:
+
+end for  
+
+> 10:
+
+for all m = 1 , . . . , M do ▷ Distributed Cohn  
+
+> 11:
+
+x∗ 
+
+> m,t +1
+
+← distCohn (Xref  
+
+> t
+
+, Xcand  
+
+> t
+
+, ˆθ) (15)  
+
+> 12:
+
+updateGPPosterior (x∗
+
+> m,t +1
+
+) 
+
+> 13:
+
+St+1 = St+1 ∪ { x∗
+
+> m,t +1
+
+} 
+
+> 14:
+
+(Xref  
+
+> t
+
+, Xcand  
+
+> t
+
+) ← condLHS (D+i,t , x∗
+
+> m,t +1
+
+) 
+
+> 15:
+
+end for  
+
+> 16:
+
+x∗ 
+
+> i,t +1
+
+← greedyTaskAssignment (St+1 ) 
+
+> 17:
+
+τ i,t +1 , T i,t +1 ← generateTraj (pi,t , x∗
+
+> i,t +1
+
+) 
+
+> 18:
+
+y∗ 
+
+> i,t +1
+
+← getMeasurement (x∗
+
+> i,t +1
+
+) 
+
+> 19:
+
+D+i,t +1 = D+i,t ∪
+
+nSMi=1 (x∗
+
+> i,t +1
+
+, y ∗
+
+> i,t +1
+
+)
+
+o 
+
+> 20:
+
+ˆθ = ˆθi,t +1  
+
+> 21:
+
+end for  
+
+> 22:
+
+return ˆθ, D+i,t +1 
+
+tial greedy distance-based task allocation, yielding per-agent goal gi,t +1 . Then, each agent plans and executes a feasible trajectory τ i,t +1 to its goal x∗
+
+> i,t +1
+
+, collects measurement 
+
+y∗
+
+> i,t +1
+
+. The local augmented dataset D+i,t is then updated with the agent’s informative samples, resulting in D+i,t +1 =
+
+D+i,t ∪
+
+nSMi=1 (x∗
+
+> i,t +1
+
+, y ∗
+
+> i,t +1
+
+)
+
+o
+
+. This informative sampling loop repeats until a fixed number of iterations ITER. IV. E XPERIMENTS AND RESULTS 
+
+We evaluate the proposed Multi-agent Informative Sampling (MIS) framework on real-world terrain reconstruction tasks using NASA Shuttle Radar Topography Mission (SRTM) elevation data across three tiles (N39W106, N37W120, and N43W080) [32]. We compare the MIS against four baselines: coverage-based lawnmower planning, local random waypoint planning, global random waypoint planning, and SGP-based multi-agent informative sampling [11]. All methods use the same kernel (11) and GP likelihood. The proposed MIS employs distributed pxpGP training, which improves compu-tational efficiency and scalability at some cost in predictive accuracy and uncertainty quantification relative to standard GP training. Thus, the comparison is conservative, since MIS operates on an approximate GP surrogate model. All experiments are implemented in Python using PyTorch and GPyTorch [33], and run on a workstation with an Intel Core i7-14700 CPU, 62 GB RAM, and an NVIDIA GeForce RTX 4080 GPU with 16 GB VRAM. We evaluate performance using two standard GP regression metrics, (i) normalized root mean square error (NRMSE) and (ii) nega-tive log predictive density (NLPD), reported at each planning iteration (Fig. 1). We also provide qualitative comparisons using per-agent predictive mean and variance maps (Fig. 2). NASA N39W106 NASA N43W080 NASA N37W120 MIS (Ours) Lawnmower Planning Random Local WP Planning Random Global WP Planning SGP Informative Planning [10]       
+
+> Fig. 1. Comparison of prediction accuracy, between the proposed Multi-agent Informative Sampling framework versus Lawnmower, Random Local Waypoints, Random Global Waypoints, and SGP-based IPP [11] across fleet sizes M∈ { 4,9,16 }on three NASA SRTM datasets.
+
+To evaluate scalability, we benchmark all methods with fully connected teams of size M ∈ { 4, 9, 16 }. Since larger teams collect data more rapidly per planning round, we scale the number of planning iterations accordingly, using 
+
+t = 12 , 9, 6 iterations for M = 4 , 9, 16 , where each planning iteration corresponds directly to selecting and measuring a single new sampling location. For all methods, we use the same initialization with a common seed dataset Di, 0
+
+containing a total of n0 = 10 D = 20 samples distributed across the team [18]. All experiments are replicated over 
+
+10 random seeds. At each iteration, we evaluate the current model on a held-out test set of ntest = 300 samples and compute NRMSE and NLPD to track prediction accuracy and uncertainty calibration over time. The pxADMM optimizer is initialized with ρ(0) = 1 .0
+
+and L(0)  
+
+> i
+
+= 2 .0 and a maximum of smax = 50 ADMM iterations for both GP training and Cohn’s optimization (15). For compact pseudo-summaries, we cap the pseudo-dataset size to 10% of the corresponding local dataset for the seed data. In Cohn’s optimization, we use a global reference set of size Nref = 2 , 000 and a candidate set Ncand = 100 .In Fig. 1, we illustrate that the proposed MIS method consistently achieves the lowest NRMSE and NLPD across all three SRTM datasets and fleet sizes. The proposed method reduces prediction error rapidly during early iterations and maintains stable performance. In contrast, random way-point planning exhibits higher variability and less consistent convergence, especially in NLPD. Lawnmower planning provides structured coverage but generally improves more slowly and remains less sample-efficient. The SGP-based IPP [11] is competitive in several settings, but the proposed MIS reports more accurate results significantly faster. As the fleet size increases, the MIS method remains stable and maintains strong predictive performance, while baseline methods show larger fluctuations and performance degradation. This indicates that MIS preserves estimation quality as the team scales. Qualitative results for individual agents further support these trends as shown in Fig. 2. The per-agent predictive mean produced by the MIS more closely matches the ground truth, while its predictive variance is lower and spatially uniform. Note that these maps are represented for a single agent within the team. Thus, coordinated GP modeling with pseudo-summaries favors our method for uniform uncertainty quantification in the entire field. In contrast, baseline methods tend to produce uneven spatial coverage with overestimated or underestimated uncertainty regions. Regarding computation time, the proposed method re-quires on average {0.26 , 0.51 , 0.92 } sec for distributed GP training and {0.48 , 0.95 , 1.58 } sec for distributed Cohn’s sample selection for fleet sizes M = {4, 9, 16 } respectively with the same computational resources among different fleet sizes. The relatively low GP update time is achieved through warm-started pxADMM optimization and pseudo-dataset ex-change. Baseline methods perform neither distributed GP retraining nor distributed acquisition optimization at each iteration, and therefore incur lower online planning cost. Nevertheless, the proposed method achieves rapid gains in predictive accuracy and uncertainty reduction within only a few planning iterations, indicating that the additional computation time is justified. V. C ONCLUSION 
+
+In this work, we formulate a Multi-Agent Informative Sam-pling (MIS) method that integrates distributed GP training, distributed Cohn’s utility optimization, and trajectory plan-ning. Numerical experiments indicate that the MIS demon-strates improved sample efficiency, faster reduction in predic-tion error, and better uncertainty calibration across multiple fleet sizes. Predictive Spatial Mean Predictive Variance+Trajectory  Ground Truth MIS (Ours) SGP IPP [10] Random Global WP Random Local WP Lawnmower Ground Truth MIS (Ours) SGP IPP [10] Random Global WP Random Local WP Lawnmower 
+
+Fig. 2. Ground-truth elevation map of tile N39W106 and final individual agents GP posterior maps with trajectories for a fleet of M = 4 agents. 
+
+REFERENCES [1] M. T. Ohradzansky, E. R. Rush, D. G. Riley, A. B. Mills, S. Ahmad, S. McGuire, H. Biggie, K. Harlow, M. J. Miles, E. W. Frew, C. Heck-man, and J. S. Humbert, “Multi-agent autonomy: Advancements and challenges in subterranean exploration,” Field Robotics , vol. 2, pp. 1068–1104, 2022. [2] M. Dunbabin and L. Marques, “Robots for environmental monitoring: Significant advancements and applications,” IEEE Robotics & Automa-tion Magazine , vol. 19, no. 1, pp. 24–39, 2012. [3] N. Mahdoui, V. Frémont, and E. Natalizio, “Cooperative frontier-based exploration strategy for multi-robot system,” in IEEE Annual Conference on System of Systems Engineering , 2018, pp. 203–210. [4] H.-Y. Lin and Y.-C. Huang, “Collaborative complete coverage and path planning for multi-robot exploration,” Sensors , vol. 21, no. 11, p. 3709, 2021. [5] N. Cao, K. H. Low, and J. Dolan, “Multi-robot informative path planning for active sensing of environmental phenomena: A tale of two algorithms,” ArXiv , vol. abs/1302.0723, 2013. [6] J. Binney, A. Krause, and G. S. Sukhatme, “Informative path plan-ning for an autonomous underwater vehicle,” in IEEE International Conference on Robotics and Automation , 2010, pp. 4791–4796. [7] G. A. Hollinger and G. S. Sukhatme, “Sampling-based robotic infor-mation gathering algorithms,” The International Journal of Robotics Research , vol. 33, no. 9, pp. 1271–1287, 2014. [8] G. P. Kontoudis and M. Otte, “Adaptive exploration-exploitation active learning of Gaussian processes,” in IEEE/RSJ International Conference on Intelligent Robots and Systems , 2023, pp. 9448–9455. [9] C. E. Rasmussen and C. K. Williams, Gaussian Processes for Machine Learning , 2nd ed. Cambridge, MA, USA: MIT Press, 2006. [10] R. Marchant and F. Ramos, “Bayesian optimisation for intelligent environmental monitoring,” in IEEE/RSJ International Conference on Intelligent Robots and Systems , 2012, pp. 2242–2249. [11] K. Jakkala and S. Akella, “Multi-robot informative path planning from regression with sparse Gaussian processes,” in IEEE International Conference on Robotics and Automation , 2024, pp. 12 382–12 388. [12] A. A. R. Newaz, M. Alsayegh, T. Alam, and L. Bobadilla, “Decentral-ized multi-robot information gathering from unknown spatial fields,” 
+
+IEEE Robotics and Automat. Let. , vol. 8, no. 5, pp. 3070–3077, 2023. [13] V.-A. Le, L. Nguyen, and T. X. Nghiem, “An efficient adaptive sampling approach for mobile robotic sensor networks using proximal ADMM,” in American Control Conference , 2021, pp. 1101–1106. [14] S. Dutta, N. Wilde, P. Tokekar, and S. L. Smith, “Approximation algorithms for robot tours in random fields with guaranteed estimation accuracy,” in IEEE International Conference on Robotics and Automa-tion , 2023, pp. 7830–7836. [15] K. Jakkala, S. Agarwal, J. O’Kane, and S. Akella, “Informative path planning with guaranteed estimation uncertainty,” arXiv preprint arXiv:2602.05198 , 2026. [16] S. Kailas, S. Deolasee, W. Luo, W. Kim, and K. Sycara, “Integrating multi-robot adaptive sampling and informative path planning for spatiotemporal natural environment prediction,” in IEEE International Conference on Robotics and Automation , 2025, pp. 11 413–11 419. [17] G. Hitz, E. Galceran, M.-È. Garneau, F. Pomerleau, and R. Siegwart, “Adaptive continuous-space informative path planning for online en-vironmental monitoring,” Journal of Field Robotics , vol. 34, no. 8, pp. 1427–1449, 2017. [18] R. B. Gramacy, Surrogates: Gaussian Process Modeling, Design and Optimization for the Applied Sciences . Chapman Hall/CRC, 2020. [19] M. Deisenroth and J. W. Ng, “Distributed Gaussian processes,” in 
+
+International Conference on Machine Learning , 2015, pp. 1481–1490. [20] T. Yang, X. Yi, J. Wu, Y. Yuan, D. Wu, Z. Meng, Y. Hong, H. Wang, Z. Lin, and K. H. Johansson, “A survey of distributed optimization,” 
+
+Annual Reviews in Control , vol. 47, pp. 278–305, 2019. [21] G. P. Kontoudis and D. J. Stilwell, “Decentralized federated learning using Gaussian processes,” in International Symposium on Multi-Robot and Multi-Agent Systems , 2023, pp. 1–7. [22] ——, “Scalable, federated Gaussian process training for decentralized multi-agent systems,” IEEE Access , vol. 12, pp. 77 800–77 815, 2024. [23] S. Salunkhe and G. P. Kontoudis, “Federated Gaussian process learning via pseudo-representations for large-scale multi-robot systems,” in 
+
+Inter. Conf. on Autonomous Agents and Multiagent Systems , 2026. [24] S. Boyd, N. Parikh, E. Chu, B. Peleato, and J. Eckstein, Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers , 2011, vol. 3, no. 1. [25] W. Shi, Q. Ling, K. Yuan, G. Wu, and W. Yin, “On the linear convergence of the ADMM in decentralized consensus optimization,” 
+
+IEEE Tranactions on Signal Processing , vol. 62, no. 7, pp. 1750–1761, 2014. [26] D. Cohn, “Neural network exploration using optimal experiment design,” Advances in Neural Inf. Processing Systems , vol. 6, 1993. [27] S. Seo, M. Wallat, T. Graepel, and K. Obermayer, “Gaussian process regression: Active data selection and test point rejection,” in IEEE-INNS-ENNS International Joint Conference on Neural Networks ,vol. 3, 2000, pp. 241–246. [28] G. P. Kontoudis and M. Otte, “Closed-form active learning using ex-pected variance reduction of Gaussian process surrogates for adaptive sampling,” in American Control Conference , 2023, pp. 4626–4632. [29] A. Xie, F. Yin, Y. Xu, B. Ai, T. Chen, and S. Cui, “Distributed gaussian processes hyperparameter optimization for big data using proximal admm,” IEEE Signal Processing Letters , vol. 26, no. 8, pp. 1197– 1201, 2019. [30] M. Titsias, “Variational learning of inducing variables in sparse gaussian processes,” in Artificial Intelligence and Statistics . PMLR, 2009, pp. 567–574. [31] C. N. Mavridis, G. P. Kontoudis, and J. S. Baras, “Sparse Gaussian pro-cess regression using progressively growing learning representations,” in IEEE Conference on Decision and Control , 2022, pp. 1454–1459. [32] T. G. Farr, P. A. Rosen, E. Caro, R. Crippen, R. Duren, S. Hensley, M. Kobrick, M. Paller, E. Rodriguez, L. Roth et al. , “The shuttle radar topography mission,” Reviews of geophysics , vol. 45, no. 2, 2007. [33] J. Gardner, G. Pleiss, K. Q. Weinberger, D. Bindel, and A. G. Wil-son, “GPyTorch: Blackbox matrix-matrix Gaussian process inference with GPU acceleration,” Advances in Neural Information Processing Systems , vol. 31, 2018.
